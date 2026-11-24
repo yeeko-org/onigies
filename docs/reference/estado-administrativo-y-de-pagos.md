@@ -3,8 +3,8 @@ type: reference
 id: estado-administrativo-y-de-pagos
 title: Estado administrativo y de pagos de ONIGIES
 state: current
-date: 2026-09-11
-related: ["[[2026-09-04-reunion-con-ruben]]", "[[2025-09-11-cotizacion-plataforma-v3]]", "[[2026-01-07-cotizacion-plataforma-v3]]", "[[2025-12-31-informe-de-actividades-octubre-diciembre-2025]]", "[[2026-09-25-estimacion-costos-onigies]]", "[[adr-0022]]", "[[task-180]]"]
+date: 2026-11-23
+related: ["[[2026-09-04-reunion-con-ruben]]", "[[2025-09-11-cotizacion-plataforma-v3]]", "[[2026-01-07-cotizacion-plataforma-v3]]", "[[2025-12-31-informe-de-actividades-octubre-diciembre-2025]]", "[[2026-09-25-estimacion-costos-onigies]]", "[[adr-0022]]", "[[task-180]]", "[[2026-11-23-informes-de-actividades-2026-para-la-cigu]]", "[[adr-0027]]"]
 ---
 
 # Estado administrativo y de pagos de ONIGIES
@@ -56,7 +56,7 @@ Suman **86,206.90** de subtotal; con IVA al 16 %, exactamente **100,000.00**. *(
 
 ## Lo comprometido para 2026
 
-**80,000 en dos pagos: 32,000 y luego 48,000. Son netos: 80,000 + IVA = 92,800** (aclarado por Ricardo el 2026-09-28; la tabla de conceptos 2026 que Rubén entregó suma exactamente eso, ver [[task-181]]). Rubén, [[2026-09-04-reunion-con-ruben]] `[03:48]`: «te van a dar primero 32 y luego 48». Es **lo que la CIGU puede pagarle este año**, con el compromiso de que el resto se pague entre lo que consigan en 2026 y 2027 *(dictado por Ricardo, 2026-09-11)*.
+**80,000 en dos pagos: 32,000 y luego 48,000** *(según Rubén, 4 de septiembre; Ricardo declaró otra cosa el 2026-11-23, ver al final de esta sección)*. **Son netos: 80,000 + IVA = 92,800** (aclarado por Ricardo el 2026-09-28; la tabla de conceptos 2026 que Rubén entregó suma exactamente eso, ver [[task-181]]). Rubén, [[2026-09-04-reunion-con-ruben]] `[03:48]`: «te van a dar primero 32 y luego 48». Es **lo que la CIGU puede pagarle este año**, con el compromiso de que el resto se pague entre lo que consigan en 2026 y 2027 *(dictado por Ricardo, 2026-09-11)*.
 
 Cómo llegó ese dinero y qué significa, en palabras de Rubén en esa reunión:
 
@@ -67,9 +67,25 @@ Cómo llegó ese dinero y qué significa, en palabras de Rubén en esa reunión:
 - **El origen del faltante.** `[04:45]` «no nos liberaron el recurso completo como lo pedí […] nunca nos dan dinero para nada. No aquí en la CIGU, sino presupuesto de la UNAM».
 - **Dos vías que Rubén abrió para el resto.** Volvió a pedir para el año siguiente **el presupuesto completo más uno de mantenimiento**, `[04:45]`; y preguntó a Norma si podían disponer de los ~200,000 que ingresó un diplomado, con respuesta afirmativa pero con el dinero retenido por la Secretaría Administrativa de la UNAM, `[05:34]`.
 
+**Lo que Ricardo declaró el 2026-11-23, que no cuadra con lo de arriba.** En la sesión de los informes ([[2026-11-23-informes-de-actividades-2026-para-la-cigu]]) dijo: «De los 80,000 entregué 2 facturas: las dos primeras de ~30. Así que pongamos en los informes lo equivalente y dejemos los últimos 20 fuera». Eso da tres cobros, de unos 30,000, unos 30,000 y 20,000, y no los dos de 32,000 y 48,000 que Rubén anunció el 4 de septiembre. Lo de Rubén se conserva arriba como lo dijo. Ricardo lo confirmó el mismo día, al cierre: «Da igual, son 30, 30 y 20 más o menos». Son cifras aproximadas a propósito: esta referencia no lleva contabilidad y no necesita los importes exactos. Las fechas de pago que da administración en su correo del 11 de noviembre: 29 de octubre y 6 de noviembre de 2026; el de diciembre, pendiente.
+
 ## El cuadre de octubre
 
-Compromiso de Rubén en la misma reunión, `[05:34]`: «un día en octubre, cuando te paguen el segundo pago, nos sentamos nada más para ver qué has hecho, qué se te ha pagado y cuánto falta». Vive como [[task-154]].
+Compromiso de Rubén en la misma reunión, `[05:34]`: «un día en octubre, cuando te paguen el segundo pago, nos sentamos nada más para ver qué has hecho, qué se te ha pagado y cuánto falta». Vive como [[task-154]]. Al 2026-11-23 ningún nodo registra que esa reunión haya ocurrido.
+
+## Los informes de actividades de 2026
+
+Administración de la CIGU pide **un informe de actividades por cada pago**. Ricardo lo resumió así: «El correo pide un informe por pago, llevamos 2». El requisito del correo, que Ricardo citó literal el 2026-11-23:
+
+> Es importante señalar que todos los informes (octubre, noviembre y diciembre de 2026) que presente Ricardo Sanginés, deberán coincidir con el concepto y cronograma contenido en la cotización aprobada el pasado 5 de octubre (anexa).
+
+La cotización es [[2026-10-02-cotizacion-servicio-actualizacion-onigies-2026]]. Su record tiene fecha del 2 de octubre, el día en que se entregó; el «5 de octubre» del correo es la fecha de aprobación que da administración. Los tres informes siguen el cronograma mes por mes, sin montos ([[adr-0027]]):
+
+- **Octubre**, oficio del 4 de noviembre de 2026: [[2026-10-31-informe-de-actividades-octubre-2026]].
+- **Noviembre**, oficio del 30 de noviembre de 2026: [[2026-11-30-informe-de-actividades-noviembre-2026]].
+- **Diciembre**, con fecha y periodo provisionales: [[2026-12-11-informe-de-actividades-diciembre-2026]].
+
+La entrega y el ajuste de fechas están en [[task-201]]. Lo que cada informe declara sigue los conceptos de la cotización, no lo construido en el repo (ver el ADR).
 
 ## Costo real y criterios de cobro
 

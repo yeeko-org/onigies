@@ -16,7 +16,7 @@ Segunda pregunta, agregada al afinar el grupo de autoridades: ¿existe alguna IE
 
 ## Autoridades: resuelto por decisión de Ricardo (2026-08-11)
 
-La segunda pregunta ya no espera a nadie. En la reunión del 11 de agosto, `[35:12]`–`[39:00]` ([[2026-08-11-reunion-con-ruben-sobre-la-informacion-base]]), se exploró el terreno: la persona titular existe siempre, «de cajón»; del máximo cuerpo colegiado en instituciones privadas Rubén no estaba seguro; los titulares de instancias académicas existen porque toda instancia académica tiene responsable, y de las administrativas no lo tenía claro.
+La segunda pregunta ya no espera a nadie. En la reunión del 11 de agosto, `[35:12]`–`[39:00]` ([[2026-08-11-reunion-con-ruben-sobre-la-informacion-base]]), se exploró el terreno: la persona titular existe siempre, «de cajón»; del máximo cuerpo colegiado en instituciones privadas Rubén no tenía certeza; los titulares de instancias académicas existen porque toda instancia académica tiene responsable, y de las administrativas no lo tenía claro.
 
 **Decisión unilateral de Ricardo, no acuerdo con Rubén, y sin nada pendiente de confirmar:** se asume que cualquiera de las tres puede faltar y se pone la opción **«No aplica» en cada una de las tres filas**. No se va a preguntar a Rubén si el cuerpo colegiado existe en las privadas; el opt-out cubre el caso sin necesidad de saberlo.
 

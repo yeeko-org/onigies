@@ -42,3 +42,10 @@ Ricardo, en diálogo con el coordinador:
 ## 2026-09-28
 
 Ricardo, al leer el panorama ([[2026-09-28-panorama-onigies]]): «Luego, con calma, cuando vea a Rubén próximamente». La estimación se completa con esa reunión; sin fecha.
+
+## 2026-11-23
+
+Sesión de los informes de actividades ([[2026-11-23-informes-de-actividades-2026-para-la-cigu]]). Esto es lo que toca a la estimación:
+
+- **Trabajo administrativo sin huella en git.** La preparación de los tres informes de actividades de 2026 es del mismo tipo que el criterio de declarar las cotizaciones y el informe de 2025. Ricardo no pidió sumarla; queda anotado por si quiere.
+- **Lo declarado no mide lo hecho.** Los informes declaran realizados, en octubre y noviembre, conceptos que no tienen commits en el repo ([[adr-0027]]): la modificación de la versión 1, el cálculo de indicadores y ponderaciones, las vistas del sitio público y las exportaciones a Excel. Dos criterios de esta task preguntan si asignar trabajo a esos mismos renglones (los pesos de `QuestionType` al cálculo de indicadores, y el puente nginx a la versión 1). Que el informe los declare no los resuelve: el costo de lo que falta construir sigue en pie.

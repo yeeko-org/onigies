@@ -56,3 +56,13 @@ Fuente: [[2026-09-23-reunion-ruben]]. Rubén abrió la reunión con el presupues
 ## 2026-09-28
 
 Registro como proveedor concluido ([[task-155]], cerrada); lo que la administración pide ahora —cotización y cronograma octubre–diciembre de 2026 con la tabla de conceptos que Rubén entregó— es [[task-181]]. El cuadre sigue en octubre, como lo comprometió Rubén; lo que Ricardo dejó «con calma, cuando vea a Rubén próximamente» es la estimación de costos ([[task-179]]) y «después» el documento de negociación ([[task-180]]). Panorama en [[2026-09-28-panorama-onigies]].
+
+## 2026-11-23
+
+Sesión de los informes de actividades ([[2026-11-23-informes-de-actividades-2026-para-la-cigu]]). Esto es lo que aporta al cuadre:
+
+- **Lo que Ricardo declaró de los pagos.** «De los 80,000 entregué 2 facturas: las dos primeras de ~30. Así que pongamos en los informes lo equivalente y dejemos los últimos 20 fuera». No cuadra con los dos pagos de 32 y 48 que esta task recoge de Rubén. Según el coordinador, son tres pagos (~30, ~30 y 20); Ricardo no lo confirmó. Tampoco dijo si las dos facturas entregadas ya se pagaron. Las dos versiones están en [[estado-administrativo-y-de-pagos]].
+- **Un informe por pago.** Administración pide un informe de actividades por cada pago, y que coincida con el concepto y el cronograma de la cotización ([[adr-0027]]). La entrega es [[task-201]], hija de esta.
+- **La reunión de cuadre de octubre.** Ningún nodo registra que haya ocurrido. La sesión no lo preguntó, y los criterios de arriba siguen sin marcar.
+
+Ricardo, al cierre de esa sesión: «Da igual, son 30, 30 y 20 más o menos». Las cifras quedan aproximadas a propósito.

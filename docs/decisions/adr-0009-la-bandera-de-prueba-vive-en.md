@@ -31,7 +31,7 @@ Dos mecanismos que se combinan, definidos en diálogo sobre el reconocimiento de
 
 - Regla: IES real → solo secciones publicadas; IES de prueba → todo.
 - Granularidad gruesa: `base` / `bp` / `cp` en bloque (los ejes no se publican uno por uno).
-- **Es transicional**: el mecanismo definitivo se decide cuando Rubén (encargado de ONIGIES) apruebe cada sección; entonces se evalúa si sube a BD. Por eso no se crea entidad «Sección» — en el backend el grupo (`bp`/`cp`/`gen`) es solo un choice de texto en `flow.Status` y no hay dónde colgar un interruptor sin inventar esquema.
+- **Es transicional**: el mecanismo definitivo se decide cuando Rubén (encargade de ONIGIES) apruebe cada sección; entonces se evalúa si sube a BD. Por eso no se crea entidad «Sección» — en el backend el grupo (`bp`/`cp`/`gen`) es solo un choice de texto en `flow.Status` y no hay dónde colgar un interruptor sin inventar esquema.
 
 ## Descartado
 

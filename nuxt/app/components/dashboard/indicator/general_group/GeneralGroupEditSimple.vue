@@ -1,6 +1,6 @@
 <script setup>
 /**
- * Edición de textos de un grupo de la sección «Información de base».
+ * Edición de textos de un grupo de la sección «Información base».
  *
  * Reemplaza el marco genérico (EditCommon) en vez de aportarle campos:
  * ese marco pinta siempre el name_field, y aquí `name` es la PK y la

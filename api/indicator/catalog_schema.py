@@ -9,7 +9,7 @@ filtra por component y anida sus cinco familias de preguntas
 multinivel: eje → componente → observable → preguntas se recorre entero
 desde `/dashboard/catalog/axes`.
 
-GeneralGroup (sección «Información de base») también es catálogo: su
+GeneralGroup (sección «Información base») también es catálogo: su
 pregunta hija vive en question/catalog_schema.py. No lleva filter group
 porque su PK es un slug, no un id, y el árbol D3 de filtros estratifica
 por id; se llega a él por colección, no por `/dashboard/catalog/`.

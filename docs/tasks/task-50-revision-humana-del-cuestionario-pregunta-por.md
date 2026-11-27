@@ -2,12 +2,11 @@
 type: task
 id: task-50
 title: Revisión humana del cuestionario pregunta por pregunta
-state: open
+state: closed
 date: 2026-08-03
 owner: ricardo
 parent: "[[task-2]]"
 source: ["[[2026-07-28-reunion-flujo-bp-e-informacion-base]]", "[[2026-07-03-dudas-del-instrumento-con-el-cliente]]", "[[2026-07-03-reduccion-del-cuestionario]]"]
-depends-on: ["[[task-42]]"]
 related: ["[[2026-09-04-reunion-con-ruben]]"]
 ---
 
@@ -43,9 +42,13 @@ En la revisión con Fernanda ([[2026-08-06-temas-reunion-fer]], §6 `[12:17]`–
 
 **Segunda vuelta antes de las IES:** Rubén pasará el resultado a sus compañeras. `[32:48]` «se lo voy a pasar también a mis compañeras. Si encuentran algo hacemos correcciones, descargamos, y ya con base en eso nada más toca avisarles a las IES que ya está listo».
 
+## Cierre, 2026-11-27
+
+Ricardo la dio por terminada: Rubén completó la revisión pregunta por pregunta y mandó sus correcciones en septiembre. El instrumento se cerró a la edición el 2026-11-27.
+
 ## Criterios de aceptación
 
-- [ ] Rubí sabe corregir los textos de las preguntas desde el dashboard sin intermediación
-- [ ] Se recorrió el instrumento completo pregunta por pregunta
-- [ ] La §3 de [[2026-07-03-dudas-del-instrumento-con-el-cliente]] está resuelta o descartada
-- [ ] Los hallazgos quedaron corregidos en la base de producción
+- [x] Rubí sabe corregir los textos de las preguntas desde el dashboard sin intermediación — ocurrió en la reunión del 2026-09-04 (arriba)
+- [x] Se recorrió el instrumento completo pregunta por pregunta — Ricardo, 2026-11-27: Rubén la completó y mandó sus correcciones en septiembre
+- [x] La §3 de [[2026-07-03-dudas-del-instrumento-con-el-cliente]] está resuelta o descartada — cubierta por la revisión de Rubén, según Ricardo (2026-11-27); no se verificó punto por punto
+- [x] Los hallazgos quedaron corregidos en la base de producción — Ricardo, 2026-11-27, la dio por terminada; no se cotejó contra la base

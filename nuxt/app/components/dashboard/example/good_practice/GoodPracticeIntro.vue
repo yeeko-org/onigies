@@ -49,10 +49,10 @@ defineProps({
 
           <section class="mb-5">
             <div class="text-h6 text-primary mb-2">
-              2. Características
+              2. Criterios
             </div>
             <p class="mb-3">
-              Las dos principales características de una buena práctica
+              Los dos criterios principales de una buena práctica
               son que existen evidencias de que sus resultados han sido
               transformadores de problemáticas vinculadas con la
               desigualdad de género en las IES y que se han implementado

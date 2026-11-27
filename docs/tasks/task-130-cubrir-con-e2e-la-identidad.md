@@ -5,7 +5,7 @@ title: Cubrir con e2e la identidad por pk de los paneles al borrar filas
 state: open
 date: 2026-08-20
 owner: ai
-parent: "[[task-61]]"
+parent: "[[task-3]]"
 related: ["[[task-22]]", "[[task-3]]", "[[task-7]]"]
 ---
 
@@ -28,3 +28,5 @@ La versión original de esta task listaba dos huecos más, los dos de status: la
 - [ ] Un e2e ejercita borrar una fila con un panel abierto y verifica que el panel abierto sigue siendo el mismo objeto, no el mismo índice
 - [ ] Los mocks del dashboard necesarios viven en `e2e/mocks/` junto a los que ya están
 - [ ] `nuxt/TESTING.md` refleja el flujo nuevo
+
+**2026-11-26:** colgaba de [[task-61]] (montar Vitest en nuxt, raíz del bloque de testing), cerrada ese día con sus criterios cumplidos; pasa a [[task-3]], la deuda del motor schema-driven del dashboard, cuyos paneles prueba.

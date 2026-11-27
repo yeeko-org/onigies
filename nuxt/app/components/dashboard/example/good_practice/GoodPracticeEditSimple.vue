@@ -268,7 +268,7 @@ const remove = async () => {
       <v-input
         v-if="isEditing"
         :model-value="hasFeature(full_main)"
-        :rules="completeRules(hasFeature, 'Marca al menos una característica')"
+        :rules="completeRules(hasFeature, 'Marca al menos un criterio')"
         hide-details="auto"
       >
         <FeatureList

@@ -4,7 +4,7 @@ id: task-160
 title: Unificar las tres redacciones de la salida «planeación general» de las preguntas de alcance
 state: open
 date: 2026-09-22
-owner: ricardo
+owner: ai
 parent: "[[task-2]]"
 ---
 
@@ -14,5 +14,5 @@ La opción `has_general_planning` de `ReachQuestion` tiene tres redacciones en e
 
 ## Criterios de aceptación
 
-- [ ] Rubén fijó la redacción
+- ~~Rubén fijó la redacción~~ — paso externo: pasó a la agenda con Rubén, [[task-165]], sección «Textos del instrumento…»; la casilla de abajo espera su respuesta (2026-11-27)
 - [ ] Una sola fuente para las tres superficies

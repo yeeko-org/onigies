@@ -5,7 +5,6 @@ title: Diseño visual de la sección de evidencia probatoria
 state: open
 date: 2026-08-11
 owner: ai
-parent: "[[task-41]]"
 source: ["[[2026-08-11-reunion-con-ruben-sobre-la-informacion-base]]"]
 related: ["[[task-68]]", "[[adr-0011]]"]
 ---
@@ -30,3 +29,5 @@ Propuestas sobre la mesa, **no excluyentes entre sí**:
 - [ ] Las propuestas pasaron por el skill `ux-designer` y se dialogaron con Ricardo antes de ejecutar
 - [ ] La evidencia probatoria se distingue visualmente del resto del cuerpo del panel
 - [ ] La solución es la misma en la captura de la IES y en la vista de revisión
+
+**2026-11-26:** colgaba de [[task-41]] (la sección de información base capturable por las IES), cerrada ese día con sus criterios cumplidos; queda sin padre.

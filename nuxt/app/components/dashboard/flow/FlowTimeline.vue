@@ -39,7 +39,7 @@ const timeline = computed(() =>
         ...ev,
         isAdmin,
         dotColor: isAdmin ? 'grey-darken-3'
-          : (flowStore.getStatus(ev.to_status)?.color || 'grey'),
+          : (flowStore.getStatus(ev.to_status)?.color || 'light-blue'),
         roleLabel: mainStore.cats?.flow_roles?.[flowRoleOf(user)] || '',
         fullName: user?.full_name || user?.username || 'Revisora',
         editable: !!props.canEdit?.(ev),

@@ -73,6 +73,17 @@ class PracticeContentWriteMixin:
         return super().confirm_delete(request, pk=pk)
 
 
+class GoodPracticeFilter(FilterSet):
+
+    institution = NumberFilter(field_name='package__survey__institution')
+    axis = NumberFilter(field_name='axis')
+    component = NumberFilter(field_name='component')
+
+    class Meta:
+        model = GoodPractice
+        fields = {}
+
+
 class GoodPracticeViewSet(InstitutionScopedMixin, PracticeContentWriteMixin,
                           BaseGenericViewSet):
     permission_classes = [IsAuthenticated, IsFlowInstitutionOwnerOrReviewer]
@@ -81,6 +92,7 @@ class GoodPracticeViewSet(InstitutionScopedMixin, PracticeContentWriteMixin,
         'flow_events__user', 'flow_events__attachments',
         'flow_attachments', 'feature_values__flow_attachments')
     serializer_class = GoodPracticeFullSerializer
+    filterset_class = GoodPracticeFilter
     # Cada práctica nace con sus criterios (GoodPractice.save), así que el
     # borrado protegido siempre respondería 400 con el reporte de
     # relacionados; la IES borra la práctica con sus criterios en cascada.

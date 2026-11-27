@@ -7,11 +7,19 @@ date: 2026-08-11
 owner: ricardo
 parent: "[[task-100]]"
 source: ["[[2026-08-11-reunion-con-ruben-sobre-la-informacion-base]]"]
-depends-on: ["[[task-102]]"]
-related: ["[[2026-09-04-reunion-con-ruben]]"]
+related: ["[[2026-09-04-reunion-con-ruben]]", "[[task-165]]", "[[interlocucion-con-la-cigu]]"]
 ---
 
 # Decidir servidor destino y política de respaldos tras la reunión con Cómputo
+
+**Qué la destraba (2026-11-27).** La reunión con Cómputo UNAM, que era [[task-102]], quedó como línea de la agenda con Rubén ([[task-165]], «Infraestructura»): no la puede hacer avanzar ninguna sesión de trabajo, porque espera a que Rubén cree el vínculo con Carlos Gutiérrez, titular del área TIC de la CIGU, que es quien levanta los tickets en la plataforma de la DGTIC por toda la entidad ([[interlocucion-con-la-cigu]]). Al 2026-09-04 Rubén no lo había pedido (`[41:24]` «Ni siquiera lo he cuestionado»; `[45:21]` «Todavía me falta crear ese vínculo»). Lo que la reunión con Cómputo tiene que responder, y que esta task necesita para decidir:
+
+- El procedimiento de solicitud del servidor. Para ONIGIES no hay trámite iniciado: la solicitud que inició Sandy y la máquina virtual migrada son de **STIG**, otro proyecto de la CIGU, independiente de este.
+- Qué pasa con el dominio `onigies.unam.mx` durante la transición: si sigue apuntando al servidor viejo o al nuevo, y cómo se hace el cambio sin dejar el sitio público caído.
+- La capacidad de disco: cuánta hay, si crece automáticamente, qué pasa si se llena y cuánto conviene solicitar de entrada, dado el volumen esperado de preguntas y comprobantes.
+- Los pasos recomendados por ellos, para no pelear contra su procedimiento.
+
+Mientras tanto los datos de ONIGIES viven en el servidor de Ricardo, y él sostiene que formalizar es lo correcto aunque no haya riesgo técnico (`[45:55]` «de todos modos es lo adecuado»); Rubén, `[45:53]`: «Sí, bueno, confío en ti».
 
 Dos decisiones que se toman juntas y después de la reunión con Cómputo, no antes.
 

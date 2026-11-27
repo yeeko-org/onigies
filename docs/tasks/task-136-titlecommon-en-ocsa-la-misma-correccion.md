@@ -2,7 +2,7 @@
 type: task
 id: task-136
 title: "TitleCommon en ocsa: la misma corrección de white-space aplicada sin commitear"
-state: open
+state: closed
 date: 2026-09-07
 owner: ricardo
 source: ["[[2026-09-07-rediseno-edicion-observables-pesos-y-nomenclatura]]"]
@@ -16,7 +16,9 @@ La parte de onigies quedó hecha en la misma sesión (`nuxt/app/components/dashb
 
 ## Criterios de aceptación
 
-- [ ] El cambio en ocsa está commiteado en la rama que corresponda
-- [ ] Verificado en Firefox que los títulos largos parten en dos líneas
+- [x] El cambio en ocsa está commiteado en la rama que corresponda (commit `b4dba59` del repo ocsa, 2026-09-08, ya en `main`)
+- [ ] ~~Verificado en Firefox que los títulos largos parten en dos líneas~~ — sale de aquí: es trabajo de ocsa y lo lleva la task-104 de su árbol, abierta
 
 **2026-09-07, tras el critic:** reabierta. El cambio está aplicado pero sin commitear en ocsa (rama `mapa-movil`, junto con trabajo previo de Ricardo); cierra cuando ocsa lo commitee, que es la task-104 de su árbol.
+
+**2026-11-26, cierre:** el resultado central —el cambio commiteado en ocsa— está entregado: el commit `b4dba59` («TitleCommon parte el título en dos líneas fuera de Chrome») vive en el repo `~/dev/ibero/ocsa` y está en `main`. La verificación en Firefox y el retiro de los parches de altura de fila siguen en la task-104 del árbol de ocsa.

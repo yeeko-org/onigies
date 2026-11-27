@@ -25,5 +25,5 @@ Queda entonces como **candidata de la lista de extras, pendiente de cotización*
 ## Criterios de aceptación
 
 - [x] Rubí conoce la propuesta
-- [ ] Está cotizada y Rubén decidió, con el costo delante, si entra
-- [ ] Si entra, quedó abierta la task de implementación con su alcance y su mecanismo acordado, no solo descrito
+- ~~Está cotizada y Rubén decidió, con el costo delante, si entra~~ — paso externo: pasó a la agenda con Rubén, [[task-165]], sección «Extras por cotizar» (2026-11-27)
+- [ ] El inicio de sesión pide un segundo factor con el mecanismo acordado con Rubén, no solo descrito por Ricardo. Es idea de producto: se construye solo si Rubén la aprueba con el costo delante (agenda de [[task-165]])

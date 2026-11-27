@@ -250,3 +250,9 @@ nuxt/playwright/.cache/
 # Keep env templates tracked (override the .env.* rule above)
 !nuxt/.env.test.template
 !api/.env.template
+
+# LibreOffice lock files
+.~lock.*#
+
+# Claude throwaway workspace
+.claude/scratch/

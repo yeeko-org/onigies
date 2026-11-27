@@ -2,12 +2,19 @@
 Tests de la app ies.
 
 Contrato del payload de sesión: qué campos de la institución le llegan al
-frontend al iniciar sesión o rehidratarla.
+frontend al iniciar sesión o rehidratarla; y qué correos acepta el alta
+de invitaciones.
 """
+from unittest.mock import patch
+
 from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.test import APITestCase
 
 from api.views.auth.serializers import UserDataSerializer
-from ies.models import Institution, User
+from ies.models import Institution, InvitationToken, User
 
 
 class LoginPayloadInstitutionTests(TestCase):
@@ -47,3 +54,42 @@ class LoginPayloadInstitutionTests(TestCase):
         data = UserDataSerializer(self.user_real).data
         self.assertFalse(data['institution']['is_test'])
         self.assertFalse(data['institution_details']['is_test'])
+
+
+class InvitationEmailUniquenessTests(APITestCase):
+    """POST `/invitation/`: no se invita un correo ya registrado ni uno
+    con una invitación sin usar; uno cuya invitación ya se usó, sí."""
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.institution = Institution.objects.create(
+            name='IES Real', acronym='REAL')
+        cls.reviewer = User.objects.create_user(
+            'rev', password='x', reviewer=True)
+        User.objects.create_user(
+            'registrada', password='x', email='registrada@ies.mx')
+        InvitationToken.objects.create(email='pendiente@ies.mx')
+        InvitationToken.objects.create(
+            email='usada@ies.mx', used_at=timezone.now())
+
+    def _post(self, email: str):
+        self.client.force_authenticate(self.reviewer)
+        payload = {'email': email, 'institution': self.institution.pk}
+        return self.client.post(reverse('invitation-list'), payload)
+
+    @patch('email_send.service.send_named_template_email')
+    def test_registered_email_is_rejected(self, _mock_send) -> None:
+        resp = self._post('Registrada@ies.mx')
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('email', resp.data)
+
+    @patch('email_send.service.send_named_template_email')
+    def test_unused_invitation_email_is_rejected(self, _mock_send) -> None:
+        resp = self._post('pendiente@ies.mx')
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('email', resp.data)
+
+    @patch('email_send.service.send_named_template_email')
+    def test_used_invitation_email_is_accepted(self, _mock_send) -> None:
+        resp = self._post('usada@ies.mx')
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)

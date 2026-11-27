@@ -4,7 +4,7 @@ id: estado-administrativo-y-de-pagos
 title: Estado administrativo y de pagos de ONIGIES
 state: current
 date: 2026-11-23
-related: ["[[2026-09-04-reunion-con-ruben]]", "[[2025-09-11-cotizacion-plataforma-v3]]", "[[2026-01-07-cotizacion-plataforma-v3]]", "[[2025-12-31-informe-de-actividades-octubre-diciembre-2025]]", "[[2026-09-25-estimacion-costos-onigies]]", "[[adr-0022]]", "[[task-180]]", "[[2026-11-23-informes-de-actividades-2026-para-la-cigu]]", "[[adr-0027]]"]
+related: ["[[2026-09-04-reunion-con-ruben]]", "[[2025-09-11-cotizacion-plataforma-v3]]", "[[2026-01-07-cotizacion-plataforma-v3]]", "[[2025-12-31-informe-de-actividades-octubre-diciembre-2025]]", "[[2026-09-25-estimacion-costos-onigies]]", "[[adr-0022]]", "[[task-180]]", "[[2026-11-23-informes-de-actividades-2026-para-la-cigu]]"]
 ---
 
 # Estado administrativo y de pagos de ONIGIES
@@ -79,13 +79,17 @@ Administración de la CIGU pide **un informe de actividades por cada pago**. Ric
 
 > Es importante señalar que todos los informes (octubre, noviembre y diciembre de 2026) que presente Ricardo Sanginés, deberán coincidir con el concepto y cronograma contenido en la cotización aprobada el pasado 5 de octubre (anexa).
 
-La cotización es [[2026-10-02-cotizacion-servicio-actualizacion-onigies-2026]]. Su record tiene fecha del 2 de octubre, el día en que se entregó; el «5 de octubre» del correo es la fecha de aprobación que da administración. Los tres informes siguen el cronograma mes por mes, sin montos ([[adr-0027]]):
+La cotización es [[2026-10-02-cotizacion-servicio-actualizacion-onigies-2026]]. Su record tiene fecha del 2 de octubre, el día en que se entregó; el «5 de octubre» del correo es la fecha de aprobación que da administración. Los tres informes siguen el cronograma mes por mes, sin montos:
 
 - **Octubre**, oficio del 4 de noviembre de 2026: [[2026-10-31-informe-de-actividades-octubre-2026]].
 - **Noviembre**, oficio del 30 de noviembre de 2026: [[2026-11-30-informe-de-actividades-noviembre-2026]].
 - **Diciembre**, con fecha y periodo provisionales: [[2026-12-11-informe-de-actividades-diciembre-2026]].
 
-La entrega y el ajuste de fechas están en [[task-201]]. Lo que cada informe declara sigue los conceptos de la cotización, no lo construido en el repo (ver el ADR).
+La entrega y el ajuste de fechas están en [[task-201]].
+
+**La convención de forma**, acordada en esa sesión ([[2026-11-23-informes-de-actividades-2026-para-la-cigu]]): un informe por mes, que lista solo las actividades que el cronograma de la cotización sombrea en ese mes, con su nombre literal, para que administración encuentre al cotejar los conceptos y meses cotizados. Las dos actividades que el cronograma extiende hasta diciembre (interactividad web y fichas intermedias; diseño de visualizaciones de población) van como «iniciadas» en noviembre y como concluidas en diciembre; por eso queda sin efecto la frase de Ricardo «dejemos los últimos 20 fuera», porque el renglón de visualizaciones de población, que en el cuadro de Rubén vale los últimos 20,000, aparece iniciado en noviembre. Se descartaron el reparto en dos informes de unos 30,000 (que el coordinador propuso y Ricardo aceptó primero, y que se apartaba del cronograma en tres actividades) y el estilo de 2025, que listaba el trabajo hecho sin los nombres de los conceptos ([[2025-12-31-informe-de-actividades-octubre-diciembre-2025]]). Ricardo los trata como trámite: «Es un trámite burocrático, así que da un poco igual, con que tengan la forma de lo que yo entregaba antes, todo en orden»; y al aceptar el reparto por mes: «Sí está bien, lo que sea para alinearme a lo que me piden». Dana ya había escrito que las actividades «deberán ser las mismas que hizo llegar Rubén Hernández a nuestra Titular» ([[mail-admin-cotizacion]]).
+
+Lo que cada informe declara sigue los conceptos de la cotización, no lo construido en el repo: desde el 1 de octubre de 2026 no hay commits en los conceptos que los informes dan por realizados (la versión 1 accesible, la descarga en Excel, las vistas del sitio público, la interactividad, el cálculo del nivel de avance por observable). Es un dato del repo, no algo que Ricardo haya dicho; puede haber trabajo fuera de él. Lo construido se mide en [[task-179]] y [[task-180]].
 
 ## Costo real y criterios de cobro
 

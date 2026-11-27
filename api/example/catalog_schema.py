@@ -24,6 +24,10 @@ from api.views.example.serializers import FeatureFullSerializer
 class FeatureSchema(CatalogSchema):
     model = Feature
     level = "category_type"
+    # «Criterio» solo en presentación: el verbose_name del modelo se queda
+    # para no generar migración.
+    name = "Criterio a calificar"
+    plural_name = "Criterios a calificar"
     full_serializer_class = FeatureFullSerializer
 
 
@@ -31,13 +35,15 @@ class FeatureSchema(CatalogSchema):
 class FeatureOptionSchema(CatalogSchema):
     model = FeatureOption
     level = "category_subtype"
+    name = "Opción de criterio"
+    plural_name = "Opciones de criterios"
 
 
 @catalog_registry.register_filter_group
 class FeaturesFilterGroup(FilterGroupSchema):
     key_name = "features"
-    name = "Característica"
-    plural_name = "Características"
+    name = "Criterio"
+    plural_name = "Criterios"
     category_type = Feature
     category_subtype = FeatureOption
 
@@ -62,7 +68,8 @@ class GoodPracticeSchema(CollectionSchema):
     plural_name = "Buenas prácticas"
     viewset_class = GoodPracticeViewSet
     open_insertion = False
-    all_filters = [FilterRef("institutions")]
+    all_filters = [
+        FilterRef("institutions"), FilterRef("axes", forced_level="subtype")]
     cat_params = {"init_display": True, "hide_create": True}
 
 
@@ -70,7 +77,7 @@ class GoodPracticeSchema(CollectionSchema):
 class FeatureGoodPracticeSchema(CollectionSchema):
     model = FeatureGoodPractice
     level = "primary"
-    name = "Relación característica - buena práctica"
-    plural_name = "Relaciones característica - buena práctica"
+    name = "Relación criterio - buena práctica"
+    plural_name = "Relaciones criterio - buena práctica"
     viewset_class = FeatureGoodPracticeViewSet
     open_insertion = False

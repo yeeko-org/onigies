@@ -34,6 +34,11 @@ Dos reglas de agregación dichas por Rubén, y una metodología que Ricardo desc
 
 - [ ] La ecuación y las reglas de agregación de observable a componente, eje e índice global están definidas por escrito
 - [ ] Al implementar el cálculo se escribe el skill de cálculo de indicadores, citando [[adr-0016]] en vez de repetirla
+- [ ] Las condiciones base del índice están definidas: cuáles de las ~40 variables son mínimos que una IES debe cumplir y qué implica no cumplirlas (viene de [[task-29]])
+
+## Condiciones base (viene de [[task-29]], 2026-11-27)
+
+Rubén planteó en la reunión del 26 de junio de 2026 ([[2026-06-26-seguimiento-pendientes-ruben]]) que un subconjunto de alrededor de 10 de las 40 variables funcionaría como condición base: mínimos que una IES debe cumplir. Falta definir cuáles son y qué implica no cumplirlas. Se cierra en la misma reunión presencial que la ecuación (sección «Estimación de esfuerzo» de abajo); por eso vive aquí y no en una task aparte.
 
 ## Reunión con Rubén, 2026-09-23
 

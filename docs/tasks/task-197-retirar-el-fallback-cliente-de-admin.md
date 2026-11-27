@@ -2,7 +2,7 @@
 type: task
 id: task-197
 title: Retirar el fallback cliente de admin_targets cuando API y Netlify estén desplegados
-state: open
+state: closed
 date: 2026-10-02
 owner: ai
 source: ["[[2026-10-02-comentarios-editables-y-valvula-de-admin]]"]
@@ -17,5 +17,9 @@ Condición cumplida el 2026-10-03: ambos deploys en producción ([[2026-10-03-de
 
 ## Criterios de aceptación
 
-- [ ] Fallback eliminado del store y de los tests
-- [ ] La referencia de la skill dice que el backend es la única fuente
+- [x] Fallback eliminado del store y de los tests
+- [x] La referencia de la skill dice que el backend es la única fuente
+
+## Cierre, 2026-11-26
+
+Resuelta en la sesión de mantenimiento del grafo, dentro de la pasada de correcciones chicas de código; sin comprobación en navegador.

@@ -86,7 +86,7 @@ Seis frentes quedaron sin abrir en el primer reparto porque se estaban cerrando 
 
 - [[task-107]] y [[task-108]] — el modelo `GeneralQuestion`, los campos de texto del catálogo de grupos y su alta como catálogos editables, bajo [[task-101]], que deja de ser una raíz sin hijas. [[task-109]] queda como evaluación futura de un abstracto común.
 - [[task-110]] — el respaldo de backend de la columna no binaria y su pregunta previa, que se decidió **única** para las dos tablas.
-- [[task-112]] — el tri-estado, con su encabezado «Está presente», que además cierra el hilo de redacción que [[task-88]] dejaba abierto para generales. Su decisión vive en [[adr-0012]], que enmienda el punto 3 de [[adr-0008]].
+- [[task-112]] — el tri-estado, con su encabezado «Está presente», que además cierra el hilo de redacción que [[task-88]] dejaba abierto para generales. Su decisión vive en [[adr-0012]].
 - [[task-113]] — la unificación de los cuatro componentes de grupo, que absorbe la extirpación de los textos hardcodeados.
 - [[task-111]] — la fórmula de paridad, bajo [[task-5]], junto a [[task-27]], [[task-28]] y [[task-29]].
 

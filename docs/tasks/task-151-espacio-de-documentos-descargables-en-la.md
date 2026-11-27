@@ -28,10 +28,11 @@ En la rama de [[task-150]] aterrizó la app `documents` con el modelo `PublicDoc
 
 **Decisión de Ricardo (2026-09-22):** el espacio es público, sin token —«Sí que tenga descarga pública porfa, hagamos una nueva clase para docs públicos (porque habrá muchos más en el futuro)»—. Dónde lo ven las IES (en `/respuestas`, en el sitio público, o ambos) sigue abierto: hoy solo existe la URL del API.
 
-**Pendiente conocido:** al reemplazar o borrar un documento subido, el archivo anterior no se elimina del almacenamiento (disco local o bucket S3). Los registros con generador no se pueden borrar desde el API ([[task-159]] decide si el botón se oculta).
+**Pendiente conocido:** al reemplazar o borrar un documento subido, el archivo anterior no se elimina del almacenamiento (disco local o bucket S3). Los registros con generador no se pueden borrar desde el API (si el botón se oculta es una pregunta de [[task-187]], antes [[task-159]]).
 
 ## Criterios de aceptación
 
 - [x] Rubén sube un documento desde el dashboard sin intervención técnica (colección lista el 2026-09-22; falta uso real)
-- [ ] Las IES lo encuentran y lo descargan desde la plataforma
+- [ ] Pregunta a Ricardo: ¿dónde ven las IES los documentos públicos? Hoy solo existe la URL del API. Opciones: en `/respuestas`, en el sitio público legado, o en ambos
+- [ ] Las IES lo encuentran y lo descargan desde la plataforma, en la superficie decidida
 - [x] Decidido si el espacio es público o solo para IES autenticadas: público, sin token (2026-09-22)

@@ -2,7 +2,7 @@
 type: task
 id: task-62
 title: Exponer la bandera de institución de prueba en la edición del dashboard
-state: open
+state: closed
 date: 2026-08-06
 owner: ai
 source: ["[[2026-08-06-temas-reunion-fer]]"]
@@ -29,4 +29,8 @@ El error al guardar desde el dashboard de institución que se le había anotado 
 
 - [x] La edición de una institución desde el dashboard permite marcarla y desmarcarla como institución de prueba
 - [x] El cambio se refleja sin pasar por el admin de Django
-- [ ] Ninguna etiqueta de la interfaz ni del esquema de catálogo dice «test»: la casilla y el filtro usan «De prueba»
+- [x] Ninguna etiqueta de la interfaz ni del esquema de catálogo dice «test»: la casilla y el filtro usan «De prueba»
+
+## Cierre, 2026-11-26
+
+Resuelta en la sesión de mantenimiento del grafo, dentro de la pasada de correcciones chicas de código; sin comprobación en navegador.

@@ -25,9 +25,9 @@ Endpoints (`/flow/{app}/{model}/{pk}/…`):
 
 The reason of an admin change ([admin-override.md](admin-override.md)) is a transition comment: only an `is_admin` account edits it, and its `DELETE` is a 403 for everyone (`flow.services.is_admin_event`) and the frontend hides the trash, so the timeline mark survives (deleting it would turn the event into an unlabeled off-graph write).
 
-## The criterion note (bp)
+## The criterion note and the calificación (bp)
 
-`FeatureGoodPractice.comments` — the reviewer's private note per criterion — is not a `FlowEvent` but follows the same lock, in `FeatureGoodPracticeSerializer.validate`: a changed value from a reviewer outside the root's turn is a 403; an unchanged value does not count as a write (the reviewer resends the whole card when rating). An IES never writes it: the field is hidden from it (`hide_review_fields`) and its form resends it blank, so it is dropped silently instead of wiping the note.
+`FeatureGoodPractice.comments` — the reviewer's private note per criterion — is not a `FlowEvent` but follows the same lock, and so does the rest of the calificación (`final_option` and `reviewers` of the criterion, `final_value` of the practice): `check_review_turn` (`api/api/views/example/serializers.py`), called from the criterion and practice serializers' `validate`. A changed value from a reviewer outside the root's turn is a 403 — off-turn corrections go through the admin valve; an unchanged value does not count as a write (the reviewer resends the whole card when rating). An IES never writes it: the field is hidden from it (`hide_review_fields`) and its form resends it blank, so it is dropped silently instead of wiping the note.
 
 ## Frontend
 

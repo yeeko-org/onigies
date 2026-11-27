@@ -2,7 +2,7 @@
 type: task
 id: task-88
 title: Cambiar «existen» por «se atiende» en la redacción de las preguntas
-state: open
+state: abandoned
 date: 2026-08-06
 owner: ai
 parent: "[[task-2]]"
@@ -29,6 +29,10 @@ La razón es que la reunión del 11 de agosto ([[2026-08-11-reunion-con-ruben-so
 Para `cp` la corroboración de Rubén sigue debiendo: la reunión fue monográfica sobre la información base y no llegó al cuestionario por observable.
 
 **Actualización (2026-08-12):** el hilo de gen quedó consumado — [[task-112]] entregó el encabezado «Está presente» en `943c7ac` y el «Se atiende» provisional murió del frontend (verificado: cero apariciones). Esta task queda abierta solo por su parte `cp`: el seed del cuestionario por observable y la corroboración de Rubén.
+
+## Abandonada, 2026-11-27
+
+Absorbida por la agenda con Rubén, [[task-165]], sección «Textos del instrumento…», línea «“Existen” → “se atiende”». La parte de generales ya se había consumado en [[task-112]] («Está presente»); la de cp nunca se hizo y, con el seed retirado ([[adr-0015]]), el cambio solo puede hacerse desde el dashboard tras la corroboración de Rubén, que es lo que queda en la agenda.
 
 ## Criterios de aceptación
 

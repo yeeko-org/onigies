@@ -2,7 +2,7 @@
 type: record
 id: 2026-09-10-editor-por-bloques-cuestionario-abierto-y-retiro-del-seed
 date: 2026-09-10
-related: ["[[2026-09-07-rediseno-edicion-observables-pesos-y-nomenclatura]]", "[[adr-0014]]", "[[adr-0015]]", "[[task-131]]", "[[task-132]]"]
+related: ["[[2026-09-07-rediseno-edicion-observables-pesos-y-nomenclatura]]", "[[adr-0015]]", "[[task-131]]", "[[task-132]]"]
 validate-paths: false
 ---
 
@@ -12,7 +12,7 @@ Sesión duo del jueves 10 de septiembre de 2026, sobre la rama `task-131-editor-
 
 ## El giro de contexto que reordenó la sesión
 
-La primera propuesta del coordinador resolvía la BQuestion faltante del 1.12 y los posibles reach nuevos por el seed, con una última corrida en el deploy de cierre, y dejaba «agregar pregunta» fuera de la fase 3 por la contradicción con la política «solo textos» de [[adr-0014]] y por el borrado en cascada del resembrado ([[task-133]]). Ricardo la volteó con un contexto nuevo, textual:
+La primera propuesta del coordinador resolvía la BQuestion faltante del 1.12 y los posibles reach nuevos por el seed, con una última corrida en el deploy de cierre, y dejaba «agregar pregunta» fuera de la fase 3 por la contradicción con la política «solo textos» del 7 de septiembre (hoy reescrita en [[adr-0015]]) y por el borrado en cascada del resembrado ([[task-133]]). Ricardo la volteó con un contexto nuevo, textual:
 
 > A ver, contexto importante: Rubén trabajará hoy ya la edición final de las preguntas sobre el dashboard, así que debemos dejar todo listo para que pueda dejar todo listo, porque después de eso, se compartirá a las IES el cuestionario. No estoy seguro que un borrador así funcione. Se me ocurre algo más básico: una variable (de entorno o en BD) que indique si aún se pueden editar los contenidos y cuándo ya estarían cerradas las preguntas, para no permitir adicionar tipos de preguntas o preguntas tipo AQuestion ni cambiar los "sectores", mientas eso no esté cerrado, yo permitiría desde el dashboard hacer todos los cambios necesarios y nosotros deberíamos poner algún tipo de bloqueo para no resembrar preguntas después del deploy de hoy.
 >

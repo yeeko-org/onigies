@@ -21,4 +21,4 @@ No es lo mismo que [[task-32]]: aquella es la exportación a Excel con una colum
 
 - [ ] Las prácticas se pueden ordenar por puntuación en el dashboard
 - [ ] La vista muestra el total agregado de cada práctica
-- [ ] El criterio de agregación quedó definido con Rubí antes de implementarlo
+- ~~El criterio de agregación quedó definido con Rubí antes de implementarlo~~ — paso externo: pasó a la agenda con Rubén, [[task-165]], sección «Buenas prácticas»; se implementa con su respuesta (2026-11-27)

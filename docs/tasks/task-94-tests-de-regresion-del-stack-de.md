@@ -5,9 +5,7 @@ title: Tests de regresión del stack de adjuntos sobre flow
 state: open
 date: 2026-08-06
 owner: ai
-parent: "[[task-61]]"
 source: ["[[2026-08-06-sesion-duo-adjuntos-sobre-flow-y]]"]
-depends-on: ["[[task-93]]"]
 related: ["[[task-68]]", "[[adr-0010]]"]
 ---
 
@@ -20,3 +18,5 @@ Propuesta salida de la sesión de adjuntos ([[adr-0010]]). Candidatos backend, e
 - [ ] Ricardo acotó la lista propuesta (regla de la casa: los tests se proponen, no se escriben solos)
 - [ ] Los tests aprobados existen en `api/flow/tests/` y corren en verde
 - [ ] TESTING.md refleja la cobertura nueva
+
+**2026-11-26:** colgaba de [[task-61]] (montar Vitest en nuxt, raíz del bloque de testing), cerrada ese día con sus criterios cumplidos; queda sin padre. Su parte de frontend ya no espera nada: Vitest está montado.

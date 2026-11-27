@@ -218,26 +218,14 @@ export const useFlowStore = defineStore('flow', () => {
    * aplicables al modelo y ordenados por prioridad. Se restan el actual y
    * sus `next_statuses`: un destino legal hecho por la válvula quedaría en
    * el timeline como transición normal (isAdminEvent no lo marcaría), así
-   * que esos van por el menú de estatus. Cada status del catálogo trae los
-   * de su grupo (`admin_targets`); el cálculo del grafo es solo respaldo
-   * para un catálogo anterior a ese campo.
+   * que esos van por el menú de estatus. El conjunto lo calcula el backend
+   * (`admin_targets` en cada status del catálogo); aquí solo se filtra.
    */
   function getAdminTargets(currentName, appLabel, modelName) {
     const current = byName.value[currentName]
     const group = current?.group
     if (!group) return []
-    const all = Object.values(byName.value).filter((st) => st.group === group)
-    let names = Array.isArray(current.admin_targets)
-      ? current.admin_targets : null
-    if (!names) {
-      const set = new Set()
-      for (const st of all) {
-        if (st.role !== 'reviewer') continue
-        set.add(st.name)
-        for (const next of st.next_statuses || []) set.add(next)
-      }
-      names = [...set]
-    }
+    const names = current.admin_targets || []
     const legal = new Set([currentName, ...(current.next_statuses || [])])
     return names
       .map((name) => byName.value[name])

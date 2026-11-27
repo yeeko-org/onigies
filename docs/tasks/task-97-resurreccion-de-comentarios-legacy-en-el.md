@@ -2,10 +2,9 @@
 type: task
 id: task-97
 title: Resurrección de comentarios legacy en el re-run de migrate_flow_data
-state: open
+state: abandoned
 date: 2026-08-09
 owner: ai
-parent: "[[task-1]]"
 source: ["[[2026-08-09-sesion-task-93-y-drift-del-harness]]"]
 related: ["[[task-7]]", "[[adr-0010]]"]
 ---
@@ -30,6 +29,10 @@ Tras el incidente de [[2026-08-12-incidente-migrate-flow-data]] (el re-run aplas
 
 ## Criterios de aceptación
 
-- [ ] Un comentario borrado en el sistema nuevo no reaparece al re-correr migrate_flow_data
+- [ ] ~~Un comentario borrado en el sistema nuevo no reaparece al re-correr migrate_flow_data~~ — sin objeto: el comando ya no existe
 - [x] Decidido el destino del séptimo test: es temporal, se borra al cerrar la verificación de la migración
-- [ ] Decisión de Ricardo sobre la propuesta de Playwright para la cadena unit (seed → catálogo → suffix)
+- [ ] ~~Decisión de Ricardo sobre la propuesta de Playwright para la cadena unit (seed → catálogo → suffix)~~ — sale con la task; ver abajo
+
+## Abandonada, 2026-11-26
+
+Sin objeto. Verificado ese día en `api/`: `migrate_flow_data` y `verify_flow_data` no existen (se retiraron en `7e74d99`, tras [[2026-08-12-incidente-migrate-flow-data]]), ningún `models.py` declara ya los modelos de comentario legacy (`ObservableComment`, `GroupComment`, `GeneralGroupComment`), y el diagnóstico `test_migrate_orphan.py` ya no está en `api/.claude/`. La propuesta de un Playwright para la cadena unit (seed → catálogo → suffix) nunca recibió decisión de Ricardo; con el seed del cuestionario retirado ([[adr-0015]]) la cadena ya no nace del seed, así que no se mueve a otra task: si se quiere, se propone de nuevo. Colgaba de [[task-1]], cerrada el mismo día.

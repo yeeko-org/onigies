@@ -4,7 +4,7 @@ metadata:
   rules: 2026-09-05
   type: operations
   reader: both
-description: "Deploy the ONIGIES monorepo to production: the Django API on the Yeeko server (migration-drift checklist, server runbook, smoke tests) and the Nuxt frontend build on Netlify (pnpm lockfile, local emulation of the build, verifying publication by build id). Use whenever deploying, pushing the production branch, running migrations on the server, debugging a 500 right after a deploy, or when a Netlify build fails or never publishes."
+description: "Deploy ONIGIES to production — the API on the Yeeko server and the Nuxt build on Netlify. Use when deploying, running migrations or data commands on the server, or when a deploy breaks or never publishes."
 ---
 
 # deploy-api
@@ -15,7 +15,7 @@ Runbook for deploying `api/` to production (`apionigies.yeeko.org`, Yeeko server
 
 `production` is always **strictly behind `main`** and only advances with `git merge --ff-only` (never cherry-picks) — see `docs/decisions/adr-0001-flow-primero-fast-forward.md`. Commits meant for production go first on `main`; the fast-forward point is the last of them.
 
-When the working tree is dirty (e.g. `.claude/settings.local.json`), skip the checkout: `git push origin main:production` fast-forwards the remote directly, then `git branch -f production origin/production` realigns the local branch.
+When the working tree has uncommitted changes you don't want to carry (another session's work in progress, for instance), skip the checkout: `git push origin main:production` fast-forwards the remote directly, then `git branch -f production origin/production` realigns the local branch.
 
 **A model change and its migration must land in the same commit.** A field committed without its migration poisons every later commit as a deploy target until the migration lands (see incident below).
 
@@ -54,7 +54,7 @@ Any command in the deploy plan that writes rows (seeds included, migrations asid
 
 ## The questionnaire seed is retired
 
-Since `adr-0015` `load_questionnaire` is a one-shot and it already ran on production (2026-09-10): `QuestionnaireSettings.seeded_at` is set and every invocation aborts unless `--force`. The dashboard is the sole source of the instrument. Never pass `--force` on production without a fresh dump in `~/databases/` and Ricardo's explicit yes: it re-asserts seed structure over what the client built from the dashboard and prunes their extra AQuestion/PlanQuestion rows. `--sync-institutions` is not inert either: re-saving every institution runs `_preload_centralized`, which fills `is_centralized` on existing surveys where the answer is null — Ricardo ruled that value must not be written by a deploy.
+Since `adr-0015` `load_questionnaire` is a one-shot and it already ran on production (2026-09-10): `QuestionnaireSettings.seeded_at` is set and every invocation aborts unless `--force`. The dashboard is the sole source of the instrument. Never pass `--force` on production without a fresh dump in `~/databases/` and Ricardo's explicit yes: it re-asserts seed structure over what the client built from the dashboard and prunes their extra AQuestion/PlanQuestion rows.
 
 ## Server runbook
 
@@ -83,8 +83,9 @@ venv/bin/python manage.py makemigrations --check --dry-run   # 6. MUST say "No c
 #    already travels in migrations.
 #    provision_cp_responses (dry-run, then --apply) is the re-runnable backfill
 #    of the eager cp tree: it only bulk_creates missing ObservableResponse and
-#    GroupResponse rows (no signals, never updates). Never resave_institutions
-#    (writes is_centralized).
+#    GroupResponse rows (no signals, never updates). Prefer it over
+#    resave_institutions, which re-saves every institution and creates any
+#    missing eager structure (surveys, packages, gen responses) unasked.
 sudo supervisorctl restart apionigies       # 8. reload (brief downtime, seconds)
 ```
 
@@ -95,7 +96,7 @@ Reload gotchas (multi-tenant box, ~20 client apps under one supervisord):
 
 ## Post-deploy smoke
 
-A root-URL check proves nothing — hit endpoints that exercise real models:
+Hit endpoints that exercise real models:
 
 | Check | Expect |
 |---|---|
@@ -138,4 +139,4 @@ Note the id before pushing; a deploy that failed leaves the old id in place with
 
 **When the build fails**, the Netlify log (Deploys → the failed deploy) is the only source; Ricardo pastes it. "Retry" reuses the cache; "Clear cache and retry deploy" is the honest retry. If it fails clean too, reproduce locally from a bare `package.json` + lockfile in a temp dir before touching code.
 
-Production runs `USE_S3_FILES=1`: the AWS env block (`AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_LOCATION`, key pair) lives in the server `.env`; bucket and region are mandatory — the API refuses to start without them. Storage details and rollback in the `deployment` skill.
+The server `.env` also carries the S3 storage block the API needs to start: skill `deployment`, «Uploaded files».

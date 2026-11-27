@@ -2,7 +2,7 @@
 type: task
 id: task-1
 title: Cerrar la migración al motor de flujo
-state: open
+state: closed
 date: 2026-08-03
 owner: ai
 source: ["[[2026-06-05-diseno-del-motor-de-flujo]]", "[[2026-06-23-progreso-frontend-del-flujo]]", "[[2026-07-03-auditoria-y-mejoras-del-flujo]]"]
@@ -19,3 +19,7 @@ El motor `flow` está en producción desde 2026-06-26 y buenas prácticas ya cor
 - [x] El validador de deuda del front ya no menciona los campos viejos (`filters.js` se borró entero el 2026-09-22)
 
 **2026-09-22:** los tres criterios se cumplen en la rama `cp-backend`; la task se cierra cuando el deploy ([[task-163]]) los lleve a producción. Record [[2026-09-22-cierre-cuestionario-principal-captura-y-borrado]].
+
+## Cierre, 2026-11-26
+
+Los tres criterios están en producción desde el deploy del 2026-09-25 ([[task-163]], cerrada). Las hijas abiertas salen así: [[task-10]] se abandona, absorbida por [[task-193]]; [[task-11]] se cierra por palabra de Ricardo; [[task-12]] y [[task-97]] se abandonan, rebasada por [[adr-0003]] y sin objeto; [[task-13]] queda sin padre, con su test de sincronía vivo.

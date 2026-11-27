@@ -2,7 +2,7 @@
 type: task
 id: task-17
 title: "Alcance de los observables 2.1 y 2.2: ¿solo instancias académicas?"
-state: open
+state: abandoned
 date: 2026-08-03
 owner: ricardo
 parent: "[[task-2]]"
@@ -25,6 +25,10 @@ Al resolverse: corregir el instrumento reducido y el seed, y ajustar `includes_a
 **Rubén razonó la duda en voz alta y no la cerró.** `[19:06]` «No sé si esto quedó en "académicas" porque nada más es para procesos académicos y las administrativas no tendrían relación, no me acuerdo». Es exactamente la disyuntiva de esta task —descuido arrastrado o restricción deliberada— dicha por la persona que puede zanjarla, sin zanjarla.
 
 La task sigue abierta y con el mismo dueño. El contexto en que salió fue el recorrido del documento de correcciones ([[task-116]]), punto A.3.
+
+## Abandonada, 2026-11-27
+
+Absorbida por la agenda con Rubén, [[task-165]], sección «Textos del instrumento…», línea «Alcance del 2.1 y el 2.2», con la duda, lo que dijo Rubén el 4 de septiembre y lo que hay que hacer si define que también administrativas (texto e `includes_admin` desde el editor del dashboard; el seed ya no corre, [[adr-0015]]).
 
 ## Criterios de aceptación
 

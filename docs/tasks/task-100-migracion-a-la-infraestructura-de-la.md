@@ -18,7 +18,7 @@ Estado que hereda: el servidor actual es de 2018 —ocho años— y está obsole
 
 **Por qué no hay ADR todavía.** La preferencia de Ricardo es que sea un servidor nuevo y no el mismo que gestionó Sandra —la máquina virtual del STIG—, porque serían proyectos distintos con entornos distintos aunque ambos de la CIGU, pero condicionada: «pero preguntamos». La decisión se toma con la respuesta de Cómputo en la mano.
 
-Hijas: [[task-95]], [[task-25]], más la reunión con Cómputo y la decisión que la sigue.
+Hijas: [[task-95]] y [[task-103]] (la decisión de servidor y respaldos). Desde el 2026-11-27 los respaldos temporales del servidor ([[task-25]]) están en [[task-4]], y la reunión con Cómputo ([[task-102]]), que espera la gestión de Rubén, es una línea de la agenda con Rubén, [[task-165]].
 
 **Dato sin verificar (2026-11-26).** El host SSH de onigies/observatoria en la UNAM sería `cig@132.247.22.53:2248`, la misma máquina que la producción de STIG. Sale de un perfil de Bitvise (`~/Descargas/unam-stig.tlp`) y nunca se ha probado: es una pista, no un procedimiento.
 

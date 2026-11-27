@@ -105,7 +105,7 @@ class PasswordRecoveryRequestViewTest(TestCase):
         self.client = APIClient()
         self.user = make_user()
 
-    @patch('api.views.auth.recovery_views._send_recovery_email')
+    @patch('email_send.service.send_named_template_email')
     def test_existing_email_creates_token_and_sends(
         self, mock_send
     ):
@@ -131,7 +131,7 @@ class PasswordRecoveryRequestViewTest(TestCase):
             PasswordRecoveryToken.objects.count(), 0
         )
 
-    @patch('api.views.auth.recovery_views._send_recovery_email')
+    @patch('email_send.service.send_named_template_email')
     def test_inactive_user_ignored(self, mock_send):
         self.user.is_active = False
         self.user.save()
@@ -145,7 +145,7 @@ class PasswordRecoveryRequestViewTest(TestCase):
         resp = self.client.post(URL_REQUEST, {})
         self.assertEqual(resp.status_code, 400)
 
-    @patch('api.views.auth.recovery_views._send_recovery_email')
+    @patch('email_send.service.send_named_template_email')
     def test_previous_tokens_invalidated_on_new_request(
         self, mock_send
     ):
@@ -168,7 +168,7 @@ class PasswordRecoveryRequestViewTest(TestCase):
             1,
         )
 
-    @patch('api.views.auth.recovery_views._send_recovery_email')
+    @patch('email_send.service.send_named_template_email')
     def test_email_case_insensitive(self, mock_send):
         resp = self.client.post(
             URL_REQUEST,
@@ -304,7 +304,7 @@ class PasswordRecoveryConfirmViewTest(TestCase):
             'password_confirm': 'different_pass',
         })
         self.assertEqual(resp.status_code, 400)
-        self.assertIn('password_confirm', resp.data['errors'])
+        self.assertIn('password_confirm', resp.data)
 
     def test_short_password_returns_400(self):
         token = make_token(self.user)
@@ -313,7 +313,7 @@ class PasswordRecoveryConfirmViewTest(TestCase):
             'password_confirm': 'short',
         })
         self.assertEqual(resp.status_code, 400)
-        self.assertIn('password', resp.data['errors'])
+        self.assertIn('password', resp.data)
 
     def test_missing_password_returns_400(self):
         token = make_token(self.user)

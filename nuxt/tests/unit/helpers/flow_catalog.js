@@ -68,8 +68,8 @@ const ROWS = {
   ],
 }
 
-// Catálogo como lo guarda el store (`byName`), sin `admin_targets`: así se
-// ejercita el respaldo que deriva los destinos del grafo.
+// Catálogo como lo guarda el store (`byName`), sin `admin_targets`: el test
+// que los necesita los declara sobre su copia.
 export function seedCatalog() {
   const map = {}
   for (const [group, rows] of Object.entries(ROWS)) {

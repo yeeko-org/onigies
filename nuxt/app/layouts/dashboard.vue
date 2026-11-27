@@ -83,6 +83,13 @@ const main_items = [
   // },
 ]
 
+// Sin plural_name propio, el ítem toma el del esquema de su colección.
+const menu_items = computed(() => main_items.map(item => ({
+  ...item,
+  plural_name: item.plural_name
+    || schemas.value.collections_dict?.[item.snake_name]?.plural_name,
+})))
+
 const main_collections = [
   {
     title: 'Gestión Catálogos',
@@ -90,7 +97,7 @@ const main_collections = [
     color: 'purple',
     catalogs: [
       {
-        plural_name: 'Aspectos Buenas Prácticas',
+        plural_name: 'Criterios de buenas prácticas',
         snake_name: 'features',
       },
       {
@@ -227,7 +234,7 @@ watch(
         <v-divider></v-divider>
         <client-only>
           <template
-            v-for="collection in main_items"
+            v-for="collection in menu_items"
             :key="collection.snake_name"
           >
             <template

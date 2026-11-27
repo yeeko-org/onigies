@@ -2,7 +2,7 @@
 type: task
 id: task-200
 title: "Después del deploy del TSU: textos de las preguntas de planes, aviso a Rubén y smoke manual"
-state: open
+state: closed
 date: 2026-10-03
 owner: ricardo
 parent: "[[task-2]]"
@@ -20,6 +20,6 @@ Lo que el deploy de [[task-192]] dejó en manos de Ricardo, fuera de la platafor
 
 ## Criterios de aceptación
 
-- [ ] Textos de las cuatro preguntas de planes editados en el dashboard con «técnico superior»
-- [ ] Rubén avisado del TSU y de la válvula de admin
-- [ ] Smoke manual en navegador en verde
+- [x] Textos de las cuatro preguntas de planes editados en el dashboard con «técnico superior» — dado por hecho por Ricardo el 2026-11-26
+- [x] Rubén avisado del TSU y de la válvula de admin — dado por hecho por Ricardo el 2026-11-26
+- [x] Smoke manual en navegador en verde — dado por hecho por Ricardo el 2026-11-26

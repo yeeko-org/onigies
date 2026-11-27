@@ -4,7 +4,7 @@ id: 2026-11-23-informes-de-actividades-2026-para-la-cigu
 title: Informes de actividades de 2026 para la administración de la CIGU
 date: 2026-11-23
 session: a4ecb7ab-bc8e-4684-9cb3-8232177e9986
-related: ["[[estado-administrativo-y-de-pagos]]", "[[2026-10-02-cotizacion-servicio-actualizacion-onigies-2026]]", "[[2026-10-31-informe-de-actividades-octubre-2026]]", "[[2026-11-30-informe-de-actividades-noviembre-2026]]", "[[2026-12-11-informe-de-actividades-diciembre-2026]]", "[[adr-0027]]", "[[task-201]]", "[[task-154]]"]
+related: ["[[estado-administrativo-y-de-pagos]]", "[[2026-10-02-cotizacion-servicio-actualizacion-onigies-2026]]", "[[2026-10-31-informe-de-actividades-octubre-2026]]", "[[2026-11-30-informe-de-actividades-noviembre-2026]]", "[[2026-12-11-informe-de-actividades-diciembre-2026]]", "[[task-201]]", "[[task-154]]"]
 ---
 
 # Informes de actividades de 2026 para la administración de la CIGU
@@ -27,7 +27,7 @@ Del correo, Ricardo dijo primero: «El correo pide un informe por pago, llevamos
 
 - **Cuántos y con qué dinero.** «De los 80,000 entregué 2 facturas: las dos primeras de ~30. Así que pongamos en los informes lo equivalente y dejemos los últimos 20 fuera. En los informes no es necesario poner cantidades de dinero, te lo comento solo para que me ayudes a distribuir». Ningún informe lleva montos. La diferencia con lo que estaba escrito sobre los pagos quedó en [[estado-administrativo-y-de-pagos]].
 - **La forma.** El molde de 2020: «P2. Sí ese». Que lo firme como persona física fue propuesta del coordinador, sin objeción de Ricardo. Periodos: «Correcto, del 1 al 30-31 de cada mes». Redacción: «sigue las reglas de @"richie-voz (agent)"».
-- **El reparto por mes según el cronograma** ([[adr-0027]]). Ricardo aceptó primero («Sí dale») el reparto en dos informes que propuso el coordinador. Después preguntó si coincidía con el cronograma; el coordinador respondió que no y propuso un reparto por mes, en tres informes. Ricardo: «P1. Sí está bien, lo que sea para alinearme a lo que me piden». Así, las dos actividades que cruzan a diciembre (interactividad web y fichas intermedias, y diseño de visualizaciones de población) van como «iniciadas» en noviembre y concluyen en diciembre.
+- **El reparto por mes según el cronograma** (la convención quedó en [[estado-administrativo-y-de-pagos]]). Ricardo aceptó primero («Sí dale») el reparto en dos informes que propuso el coordinador. Después preguntó si coincidía con el cronograma; el coordinador respondió que no y propuso un reparto por mes, en tres informes. Ricardo: «P1. Sí está bien, lo que sea para alinearme a lo que me piden». Así, las dos actividades que cruzan a diciembre (interactividad web y fichas intermedias, y diseño de visualizaciones de población) van como «iniciadas» en noviembre y concluyen en diciembre.
 - **La versión corta.** «Algo más, el informe debe ser más corto que la cotización, es creo innecesariamente largo ahora». La medida fue propuesta del coordinador, sin objeción de Ricardo: el tamaño del informe de 2025, con el oficio en su página y media página de informe, con una o dos viñetas por actividad.
 - **Las fechas de los oficios.** Ricardo preguntó: «antes de decidir, crees que si ponemos la fecha de hoy me cuelguen? En todo caso 4 de noviembre y 30 de noviembre. PEro dime qué es mejor». El coordinador recomendó esas mismas fechas y las aplicó en el mismo turno. El de diciembre: «De una vez hagamos el informe de diciembre, cambio la fecha después». El periodo va del 1 al 31, por la regla de Ricardo («del 1 al 30-31 de cada mes»); la fecha del oficio es provisional (31 de diciembre). Un primer borrador lo había fechado el 11 con periodo del 1 al 11; Ricardo no había visto el texto del de diciembre cuando arrancó el cierre.
 - **El tratamiento de Rubén.** «Es "no binarie", es "estimade" (guardar eso en el HP local porfa)», y después: «Mejor "Estimade maestre Rubén..."». Quedó en la línea «Client» del `CLAUDE.md` del proyecto.
@@ -35,7 +35,7 @@ Del correo, Ricardo dijo primero: «El correo pide un informe por pago, llevamos
 
 ## Lo hecho
 
-- Tres records con su .docx: [[2026-10-31-informe-de-actividades-octubre-2026]], [[2026-11-30-informe-de-actividades-noviembre-2026]] y [[2026-12-11-informe-de-actividades-diciembre-2026]]. Se generan con `.claude/scratch/cotiz/build-informe.js`, que es scratch sin rastrear.
+- Tres records con su .docx: [[2026-10-31-informe-de-actividades-octubre-2026]], [[2026-11-30-informe-de-actividades-noviembre-2026]] y [[2026-12-11-informe-de-actividades-diciembre-2026]]. Se generan con `docs/scripts/informes/build-informe.js` (versionado desde el 2026-11-26; antes vivía en un scratch sin rastrear).
 - La convención de Rubén en el `CLAUDE.md` del proyecto.
 - El proceso: el opening-explorer leyó el grafo y un subagente revisó Drive en paralelo. Como pidió Ricardo, el de Drive fue un `general-purpose` en Sonnet. Un executor redactó los dos primeros borradores, la versión larga con el reparto descartado. richie-voz revisó esos borradores largos y sus 12 observaciones se aplicaron. Esos borradores se reemplazaron después por la versión corta, que el coordinador redactó él mismo junto con el informe de diciembre. Los tres textos finales pasaron por una segunda revisión de richie-voz al cierre.
 

@@ -16,5 +16,5 @@ La decisión es de Ricardo y tiene dos salidas: podar las dos lecturas (y con el
 
 ## Criterios de aceptación
 
-- [ ] Ricardo decidió entre podar las lecturas o reponer el productor
+- [ ] Pregunta a Ricardo: ¿se podan las dos lecturas de `collection_data.parent` (y la rama que dependía de un valor que siempre llegó `undefined`), o `parent` debía producirse y falta el productor? Opciones: podar, o reponer el productor (entonces es bug de datos). Antes de preguntar, mirar qué hacía cada lectura con `undefined` — Ricardo, 2026-11-27: «tal vez opción 2, pero no ahora… mejor en una sesión porque hay que pensar más»; se inclina por que el backend mande el `parent` y pide pensarlo en una sesión de diseño
 - [ ] El IDE deja de marcar `collection_data.parent` en dashboard.vue y PanelCommon.vue

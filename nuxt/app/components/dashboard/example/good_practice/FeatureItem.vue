@@ -230,7 +230,7 @@ watch(() => props.value, initValue, { immediate: true, deep: true })
           </div>
         </div>
 
-        <span class="text-subtitle-2 mb-2">Evalúa la característica</span>
+        <span class="text-subtitle-2 mb-2">Evalúa el criterio</span>
         <span class="text-caption text-grey-darken-1">
           ({{ feature.data.description }})
         </span>

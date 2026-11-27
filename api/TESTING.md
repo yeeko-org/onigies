@@ -34,7 +34,7 @@ Dos sondas más de la captura cp, contra la base local, desde `api/`:
 | `flow/tests/test_ownership.py` · `PackageActionOwnershipTests` | `discard` y listado no filtran paquetes ajenos |
 | `flow/tests/test_status_wiring.py` · `InitialStatusWiringTests` | status default al crear; `assign_auto_status` promueve en la primera captura y no revierte |
 | `flow/tests/test_status_wiring.py` · `SentAtPersistenceTests` | regresión: el reenvío no pisa `sent_at` |
-| `flow/tests/test_period_lock.py` · `TestInstitutionPeriodLockTests` | periodo cerrado: bloquea a la IES real, exime a la `is_test`, deja dictaminar a la revisora |
+| `flow/tests/test_period_lock.py` · `TestInstitutionPeriodLockTests` | periodo cerrado (bp, gen y el envío del eje de cp): bloquea a la IES real, exime a la `is_test`, deja dictaminar a la revisora |
 | `flow/tests/test_notifications.py` · `TurnNotificationTests` | correo a la IES cuando el turno vuelve a ella o llega a status final; nunca a revisoras ni por hijos |
 | `flow/tests/test_attachments.py` · `AttachmentTests` | tope de 30 MB, borrado del archivo físico, y la descarga vía endpoint (permisos, `is_public`, 404 anti-enumeración, `?redirect=false`) |
 | `flow/tests/test_comments.py` · `CommentEditTests` | edición y borrado de comentarios del timeline: cualquiera del mismo lado mientras la raíz esté en su turno; borrar un comentario puro quita la fila, el de una transición solo vacía el texto |
@@ -54,17 +54,23 @@ Dos sondas más de la captura cp, contra la base local, desde `api/`:
 | `survey/tests.py` · `GeneralReviewTurnTests` | la revisión no transiciona un grupo `gen_completed` con el paquete en `gen_draft`; sí con `gen_sent` |
 | `example/tests.py` · `PracticeReviewTurnTests` | lo mismo en bp: práctica `bp_completed` con el paquete en `bp_draft` contra `bp_sent` |
 | `example/tests.py` · `CriterionCommentsLockTests` | la nota privada por criterio (`FeatureGoodPractice.comments`): la revisión la cambia solo con el paquete en su turno, un valor sin cambios pasa fuera de turno, y el `''` que reenvía la IES se descarta sin perder su guardado |
+| `example/tests.py` · `GradingTurnLockTests` | la calificación (`final_option` del criterio, `final_value` de la práctica) sigue el turno de la revisión: fuera de turno 403 sin cambios; reenviar el mismo valor, 200 |
 | `example/tests.py` · `GoodPracticeFenceTests` | cerco de `/good_practice/`: sin sesión 401, otra IES no lee ni borra (404, la fila sigue), no crea ni mueve prácticas al paquete ajeno (403); la dueña edita, crea y borra; la revisora lista las de todas |
 | `example/tests.py` · `CriterionFieldsTests` | `/feature_good_practice/`: la IES no califica (`final_option` se descarta), el criterio no cambia de práctica; el alta suelta solo para la IES dueña (otra IES y la revisora, 403) |
 | `example/tests.py` · `PracticeContentTurnTests` | el contenido de bp sigue el turno en el servidor: la IES no edita criterio ni práctica ni la borra con el envío en `bp_sent` (403, sin cambios), sí en `bp_draft`; su `final_value` se descarta; la revisión califica con el envío enviado y su escritura de contenido se descarta |
+| `example/tests.py` · `AdminBpExemptionTests` | el admin (`is_admin`) queda fuera de las tres reglas de bp de la revisión: con el envío ya enviado crea y borra prácticas y criterios, y su contenido no se descarta ni topa con el candado de turno |
 | `survey/tests.py` · `GeneralQuestionResponseSyncTests` | upsert de `question_responses` anidado: columna por `q_type`, normalización del `''`, sin duplicar |
-| `survey/tests.py` · `PreloadCentralizedTests` | precarga de la forma de gobierno desde el catálogo de instituciones |
+| `survey/tests.py` · `NoCentralizedPreloadTests` | el `is_centralized` del catálogo de instituciones nunca se escribe en la respuesta de la IES |
 | `indicator/test_add_tsu_sector.py` · `AddTsuSectorTests` | `add_tsu_sector` idempotente: la segunda corrida no duplica sector, presencia, pregunta ni respuesta; no pisa lo que la IES ya capturó y pasa a «No» la presencia nula |
 | `question/tests.py` · `SeedTextOwnershipTests` | de los textos manda el dashboard; `--overwrite-texts` los repone, salvo `Axis.name` |
 | `question/tests.py` · `TypeWeightSyncTests` | el re-seed repone la fila puente borrada, no pisa un `weight` capturado, y deja los conteos 2026 (41/41/35/1/1/1) |
 | `question/tests.py` · `FinalWeightTests` | ponderación efectiva: la propia; la del tipo solo cuando el observable tiene exactamente el trío estándar (A + orgánica + sectorial); `None` sin fila puente |
 | `ies/tests.py` · `LoginPayloadInstitutionTests` | `is_test` viaja en el payload de `/login/` |
-| `ies/tests_recovery.py` · `PasswordRecovery*` | token de recuperación y las tres vistas del flujo de contraseña. El nombre del archivo no entra en `python_files` de `pytest.ini`: la suite por defecto no lo recoge, se corre nombrándolo |
+| `ies/tests.py` · `InvitationEmailUniquenessTests` | alta de invitación: un correo ya registrado o con invitación sin usar da 400 en `email`; uno cuya invitación ya se usó, 201 |
+| `ies/test_recovery.py` · `PasswordRecoveryTokenModelTest` | token de recuperación: expiración automática, validez (nuevo, expirado, usado), `mark_used` |
+| `ies/test_recovery.py` · `PasswordRecoveryRequestViewTest` | solicitud: siempre 200 sin revelar si el correo existe, usuarias inactivas ignoradas, correo sin distinguir mayúsculas, la nueva solicitud invalida los tokens previos, 400 sin `email` |
+| `ies/test_recovery.py` · `PasswordRecoveryValidateViewTest` | validación del token: 200 con datos de la persona, 400 expirado o usado, 404 inexistente; validar no consume el token |
+| `ies/test_recovery.py` · `PasswordRecoveryConfirmViewTest` | confirmación: cambia la contraseña, marca el token usado y devuelve la respuesta de login (auto-login); contraseñas distintas o cortas, token expirado, usado o reusado |
 | `email_send/tests.py` | perfiles y plantillas, `send_template_email` / `send_simple_email`, `EmailRecord` |
 
 ## Fixtures y credenciales

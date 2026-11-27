@@ -21,10 +21,10 @@ Actualización del 2026-10-03: `cp-backend` (`310dd8a`) se fusionó en `sector-t
 ## Criterios de aceptación
 
 - [x] `cp-backend` fusionada a `main` en el mismo acto que el deploy de task-178 (migrate `answer 0007`) (2026-10-03)
-- [ ] Verificado si los cuatro arreglos de `claude/gallant-jemison` existen en `main` por otra vía; la rama se borra o se rescata
-- [ ] Ricardo decide sobre las siete ramas locales sin commits propios
+- ~~Verificado si los cuatro arreglos de `claude/gallant-jemison` existen en `main` por otra vía; la rama se borra o se rescata~~ — la verificación es parte del trabajo de [[task-37]], que toca los mismos archivos: pasó allá el 2026-11-27; el borrado de la rama, si procede, queda en la casilla de las ramas de abajo
+- [x] Pregunta a Ricardo: ¿se borran las ramas locales sin nada propio que conservar? Son las siete sin commits propios (`edicion-cuestionario-v2`, `fix_bugs_ia`, `questionnaire-ies`, `remove-statuscontrol`, `task-131-editor-observables-cuestionario-abierto`, `task-150-word-export`, `task-42-edicion-preguntas-dashboard`), `reviewer-role-naming` y `reviewer-role-naming-prod`, y `cp-backend` y `sector-tsu`, ya fusionadas; `claude/gallant-jemison` cuando [[task-37]] diga si algo suyo falta en `main`. Opciones: borrarlas todas, o decir cuáles se quedan. `cp-backend` se borra después de retirar su worktree (casillas de abajo) — Ricardo, 2026-11-27, con la recomendación «Borrarlas; el worktree viejo y las dos sin fusionar no se tocan»: sí a las ya fusionadas en `main`. Borradas once ese día ([[2026-11-27-sesion-mantenimiento-del-grafo]]), entre ellas las siete de arriba, `reviewer-role-naming-prod` y `sector-tsu`. Quedan `cp-backend` (sostiene el worktree), `reviewer-role-naming` y `claude/gallant-jemison`, las dos sin fusionar (casilla siguiente)
+- [ ] Pregunta a Ricardo: ¿se borran las dos ramas sin fusionar? `reviewer-role-naming` tiene cinco commits del 28 de septiembre y su gemela `-prod` sí se fusionó, así que probablemente es el mismo cambio (hipótesis: no se compararon los diffs); `claude/gallant-jemison` es un commit de abril con los arreglos de la prueba con usuarias reales y es la única que también existe en el remoto. Opciones para cada una: borrarla o compararla antes
 - [x] `cp-backend` rebasada sobre `main` (`a6cd4cd`) (2026-10-02)
-- [ ] Borradas `reviewer-role-naming` y `reviewer-role-naming-prod`
 - [ ] Scratch del worktree copiado a `~/respaldos/onigies-flow-2026-10-03/` antes de `git worktree remove`
 - [ ] Tras el respaldo, las rutas del scratch citadas en el record del 2026-10-02 de comentarios, task-190 y task-70 reescritas a `~/respaldos/onigies-flow-2026-10-03/…` y `validate-paths: false` retirado de los tres
-- [ ] Ricardo decide si `cp-backend` y `sector-tsu`, ya fusionadas, se borran
+- [ ] Borradas las ramas que Ricardo apruebe

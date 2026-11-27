@@ -2,7 +2,7 @@
 type: task
 id: task-144
 title: "Dos fallas latentes del motor genérico del dashboard: aviso falso de useDynamicComponent y splice sin guarda en cleanDelete"
-state: open
+state: closed
 date: 2026-09-10
 owner: ai
 parent: "[[task-3]]"
@@ -18,5 +18,9 @@ Encontradas durante el editor por bloques, sin corregir para no ampliar el alcan
 
 ## Criterios de aceptación
 
-- [ ] Sin aviso de `Edit` ausente cuando hay `EditSimple`
-- [ ] `cleanDelete` no toca el store cuando la fila no está
+- [x] Sin aviso de `Edit` ausente cuando hay `EditSimple`
+- [x] `cleanDelete` no toca el store cuando la fila no está
+
+## Cierre, 2026-11-26
+
+Resuelta en la sesión de mantenimiento del grafo, dentro de la pasada de correcciones chicas de código; sin comprobación en navegador.

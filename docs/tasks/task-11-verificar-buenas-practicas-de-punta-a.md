@@ -2,10 +2,9 @@
 type: task
 id: task-11
 title: Verificar buenas prácticas de punta a punta y re-sembrar
-state: open
+state: closed
 date: 2026-08-03
 owner: ricardo
-parent: "[[task-1]]"
 source: ["[[2026-06-23-progreso-frontend-del-flujo]]", "[[2026-07-03-auditoria-y-mejoras-del-flujo]]"]
 ---
 
@@ -15,5 +14,7 @@ La verificación manual del recorrido de bp nunca se corrió con el servidor lev
 
 ## Criterios de aceptación
 
-- [ ] El recorrido completo de bp funciona en la app, en ambas superficies
-- [ ] `seed_flow` corrió tras el despliegue
+- [x] El recorrido completo de bp funciona en la app, en ambas superficies — dado por hecho por Ricardo el 2026-11-26
+- [x] `seed_flow` corrió tras el despliegue — en producción, en el deploy del 2026-09-25 (1 estatus creado, 32 actualizados; [[2026-09-25-deploy-del-cuestionario-principal-y-documento-para-ruben]])
+
+Colgaba de [[task-1]], cerrada el 2026-11-26 junto con esta.

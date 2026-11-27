@@ -24,6 +24,6 @@ Ricardo preguntó si conviene un campo `sector` en la pregunta de planes para pr
 
 ## Criterios de aceptación
 
-- [ ] Rubén y Ricardo deciden si la relación existe y si es señal o regla
+- ~~Rubén y Ricardo deciden si la relación existe y si es señal o regla~~ — paso externo: la pregunta pasó a la agenda con Rubén, [[task-165]], sección «Información base»; las casillas de abajo esperan su respuesta (2026-11-27)
 - [ ] Si existe: migración con el FK, los cuatro pares ligados por migración de datos, selector en el catálogo
 - [ ] Si existe: el aviso cruzado en la UI y en la compuerta de planes, con su test

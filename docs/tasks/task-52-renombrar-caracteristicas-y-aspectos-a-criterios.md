@@ -2,7 +2,7 @@
 type: task
 id: task-52
 title: Renombrar «características» y «aspectos» a «criterios» en la capa de presentación
-state: open
+state: abandoned
 date: 2026-08-03
 owner: ai
 parent: "[[task-6]]"
@@ -24,6 +24,10 @@ De paso quedó fijada la composición: son **10 criterios — 2 obligatorios, 7 
 - El rótulo del menú del dashboard.
 
 Incluye además la revisión de consistencia terminológica que abre el acta: «Revisar los términos técnicos y nombres de las secciones de la plataforma del observatorio (como “criterios”, “aspectos”, “información base” y “datos generales”) para asegurar consistencia a lo largo de toda la aplicación». En particular, **«información base» vs. «datos generales»** se usan como sinónimos en la conversación y en la interfaz; hay que elegir uno y aplicarlo.
+
+## Abandonada, 2026-11-27
+
+Absorbida por [[task-156]], que pasa a ser «Rótulos y redacción de la UI» y reúne los cambios de texto de la interfaz que quedan. El renombrado a «criterios», con su alcance (solo presentación, ningún identificador de código) y la lista de archivos, es la sección «“Criterios”, nunca “características” ni “aspectos”» de [[task-156]], que agrega `GoodPracticeIntro.vue`. La parte «información base» frente a «datos generales» ya se había cerrado en [[task-195]].
 
 ## Criterios de aceptación
 

@@ -7,7 +7,7 @@ date: 2026-08-06
 owner: ricardo
 parent: "[[task-3]]"
 source: ["[[2026-08-06-temas-reunion-fer]]"]
-related: ["[[task-82]]", "[[task-83]]"]
+related: ["[[task-82]]"]
 ---
 
 # Rediseñar la organización por año del detalle de institución

@@ -1,14 +1,15 @@
 ---
 type: task
 id: task-184
-title: Quitar un tipo de pregunta a un observable desde el dashboard deja huérfano el GroupResponse de cada IES
+title: "El árbol de respuestas cp no sigue los cambios del instrumento: el GroupResponse huérfano al quitar un tipo y las altas sin reprovisionar"
 state: open
 date: 2026-09-28
 owner: ai
-related: ["[[task-178]]"]
+parent: "[[task-2]]"
+related: ["[[task-178]]", "[[adr-0020]]", "[[task-143]]"]
 ---
 
-# Quitar un tipo de pregunta a un observable desde el dashboard deja huérfano el GroupResponse de cada IES
+# El árbol de respuestas cp no sigue los cambios del instrumento: el GroupResponse huérfano al quitar un tipo y las altas sin reprovisionar
 
 Hallazgo colateral de [[task-178]] (2026-09-28), al poner en `PROTECT` las FKs de respuestas hacia el instrumento. Es preexistente: el cambio de hoy no lo introduce ni lo corrige.
 
@@ -23,3 +24,8 @@ Hallazgo colateral de [[task-178]] (2026-09-28), al poner en `PROTECT` las FKs d
 - [ ] Contados en producción los GroupResponse cuyo (observable, question_type) no tiene fila ObservableQuestionType, distinguiendo los que tienen respuestas tipadas
 - [ ] Decidido si la fila puente se protege cuando hay captura o si el huérfano se conserva y se oculta
 - [ ] Aplicado lo decidido, y los huérfanos existentes resueltos en consecuencia
+- [ ] Pregunta a Ricardo: ¿qué se hace con el riesgo de las altas estructurales? Hoy `provision_cp_responses` solo corre en `Institution.save` y como backfill, así que un observable o un tipo de pregunta creado desde el dashboard no tiene `ObservableResponse` ni `GroupResponse` para las encuestas existentes. Opciones: reprovisionar automáticamente al crear, correrlo a mano tras cada edición estructural, o descartarlo mientras el instrumento siga cerrado (viene de [[task-178]])
+
+## Las altas estructurales (viene de [[task-178]], 2026-11-27)
+
+Es la otra cara del mismo problema: el árbol eager de respuestas (`ObservableResponse` y `GroupResponse` por encuesta, [[adr-0020]]) no sigue los cambios del instrumento. Aquí, al quitar un tipo, sobra un `GroupResponse`; en las altas, falta. [[task-178]] resolvió los borrados con `PROTECT` (decisión de Ricardo del 2026-09-28, «Va con PROTECT») y dejó sin decidir la mitad «reprovisionar». Las dos situaciones solo pueden ocurrir con el instrumento abierto (`QuestionnaireSettings.content_open`), y el instrumento se cerró el 2026-11-27 ([[task-143]]); reabrirlo solo es posible desde el admin. La decisión importa si se reabre, o para el instrumento del año siguiente.

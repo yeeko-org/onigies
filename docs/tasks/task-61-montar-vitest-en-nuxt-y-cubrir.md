@@ -2,7 +2,7 @@
 type: task
 id: task-61
 title: Montar Vitest en nuxt y cubrir la lógica pura de secciones
-state: open
+state: closed
 date: 2026-08-04
 owner: ai
 source: ["[[task-53]]"]
@@ -28,3 +28,7 @@ Sus cuatro criterios están cumplidos y comiteados, y su otra hija [[task-121]] 
 - [x] Test unitario de utils/sections.js: sectionOfTab (axis-{id} → cp, valores inválidos → null) y visibleSections/isSectionVisible para IES real y de prueba
 - [x] Cubierto el caso de la IES real: solo ve bp y un ?tab=base cae en la primera sección publicada
 - [x] TESTING.md de nuxt actualizado con el nivel unitario
+
+## Cierre, 2026-11-26
+
+Cerrada con sus cuatro criterios cumplidos desde el 2026-08-19. Las hijas abiertas salen: [[task-130]] pasa a [[task-3]], la raíz de la deuda del motor schema-driven del dashboard, porque prueba sus paneles; [[task-94]] queda sin padre.

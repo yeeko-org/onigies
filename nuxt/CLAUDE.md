@@ -10,13 +10,14 @@ SPA for managing educational institution (IES) data. Two user flows:
 ```bash
 pnpm run dev              # HTTPS dev server on :3018
 pnpm run dev:test         # HTTPS test server on :3019 (uses .env.test)
+pnpm run test:unit        # Vitest unit tests (tests/unit/)
 pnpm run test:e2e         # Run Playwright tests (mocked backend)
 pnpm run test:e2e:ui      # Interactive UI mode — best for debug
 pnpm run test:e2e:debug   # Step-through debug with inspector
 pnpm run test:e2e:report  # Open last HTML report
 ```
 
-Dev server requires `localhost-key.pem` and `localhost.pem` at repo root.
+Dev server requires `localhost-key.pem` and `localhost.pem` in `nuxt/`.
 
 ## Environment
 
@@ -25,28 +26,16 @@ NUXT_API_URL=https://...     # Django REST API base URL
 NUXT_ADMIN_URL=https://...   # Django admin URL (sidebar link)
 ```
 
-## E2E tests
+## Tests
 
-Playwright on `:3019` with a mocked Django backend — every request to `:8019` is intercepted via `page.route`; unmocked hits return `501`. Tests import `test`/`expect` from `./fixtures`, not `@playwright/test`.
-
-See `.claude/skills/playwright-e2e/SKILL.md` for MCP ↔ test workflow, selector conventions, layout, and coverage. Covered flows, fixtures and mock users: `TESTING.md`.
+Test levels, covered flows, fixtures and mock users: `TESTING.md`. E2E run against a mocked Django backend; load the `playwright-e2e` skill before writing or debugging one.
 
 ## Catalog-driven UI
 
-Dashboard is schema-driven by `/catalogs/all/`, loaded via `middleware/dashboard.js` → `fetchCatalogs()`. All state lives in `useMainStore`.
+The dashboard is schema-driven by `/catalogs/all/` (loaded via `middleware/dashboard.js` → `fetchCatalogs()` into `useMainStore`); writes route to `/{snake_name}/` or `/catalogs/{snake_name}/` by `is_category` (`composables/save_elements.js`).
 
-- `composables/cats.js` — enriches each collection with field metadata, filters, sorts, `has.*` and `is_category` flags
-- `composables/nodes.js` — builds D3 `stratify()` trees for hierarchical selects; rebuilds on catalog mutation
-- List fetching (debounced search, `results`, `loading_fetch`, `final_filters`) lives **locally** in `CollectionDisplay.vue`
 - Files named `{Model}{Header|Sheet|Edit|EditSimple|Card}.vue` under `app/components/dashboard/{app_label}/{snake_name}/` are loaded by name convention (`app/composables/useDynamicComponent.js`, an `import.meta.glob`): **nothing imports them, and that is normal**.
-- **Warning**: a grep with zero importers on those files does NOT mean dead code. Never rename, move, delete or refactor them without reading the `dashboard-collections` skill first, which holds the full detail (suffixes, fallbacks, props, emits).
-
-### Collection vs category
-
-- Regular (`is_category: false`): API `/{snake_name}/` — actions `saveSimple`, `deleteSimple`.
-- Category (`is_category: true`, level starts with `category_`): API `/catalogs/{snake_name}/` — actions `saveCatalog`, `deleteCatalog` also update `cats` in place.
-
-`composables/save_elements.js` routes `saveElement`/`patchElement`/`deleteElement`/`getElement` based on `is_category`.
+- **Warning**: a grep with zero importers on those files does NOT mean dead code. Never rename, move, delete or refactor them without reading the `dashboard-collections` skill first, which holds the full detail (suffixes, fallbacks, props, emits, child lists, filters).
 
 ## Stores (`app/store/`)
 
@@ -59,7 +48,6 @@ Dashboard is schema-driven by `/catalogs/all/`, loaded via `middleware/dashboard
 
 - `composables/usePermissions.js` — `USER_PERMISSIONS` / `INVITATION_PERMISSIONS` constants; single source of truth.
 - `composables/useApiError.js` — `notifyApiError(err, fallback?)` for DRF error → snackbar (used by `$api`-direct callers like `flow/` and by `fail`).
-- `utils/api.js` — `ok`/`fail`, the `{data}|{errors}` contract helpers for store actions.
 - `utils/log.js` — `devWarn`/`devLog`: dev-only logging (no-op in prod). Use instead of bare `console.*` for diagnostics.
 - `composables/useDates.js` — `formatDate(dateStr)` (dayjs, locale `es`).
 - `composables/useQuestionTypes.js` — `QuestionType` rows from `cats` indexed by `name` and by `model_question`; the source of block labels, never hardcode them.
@@ -74,11 +62,13 @@ Dashboard is schema-driven by `/catalogs/all/`, loaded via `middleware/dashboard
 | `dashboard.vue` | `/dashboard/**` | `dashboard.js` (auth + `fetchCatalogs` + `current_collection`) |
 | `ies.vue` | `/respuestas/**` | `dashboard.js` (applied per-page; needs catalogs too) |
 | `login.vue` | `/login`, `/register`, `/forgot-password`, `/recover-password` | — |
+| `default.vue` | anything that declares no layout | — |
 
 ## Gotchas
 
 - **Icons:** Material Symbols Outlined, NOT MDI. Use strings like `"search"`, `"close"`, `"add"` directly. Icon set `ms` registered in `plugins/vuetify.ts`.
 - **Axios `$api`:** injected via `plugins/api.ts`, attaches `Authorization: Token <value>` from the `auth_onigies` cookie.
+- **Session token** lives only in the `auth_onigies` cookie, never `localStorage`.
 - **Vuetify theme:** `primary #2C2F6E` (indigo, institutional chrome), `accent #14A8A0` (turquoise — buttons and user actions MUST use accent, not primary). Source of truth: `app/plugins/vuetify.ts` and `design-system/`.
 - **Cross-cutting visual conventions** live in `defaults`/`aliases` of `app/plugins/vuetify.ts`. Never replicate them by repeating props at each usage, nor by wrapping a single Vuetify element in a component just to fix its props.
 - Generic CRUD primitives in `common/generic/` and dialogs in `common/dialog/`.

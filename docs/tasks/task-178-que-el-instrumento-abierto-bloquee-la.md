@@ -2,7 +2,7 @@
 type: task
 id: task-178
 title: Que el instrumento abierto bloquee la visibilidad del cuestionario principal a las IES
-state: open
+state: closed
 date: 2026-09-25
 owner: ricardo
 parent: "[[task-2]]"
@@ -19,13 +19,17 @@ Lectura alterna, de la crítica de cierre: «Eso debería ser un bloqueante de q
 
 **Qué habría que decidir.** Hoy la compuerta de las IES ([[adr-0018]]) mira `Period.cp_open_at` y `gen_finished`; agregar `content_open` como tercera llave cambia el contrato: con el instrumento abierto, ¿las IES no ven nada, ven sin capturar, o ven con un aviso? ¿Aplica a las IES de prueba? ¿Y a la revisora? Alternativas menos duras que también cubren el riesgo: reprovisionar tras cada edición estructural y pasar los borrados a `PROTECT` cuando haya respuestas (opciones ya anotadas en [[task-163]]). Es un cambio de diseño y de comportamiento visible para el cliente: decisión de Ricardo, con ADR si se hace.
 
+## Cierre, 2026-11-27
+
+PROTECT de las respuestas y manejador 409 entregados y desplegados (2026-10-03); la decisión de reprovisionar ya vive en [[task-184]]. Sin casillas abiertas.
+
 ## Criterios de aceptación
 
 - [x] Ricardo aclaró si su frase era precondición del deploy o cambio de diseño, y eligió entre bloquear la visibilidad por `content_open`, proteger los borrados y reprovisionar, o dejar el manejo por aviso a Rubén — 2026-09-28: «Va con PROTECT»
-- [ ] ~~Si se bloquea, hay ADR y la compuerta de adr-0018 queda enmendada~~ No se bloquea: la compuerta de adr-0018 no cambia
+- ~~Si se bloquea, hay ADR y la compuerta de adr-0018 queda enmendada~~ — no se bloquea: la compuerta de adr-0018 no cambia
 - [x] Los borrados de observables y preguntas con respuestas quedan en `PROTECT` en `api/answer/models.py`, con su migración — hecho el 2026-09-28: ocho FKs, migración `answer 0007` (sin efecto en SQL)
 - [x] Un manejador global de `ProtectedError` en DRF responde 409 en lugar de 500 cuando un borrado choca con respuestas — hecho el 2026-09-28: `api/api/exception_handler.py`, registrado en `REST_FRAMEWORK`
-- [ ] Ricardo decide sobre el riesgo de las altas: reprovisionar tras cada alta estructural (observable o tipo nuevos con IES dentro). Hoy `provision_cp_responses` solo corre en `Institution.save` y como backfill; un observable o tipo creado desde el dashboard no tiene `ObservableResponse`/`GroupResponse` para las encuestas existentes. Opciones: automatizar al crear, correrlo a mano tras cada edición, o descartar
+- ~~Ricardo decide sobre el riesgo de las altas: reprovisionar tras cada alta estructural (observable o tipo nuevos con IES dentro)~~ — cola del mismo tema que [[task-184]] (el árbol eager no sigue los cambios del instrumento): la pregunta, con sus opciones, pasó allá el 2026-11-27. El resultado central de esta task (PROTECT, manejador 409 y deploy) está entregado
 - [x] Desplegado en producción — 2026-10-03, `answer.0007` aplicada en la fusión `a32b48e` ([[2026-10-03-deploy-del-nivel-tecnico-superior-y-la-valvula-de-admin]]); sigue abierta solo por la decisión de reprovisionar
 
 ## Decisión de Ricardo, 2026-09-28

@@ -7,14 +7,14 @@ date: 2026-09-23
 owner: ricardo
 parent: "[[task-5]]"
 source: ["[[2026-09-23-reunion-ruben]]"]
-related: ["[[task-15]]", "[[task-28]]", "[[task-111]]", "[[task-165]]", "[[task-32]]", "[[adr-0014]]", "[[adr-0015]]", "[[adr-0016]]", "[[adr-0017]]", "[[adr-0019]]", "[[2026-11-12-reunion-ruben]]", "[[task-204]]"]
+related: ["[[task-15]]", "[[task-28]]", "[[task-111]]", "[[task-165]]", "[[task-32]]", "[[adr-0015]]", "[[adr-0016]]", "[[adr-0017]]", "[[adr-0019]]", "[[2026-11-12-reunion-ruben]]", "[[task-204]]"]
 ---
 
 # Analizar a fondo las ideas metodológicas de la reunión del 23 de septiembre
 
 Propuesta de Ricardo en el triage de la reunión del 23 de septiembre ([[2026-09-23-reunion-ruben]]): la parte metodológica de la reunión —casi la mitad del audio— no se resuelve con líneas sueltas en cada task, sino en un análisis conjunto. Aquí queda todo lo que se dijo, con sus timestamps, para que ese análisis no tenga que volver al audio. Nada de esto está decidido; donde Ricardo y Rubén parecieron acordar algo, va como candidato a ADR en (h).
 
-Enlaces de contexto: los pesos ([[task-15]], [[adr-0014]], [[adr-0015]]), la agregación ([[task-28]], [[adr-0016]]), la paridad del 1.7 ([[task-111]]), la agenda con Rubén ([[task-165]]), el «No» que vale cero ([[adr-0017]]) y la revisión por eje ([[adr-0019]]).
+Enlaces de contexto: los pesos ([[task-15]], [[adr-0015]]), la agregación ([[task-28]], [[adr-0016]]), la paridad del 1.7 ([[task-111]]), la agenda con Rubén ([[task-165]]), el «No» que vale cero ([[adr-0017]]) y la revisión por eje ([[adr-0019]]).
 
 ## Reunión con Rubén, 2026-09-23
 

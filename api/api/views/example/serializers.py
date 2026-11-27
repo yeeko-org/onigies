@@ -43,6 +43,37 @@ def split_review_fields(serializer, attrs: dict, names: list[str]) -> dict:
     return attrs
 
 
+def _same_value(instance, name: str, value) -> bool:
+    current = getattr(instance, name, None) if instance else None
+    if name == 'reviewers':
+        current_pks = set(current.values_list('pk', flat=True)) \
+            if current is not None else set()
+        return current_pks == {user.pk for user in value or []}
+    if name == 'comments':
+        return (value or '') == (current or '')
+    return getattr(value, 'pk', value) == getattr(current, 'pk', current)
+
+
+def check_review_turn(serializer, attrs: dict, names: list[str],
+                      practice) -> None:
+    """La calificación y la nota privada del criterio se escriben solo
+    con el envío en turno de la revisión (task-70, task-198); fuera de
+    turno se corrige con la válvula de admin. Un valor sin cambios no
+    cuenta como escritura, porque la revisión reenvía la ficha completa.
+    """
+    if not is_reviewer_request(serializer):
+        return
+    changed = [name for name in names if name in attrs
+               and not _same_value(serializer.instance, name, attrs[name])]
+    if not changed:
+        return
+    user = serializer.context['request'].user
+    if practice is None or not user_holds_root_turn(user, practice):
+        raise PermissionDenied(
+            'El envío no está en revisión; la calificación y los '
+            'comentarios de los criterios ya no se pueden modificar.')
+
+
 def hide_review_fields(serializer, data: dict, names: list[str]) -> dict:
     """Quita campos de calificación cuando quien consulta no es revisora.
 
@@ -93,30 +124,16 @@ class FeatureGoodPracticeSerializer(serializers.ModelSerializer):
         de nacer, la IES no escribe la calificación y la revisión no
         escribe la marca de la IES: ambos formularios reenvían la ficha
         completa, así que esos campos se descartan en silencio en vez de
-        rechazar el guardado.
-
-        Candado de `comments`, la nota privada de la revisión por
-        criterio (task-70): solo se escribe del lado de la revisión y
-        mientras el envío esté en su turno, como los comentarios del
-        timeline. Un valor sin cambios no cuenta como escritura, porque
-        la revisión reenvía la ficha completa al calificar.
+        rechazar el guardado. La calificación y la nota privada siguen el
+        turno de la revisión (`check_review_turn`).
         """
         if self.instance is not None:
             attrs.pop('good_practice', None)
             attrs.pop('feature', None)
         split_review_fields(self, attrs, FEATURE_REVIEW_FIELDS)
-        if not is_reviewer_request(self) or 'comments' not in attrs:
-            return attrs
-        current = self.instance.comments if self.instance else None
-        if (attrs['comments'] or '') == (current or ''):
-            return attrs
-        good_practice = getattr(self.instance, 'good_practice', None)
-        user = self.context['request'].user
-        if good_practice is None or not user_holds_root_turn(
-                user, good_practice):
-            raise PermissionDenied(
-                'El envío no está en revisión; los comentarios de los '
-                'criterios ya no se pueden modificar.')
+        check_review_turn(
+            self, attrs, FEATURE_REVIEW_FIELDS,
+            getattr(self.instance, 'good_practice', None))
         return attrs
 
     def to_representation(self, instance) -> dict:
@@ -133,7 +150,10 @@ class GoodPracticeSerializer(serializers.ModelSerializer):
         read_only_fields = ['status']
 
     def validate(self, attrs: dict) -> dict:
-        return split_review_fields(self, attrs, PRACTICE_REVIEW_FIELDS)
+        split_review_fields(self, attrs, PRACTICE_REVIEW_FIELDS)
+        check_review_turn(
+            self, attrs, PRACTICE_REVIEW_FIELDS, self.instance)
+        return attrs
 
     def to_representation(self, instance) -> dict:
         data = super().to_representation(instance)
@@ -170,7 +190,9 @@ class GoodPracticePackageSerializer(serializers.ModelSerializer):
     class Meta:
         model = GoodPracticePackage
         fields = '__all__'
-        read_only_fields = ['status']
+        # El paquete nace con su encuesta (Institution.save); reapuntarlo
+        # lo sacaría de su institución.
+        read_only_fields = ['status', 'survey']
 
 
 class GoodPracticePackageFullSerializer(serializers.ModelSerializer):
@@ -183,5 +205,7 @@ class GoodPracticePackageFullSerializer(serializers.ModelSerializer):
     class Meta:
         model = GoodPracticePackage
         fields = '__all__'
-        read_only_fields = ['status']
+        # El paquete nace con su encuesta (Institution.save); reapuntarlo
+        # lo sacaría de su institución.
+        read_only_fields = ['status', 'survey']
 

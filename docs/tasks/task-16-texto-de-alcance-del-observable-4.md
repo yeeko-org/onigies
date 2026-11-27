@@ -2,7 +2,7 @@
 type: task
 id: task-16
 title: Texto de alcance del observable 4.4
-state: open
+state: abandoned
 date: 2026-08-03
 owner: ricardo
 parent: "[[task-2]]"
@@ -27,6 +27,10 @@ Rubén leyó el punto en pantalla y **aceptó la corrección en el acto, por seg
 También aceptó el «¿» de apertura faltante, que es del mismo 4.4: `[19:06]` «este observable: la pregunta inicial no abre interrogación, le falta la…».
 
 **Lo que cambia respecto de la ventana anterior:** ya no hace falta tocar `seed_data` ni re-correr `load_questionnaire` —el seed se retiró ([[adr-0015]])—; la corrección la hace Rubén en el dashboard. Lo que sigue debiendo es que la haga.
+
+## Abandonada, 2026-11-27
+
+Absorbida por la agenda con Rubén, [[task-165]], sección «Textos del instrumento que Rubén corrige o escribe en el dashboard», línea «Errata del 4.4», que lleva el contexto (preguntas de alcance copiadas de armonización, el «¿» faltante, las dos aceptaciones de Rubén). Desde el retiro del seed ([[adr-0015]]) no queda trabajo de código: la corrección la hace Rubén en el dashboard, así que ninguna casilla se podía verificar en una sesión de trabajo.
 
 ## Criterios de aceptación
 

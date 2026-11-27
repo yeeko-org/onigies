@@ -2,7 +2,7 @@
 type: task
 id: task-86
 title: El plural_name no debería ser obligatorio en la definición de main_items
-state: open
+state: closed
 date: 2026-08-06
 owner: ai
 parent: "[[task-3]]"
@@ -17,5 +17,9 @@ En la llamada lo nombró como «dashboard.pu»; el archivo real es `nuxt/app/lay
 
 ## Criterios de aceptación
 
-- [ ] Un `main_item` sin `plural_name` toma el del esquema del modelo
-- [ ] Los `main_items` que hoy lo declaran siguen funcionando igual
+- [x] Un `main_item` sin `plural_name` toma el del esquema del modelo
+- [x] Los `main_items` que hoy lo declaran siguen funcionando igual
+
+## Cierre, 2026-11-26
+
+Resuelta en la sesión de mantenimiento del grafo, dentro de la pasada de correcciones chicas de código; sin comprobación en navegador.

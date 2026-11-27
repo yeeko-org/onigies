@@ -4,12 +4,12 @@ id: 2026-09-07-clasificacion-armonizacion-institucionalizacion
 title: Clasificación a mano de las 280 opciones del bloque A en armonización o institucionalización
 state: current
 date: 2026-09-07
-related: ["[[adr-0014]]", "[[2026-09-07-rediseno-edicion-observables-pesos-y-nomenclatura]]", "[[task-135]]"]
+related: ["[[adr-0015]]", "[[2026-09-07-rediseno-edicion-observables-pesos-y-nomenclatura]]", "[[task-135]]"]
 ---
 
 # Clasificación a mano de las 280 opciones del bloque A en armonización o institucionalización
 
-**Estado: descartada como dato del sistema.** El 7 de septiembre de 2026 Ricardo decidió no almacenar la distinción ([[adr-0014]] §3): el bloque A se llama «Armonización e institucionalización» en todos lados y cada opción no lleva clase. Esta tabla se conserva para que, si algún día un cálculo o un desglose la necesita (por ejemplo en la reunión del viernes 11, [[task-135]]), no haya que rehacer el trabajo.
+**Estado: descartada como dato del sistema.** El 7 de septiembre de 2026 Ricardo decidió no almacenar la distinción ([[adr-0015]] §4): el bloque A se llama «Armonización e institucionalización» en todos lados y cada opción no lleva clase. Esta tabla se conserva para que, si algún día un cálculo o un desglose la necesita (por ejemplo en la reunión del viernes 11, [[task-135]]), no haya que rehacer el trabajo.
 
 **Criterio pendiente.** Quedó sin decidir si «la norma que obliga a una práctica» cuenta como armonización o como institucionalización (ver la banda «ARM-mandato» abajo). Esa decisión mueve 30 opciones y voltea dos observables enteros (4.9 y 4.12).
 

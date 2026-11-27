@@ -1,7 +1,7 @@
 ---
 type: task
 id: task-175
-title: Decisiones pendientes de Ricardo tras la reunión del 23 de septiembre
+title: "Decisiones de Ricardo sobre el instrumento, el Word y el dashboard del cuestionario — ronda de noviembre de 2026"
 state: open
 date: 2026-09-23
 owner: ricardo
@@ -9,7 +9,9 @@ parent: "[[task-2]]"
 related: ["[[2026-09-23-reunion-ruben]]", "[[2026-09-23-sesion-meeting-reunion-con-ruben]]", "[[task-163]]", "[[task-164]]", "[[task-153]]", "[[task-157]]", "[[task-174]]", "[[task-169]]", "[[task-173]]", "[[2026-09-25-deploy-del-cuestionario-principal-y-documento-para-ruben]]"]
 ---
 
-# Decisiones pendientes de Ricardo tras la reunión del 23 de septiembre
+# Decisiones de Ricardo sobre el instrumento, el Word y el dashboard del cuestionario — ronda de noviembre de 2026
+
+**Ronda de decisiones desde el 2026-11-27** ([[task-207]], criterio acordado, regla 4): se vacía en una sesión de diálogo con Ricardo y se cierra; no es una lista permanente. Su hermana para el diseño de la captura cp es [[task-169]]. Ese día entraron aquí la pregunta del cacheo del Word (que era [[task-162]]) y dos puntos que estaban en [[task-169]]: el orden de los paquetes gen y bp en el dashboard (su punto 3) y la prueba `gen-capture.test.ts` inestable (su punto 6). Las casillas están abajo, en «Criterios de aceptación»; las secciones (a)–(f) conservan el contexto con que nació.
 
 Ricardo se fue antes del cierre de la sesión meeting de la reunión con Rubén del 23 de septiembre ([[2026-09-23-reunion-ruben]], record de sesión [[2026-09-23-sesion-meeting-reunion-con-ruben]]) y pidió: «si hay otras decisiones que debo tomar, guárdalas en alguna tarea y después retomamos la conversación». Esta es esa tarea. Cada entrada trae contexto, opciones numeradas y la recomendación del coordinador; ninguna está aplicada.
 
@@ -67,13 +69,25 @@ Recomendación del coordinador: la 1, como propone el análisis de la brecha ([[
 - Brecha: [[task-164]] §Decisiones pendientes de Ricardo, P1–P4.
 - Diseño de la captura cp: [[task-169]].
 - Metodológicas: [[task-173]].
-- [[task-98]]: botón «Enviar a revisión» deshabilitado con la razón a la vista, o activo con un clic que explique por qué no.
-- [[task-172]] punto 6: si se toca el tamaño del eje Cuidados.
+- [[task-98]]: botón «Enviar a revisión» deshabilitado con la razón a la vista, o activo con un clic que explique por qué no — desde el 2026-11-27, casilla de la ronda [[task-169]].
+- [[task-172]] punto 6: si se toca el tamaño del eje Cuidados — casilla de [[task-172]].
+
+## (g) El cacheo de la descarga pública del Word (viene de [[task-162]])
+
+Prioridad baja. Propuesta del cierre del 2026-09-22. La descarga pública `GET /api/public-documents/cuestionario-2026/download/` regenera el Word de 1.9 MB en cada petición (unos 0.3 s y 13 consultas en local), sin caché, en el servidor de Yeeko que comparten unos veinte clientes. Es anónima: cualquiera puede pedirla en bucle.
+
+- **Cachear** el archivo generado con llave en la fecha de última modificación del cuestionario (se regenera solo cuando cambian los textos). Cuesta decidir qué cuenta como «modificación» —observables, preguntas, grupos de información de base, notas— y guardar el archivo (disco o S3).
+- **Aceptar** el costo actual: el tráfico esperado es bajo (las IES y el equipo de la CIGU) y la generación es barata. Con el instrumento cerrado desde el 2026-11-27, el contenido del Word ya casi no cambia.
+
+Si Ricardo elige cachear, se abre la task de trabajo; si acepta, la casilla se marca y no queda nada.
 
 ## Criterios de aceptación
 
 - [x] (a) Liberar con el bug de [[task-174]] o aplicar antes su opción 2 — se aplicó la 2 más la 1 antes de liberar (2026-09-25)
-- [ ] (b) Campo de «cierre de cp»: no abrirlo o abrir task para `cp_submission_deadline`
-- [ ] (c) [[task-162]]: abandonarla o mantenerla
-- [ ] (d) Documento de las tres horas identificado y su línea anotada en la task que corresponda
-- [ ] (e) Las tres A de texto: editar el texto o abrir campo en `AResponse` — la propuesta de editar el texto viaja en el documento a Rubén con la recomendación del coordinador, sin que Ricardo eligiera (2026-09-25); falta su confirmación ([[task-164]])
+- [x] (b) Campo de «cierre de cp»: no abrirlo o abrir task para `cp_submission_deadline` — Ricardo, 2026-11-27: «sí se agrega de una vez, aunque eso implique una migración». Hecho el mismo día: `Period.cp_submission_deadline` (fecha, nulable, «Fecha límite de envío del cuestionario principal»), migración `ies.0016_period_cp_submission_deadline` (sin aplicar en producción), visible en el admin de Django y en los serializers de periodo. Cómo se hace cumplir el cierre quedó como pregunta en [[task-169]]
+- [x] (c) ¿Se cachea la descarga pública del Word del cuestionario o se acepta el costo de regenerarlo en cada petición? (viene de [[task-162]], contexto abajo en «(g)»). Opciones: cachear o aceptar. Recomendación del coordinador del 23 de septiembre: aceptar, por la literalidad de «no se harán más cambios» al exportador — Ricardo, 2026-11-27: no se cachea; el Word se regenera en cada petición. Nada que programar
+- [x] (d) Documento de las tres horas identificado y su línea anotada en la task que corresponda — Ricardo, 2026-11-27: «Sí»: es el documento de correcciones de redacción del 4 de septiembre ([[2026-09-04-correcciones-de-redaccion-del-instrumento]]). [[task-157]] ya está cerrada, así que la línea «Rubén lo revisó y aplicó» queda anotada aquí
+- [x] (e) Las tres A de texto: editar el texto o abrir campo en `AResponse` — la propuesta de editar el texto viaja en el documento a Rubén con la recomendación del coordinador, sin que Ricardo eligiera (2026-09-25); falta su confirmación ([[task-164]]) — Ricardo, 2026-11-27, a «¿Confirmas editar el texto de las tres preguntas A (1.16 A1, A2 y 2.5 A9) para que se respondan Sí/No?»: «Sí». Queda la 1; sin campo nuevo en `AResponse`
+- [ ] (h) **Orden de los paquetes gen y bp en el dashboard** (viene de [[task-169]], punto 3). Los ejes pasaron a orden natural; los listados de `GeneralPackage` y `GoodPracticePackage` del dashboard siguen por urgencia (`ordering = ['-status__priority', 'id']`). Opciones: dejarlos por urgencia (es una lista de trabajo para la revisora) u orden natural también
+- [ ] (i) **`gen-capture.test.ts` falla con los workers por defecto de Playwright** (viene de [[task-169]], punto 6): «el tri-estado gobierna los conteos…» y «las poblaciones estructurales…» fallan en paralelo y pasan solas y con `--workers=2`. Hipótesis de que es preexistente: la prueba con HEAD solo restauró `GeneralGroupPanel.vue`; siguen sin aislar `GeneralPopulations.vue` (edición manual de Ricardo), `FlowSaveMenu` y los componentes de flow. La captura del fallo muestra «Forma de gobierno» abierto y Poblaciones no visible: apunta al orden de apertura de paneles bajo carga o a `GeneralPopulations.vue`. Opciones: investigar `GeneralGroupList`, fijar `workers` en la configuración de Playwright, o dejarlo
+- [x] Pregunta a Ricardo: ¿por qué agregar ya la fecha límite del cuestionario principal al periodo, y no cuando Rubén la pida? [[adr-0028]] quedó con `rationale: not-recorded`; con una línea suya se completa. — Ricardo, 2026-11-27: «Porque es algo obvio que necesitaremos igual.» Registrado en [[adr-0028]]

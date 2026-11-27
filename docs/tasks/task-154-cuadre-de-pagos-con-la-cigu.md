@@ -7,7 +7,6 @@ date: 2026-09-11
 owner: ricardo
 source: ["[[2026-09-04-reunion-con-ruben]]"]
 related: ["[[2026-09-04-reunion-con-ruben]]", "[[estado-administrativo-y-de-pagos]]", "[[2026-09-23-reunion-ruben]]"]
-depends-on: ["[[task-155]]"]
 ---
 
 # Cuadre de pagos con la CIGU en octubre
@@ -28,8 +27,8 @@ El cuadre depende del segundo pago, que depende del registro como proveedor ([[t
 
 ## Criterios de aceptación
 
-- [ ] La reunión de cuadre ocurrió en octubre de 2026, con la línea 2026 = 80,000 + IVA (92,800) ya asentada
-- [ ] Quedó acordado, por escrito, qué está pagado y cuánto falta contra la cotización vigente
+- [x] La reunión de cuadre ocurrió en octubre de 2026, con la línea 2026 = 80,000 + IVA (92,800) ya asentada — dado por hecho por Ricardo el 2026-11-26
+- ~~Quedó acordado, por escrito, qué está pagado y cuánto falta contra la cotización vigente~~ — paso externo: pasó a la agenda con Rubén, [[task-165]], sección «Administración y pagos» (2026-11-27)
 - [ ] La reference [[estado-administrativo-y-de-pagos]] quedó actualizada con el resultado
 
 ## Reunión con Rubén, 2026-09-23
@@ -62,7 +61,7 @@ Registro como proveedor concluido ([[task-155]], cerrada); lo que la administrac
 Sesión de los informes de actividades ([[2026-11-23-informes-de-actividades-2026-para-la-cigu]]). Esto es lo que aporta al cuadre:
 
 - **Lo que Ricardo declaró de los pagos.** «De los 80,000 entregué 2 facturas: las dos primeras de ~30. Así que pongamos en los informes lo equivalente y dejemos los últimos 20 fuera». No cuadra con los dos pagos de 32 y 48 que esta task recoge de Rubén. Según el coordinador, son tres pagos (~30, ~30 y 20); Ricardo no lo confirmó. Tampoco dijo si las dos facturas entregadas ya se pagaron. Las dos versiones están en [[estado-administrativo-y-de-pagos]].
-- **Un informe por pago.** Administración pide un informe de actividades por cada pago, y que coincida con el concepto y el cronograma de la cotización ([[adr-0027]]). La entrega es [[task-201]], hija de esta.
+- **Un informe por pago.** Administración pide un informe de actividades por cada pago, y que coincida con el concepto y el cronograma de la cotización, mes por mes ([[estado-administrativo-y-de-pagos]]). La entrega es [[task-201]], hija de esta.
 - **La reunión de cuadre de octubre.** Ningún nodo registra que haya ocurrido. La sesión no lo preguntó, y los criterios de arriba siguen sin marcar.
 
 Ricardo, al cierre de esa sesión: «Da igual, son 30, 30 y 20 más o menos». Las cifras quedan aproximadas a propósito.

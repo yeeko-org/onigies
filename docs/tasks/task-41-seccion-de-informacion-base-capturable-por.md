@@ -2,7 +2,7 @@
 type: task
 id: task-41
 title: Sección de información base capturable por las IES
-state: open
+state: closed
 date: 2026-08-03
 owner: ai
 source: ["[[2026-07-28-reunion-flujo-bp-e-informacion-base]]"]
@@ -56,3 +56,6 @@ Es decir: **la IES necesita el cuestionario completo en la mano para pedir datos
 
 **2026-09-22 (desde [[task-150]]):** los paneles de Poblaciones y Autoridades muestran ya la nota recíproca «Las cifras de este apartado alimentan la calificación del observable 1.7.», con el número derivado de los catálogos (`observable_question_type` de tipo `population`), no fijo. La misma nota va en el Word exportado.
 
+## Cierre, 2026-11-26
+
+Sus cuatro criterios se cumplieron con el deploy del 2026-08-14. Las hijas abiertas salen: [[task-57]] pasa a [[task-5]], la raíz de definiciones pendientes con Rubén; [[task-55]], [[task-105]], [[task-114]] y [[task-118]] quedan sin padre.

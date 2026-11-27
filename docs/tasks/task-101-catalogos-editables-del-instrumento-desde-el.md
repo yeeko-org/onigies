@@ -27,7 +27,7 @@ La adaptación del frontend al contrato nuevo va aparte, en [[task-113]], porque
 
 Compromiso operativo de esta semana: dejar lista la edición de `GeneralGroup` y `GeneralQuestion` poco antes de la presentación del viernes, para que el equipo de Rubén edite lo fino sin tocar el seed ni el admin.
 
-**2026-09-07:** `QuestionType` entró al dashboard como catálogo editable con guardas (nombre público, ponderación por defecto y orden; entrada de menú «Tipos de pregunta»), y sus nombres son la fuente de las etiquetas del cuestionario ([[adr-0014]]). Pendiente conectarlo a `/respuestas` cuando se rehaga esa captura ([[task-132]]).
+**2026-09-07:** `QuestionType` entró al dashboard como catálogo editable con guardas (nombre público, ponderación por defecto y orden; entrada de menú «Tipos de pregunta»), y sus nombres son la fuente de las etiquetas del cuestionario ([[adr-0015]]). Pendiente conectarlo a `/respuestas` cuando se rehaga esa captura ([[task-132]]).
 
 ## Acuerdos de la reunión con Rubén (2026-09-04)
 
@@ -39,5 +39,5 @@ Compromiso operativo de esta semana: dejar lista la edición de `GeneralGroup` y
 
 ## Criterios de aceptación
 
-- [ ] El equipo de Rubén edita los textos de la información base desde el dashboard, sin pasar por el seed ni por el admin de Django
-- [ ] El ítem de menú «Grupos de preguntas» apunta a una colección que existe
+- [x] El equipo de Rubén edita los textos de la información base desde el dashboard, sin pasar por el seed ni por el admin de Django — `GeneralGroup` y `GeneralQuestion` son catálogos del dashboard ([[task-107]], [[task-108]], cerradas) y Rubén recorrió la superficie el 4 de septiembre («Sí, porque en ese yo trabajaría»); verificado el 2026-11-27 en `api/indicator/catalog_schema.py` (`GeneralGroupSchema`)
+- [x] El ítem de menú «Grupos de preguntas» apunta a una colección que existe — hoy se llama «Preguntas base» y apunta a `general_group` (`nuxt/app/layouts/dashboard.vue`, verificado el 2026-11-27)

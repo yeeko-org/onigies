@@ -16,7 +16,7 @@ class Survey(models.Model):
     instances = models.ManyToManyField(
         Instance, related_name='surveys',
         verbose_name='Instancias', blank=True)
-    # Fuente histórica de la existencia de poblaciones (adr-0008). Ya no
+    # Fuente histórica de la existencia de poblaciones. Ya no
     # se escribe: la existencia vive en PopulationQuantity.is_present
     # (adr-0012) y esta columna está en vías de borrarse.
     sectors_legacy = models.ManyToManyField(
@@ -54,6 +54,10 @@ class Survey(models.Model):
         verbose_name_plural = 'Respuestas anuales de las IES'
 
 
+# Lo que la fecha límite de cp cierra: el envío y el reenvío del eje.
+CP_SEND_STATUSES = ('cp_sent', 'cp_resent')
+
+
 class AxisValue(FlowParticipant, models.Model):
     # Motivo de `flow.permissions.root_turn_errors` para sus descendientes.
     root_not_sent_message = (
@@ -74,9 +78,19 @@ class AxisValue(FlowParticipant, models.Model):
 
     def validate_flow_transition(self, user, target) -> list[str]:
         """Gancho del motor: la IES no transiciona el eje mientras la
-        compuerta de respuesta esté cerrada (la revisión sí)."""
+        compuerta de respuesta esté cerrada (la revisión sí). Con el
+        periodo de envío cerrado, además, no lo envía ni lo reenvía; el
+        resto de la captura sigue, a diferencia de la compuerta. Como en
+        gen y bp, la revisión y las instituciones de prueba no topan con
+        el cierre."""
         from survey.cp_gate import capture_lock_errors
-        return capture_lock_errors(user, self.survey)
+        errors = capture_lock_errors(user, self.survey)
+        if (target.name in CP_SEND_STATUSES
+                and self.survey.period.is_cp_submission_closed
+                and not user.is_reviewer and not self.survey.is_test):
+            errors.append('El periodo de envío del cuestionario principal '
+                          'ya cerró; no puedes enviar el eje a revisión.')
+        return errors
 
     def content_lock_errors(self, user) -> list[str]:
         """Gancho de `flow.permissions.user_can_edit_flow_content`: la

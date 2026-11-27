@@ -31,13 +31,13 @@ Fase 4 de la sesión del 7 de septiembre. Texto de Ricardo, íntegro:
 
 ## Criterio para el diálogo
 
-Antes de abrir un campo a edición, decidir si es contenido del cliente (se edita) o estructura del instrumento (la mueve el seed); [[adr-0014]] fija esa frontera y se enmienda si cambia. No resolver con hardcoding lo que corresponde a un catálogo.
+Antes de abrir un campo a edición, decidir si es contenido del cliente (se edita) o estructura del instrumento (la mueve el seed); la frontera la fijó la decisión del 7 de septiembre y hoy vive en [[adr-0015]], que se enmienda si cambia. No resolver con hardcoding lo que corresponde a un catálogo.
 
 ## Criterios de aceptación
 
 - [x] Lista acordada con Ricardo de qué campos de question e indicator son contenido editable y cuáles estructura del seed
 - [x] Los textos visibles al usuario que se decidan editables tienen su campo en un catálogo, sin hardcoding
-- [x] adr-0014 enmendada si la frontera cambia
+- [x] La ADR de la frontera enmendada si la frontera cambia (hoy [[adr-0015]])
 
 ## Cierre (10 de septiembre de 2026)
 

@@ -1,164 +1,51 @@
 ---
 name: bp-validation-ux
-description: How the Buenas Prácticas validation UX/UI is laid out for the two
-  audiences — the IES (institution, in /respuestas) and the reviewer (revisora,
-  in /dashboard). Use when touching the good-practice review screens, the
-  GoodPracticePackage (Envío de Buenas Prácticas) detail, scoring/calificación of
-  features, the GoodPracticeCard/GoodPracticeEditSimple components, or deciding
-  what each audience may see and edit. Covers why the reviewer detail lives in an
-  EditSimple, why there is an empty Sheet, and how the calificación is kept
-  private from the IES.
+description: How the Buenas Prácticas review screens split between the IES and the reviewer, and how the calificación stays hidden from the IES. Use when touching good-practice capture, review or scoring screens.
+metadata:
+  rules: 2026-09-05
+  type: domain
+  reader: both
 ---
 
 # bp-validation-ux
 
-Two audiences review the **same** bp models from two surfaces. Keep them
-separate — the rule is the status `role` (whose turn it is) from the
-[`flow`](../flow/SKILL.md) engine, never a hardcoded status name.
+Two audiences work on the **same** bp models from two surfaces. Keep them separate — the rule is the status `role` (whose turn it is) from the [`flow`](../flow/SKILL.md) engine, never a hardcoded status name. Models, statuses, transitions, comments and permissions belong to `flow`; this skill is only the **layout and the audience split**.
 
 | Audience | Route | Entry component | What they do |
 |---|---|---|---|
-| **IES** (institution) | `/respuestas/[period]` | `GoodPracticeList.vue` | answer `has_good_practices`, write/edit each práctica, mark features, send the envío to review |
-| **Revisora** (reviewer, staff) | `/dashboard` → colección "Envíos de buenas prácticas" | `GoodPracticePackageEditSimple.vue` | score (calificar) each práctica's features, rule each one's status, finish the envío |
+| **IES** (institution) | `/respuestas/[period]` | `GoodPracticeList.vue` | answer `has_good_practices`, write each práctica, mark features, send the envío |
+| **Revisora** (reviewer; `is_reviewer`, usually without `is_staff`) | `/dashboard` → «Envíos de buenas prácticas» | `GoodPracticePackageEditSimple.vue` | score each práctica's features, rule each one, finish the envío |
 
-Naming: it is an **"Envío de Buenas Prácticas"**, never "paquete" (the model is
-still `GoodPracticePackage`; only code keeps that name). The collection name is
-set in `api/example/catalog_schema.py` (`GoodPracticePackageSchema`).
+Naming: it is an **«Envío de Buenas Prácticas»**, never «paquete» in UI text; only the code keeps `GoodPracticePackage`.
 
-Models, the status catalog, transitions, propagation and the per-practice
-`FlowStatusActions`/`FlowComments` plumbing all belong to the
-[`flow`](../flow/SKILL.md) skill — this skill is only the **layout and
-audience split**.
+The cp equivalent does not follow this layout: one component tree serves both audiences through a `review` prop, and there is no scoring yet — see `flow`, «cp: the live surfaces».
 
-The cp equivalent does not follow this layout: one component tree serves both
-audiences through a `review` prop instead of reading the role, the reviewer
-opens it from `AxisValueEditSimple` or from `CpSurveyAxes` in the survey detail,
-and there is no scoring yet — see `flow`, «cp: the live surfaces».
+## Shared blocks and the two knobs
 
-## The shared building blocks (reused by both surfaces)
+`GoodPracticeCard` (summary), `GoodPracticeEditSimple` (the práctica detail, opened in a **dialog** by both surfaces) and `FeatureList`/`FeatureItem` (the IES marks, the reviewer scores) serve both surfaces. Two distinct knobs, do not conflate them:
 
-| Component | Role | Audience knob |
-|---|---|---|
-| `example/good_practice/GoodPracticeCard.vue` | compact summary of one práctica (axes, evidence count, status chip) | reviewer adds "X/Y evaluados"; clickable/"Evaluar" for the reviewer even off-turn |
-| `example/good_practice/GoodPracticeEditSimple.vue` | the práctica detail opened in a **dialog** (content + features + status + comments) | reviewer sees content read-only + scoring; `editable` → may edit now |
-| `example/good_practice/FeatureList.vue` + `FeatureItem.vue` | the características: IES marks (`has_attribute`/justification/`flow_attachments`), reviewer scores (`final_option` slider) | the role chooses mode; `editable` gates editing by turn |
+- **Audience** = *who is looking* → marking mode vs scoring mode. Not a prop: each component reads `authStore.is_reviewer`.
+- **`editable`** = *may this user edit now*. One prop name across the three, computed differently per surface:
+  - IES (`GoodPracticeList`): `!isReviewer && flowStore.canEditContent(obj, goodPracticePackage)` — root-aware, per práctica: once the envío is sent, every práctica is read-only even if its own status is an IES one.
+  - Reviewer (`GoodPracticePackageEditSimple`): `canReview` = the envío's status role is `reviewer` (live only in `bp_sent`/`bp_resent`) — package-level and uniform, passed to every card and to the dialog. Off-turn the reviewer can still open a práctica to look.
 
-Two distinct knobs, do not conflate them:
+## IES surface
 
-- **Audience** = *who is looking* → IES marking mode vs reviewer scoring mode.
-  Not a prop: each component reads `authStore.is_reviewer` (see `flow`).
-- **`editable`** = *may this user edit now* → read-only when false. One prop name
-  across `GoodPracticeCard`, `GoodPracticeEditSimple` and `FeatureList`, but each
-  surface computes it differently:
-  - **IES** (`GoodPracticeList`): `canEdit(obj) = !isReviewer &&
-    flowStore.canEditContent(obj, goodPracticePackage)` — **root-aware, per
-    práctica**. Editing depends on the **envío (root)** being in the IES's turn
-    *plus* the práctica's own `content_editable` (the two-permissions model — see
-    [`flow`](../flow/SKILL.md)). Once the envío is sent, every práctica is
-    read-only even if its own status is an IES-turn one.
-  - **Revisora** (`GoodPracticePackageEditSimple`): `canReview =
-    flowStore.getStatus(pkg.status)?.role === 'reviewer'` — package-level and
-    uniform, passed as `:editable` to all cards/dialog. Live only in
-    `bp_sent`/`bp_resent`.
+`GoodPracticeList` owns the IES-only question `has_good_practices` (orthogonal to the flow; `discard`/`reopen`: `flow` → frontend), a grid of cards whose click opens `GoodPracticeEditSimple` in a `v-dialog`, and «Enviar a revisión», which the motor blocks until every práctica is `bp_completed`. The IES list re-fetches after changes.
 
-## IES surface — `GoodPracticeList.vue` (`/respuestas`)
+## Reviewer surface
 
-- Owns the IES-only question `has_good_practices` (orthogonal to the flow — a
-  boolean, not a status). The Sí/No radio, "Cambiar respuesta", send/discard/
-  reopen all live here; see [`flow`](../flow/SKILL.md) for `discard`/`reopen`.
-- Renders a grid of `GoodPracticeCard`; clicking opens
-  `GoodPracticeEditSimple` in a `v-dialog` to edit content and mark features.
-- "Enviar a revisión" runs the package transition `bp_sent` through
-  `useFlowActions` (see `flow` → frontend); the motor blocks it until every práctica is `bp_completed` (children rule).
-- The IES **never** sees the calificación (see "Calificación privacy" below).
+`GoodPracticePackageEditSimple` is the reviewer's single control center and deliberately mirrors `GoodPracticeList`. Being an `EditSimple`, the dashboard mounts it with **only** `v-model` (skill `dashboard-collections`). Its «X/Y dictaminadas» chip counts the practices whose status role is `null` (terminal).
 
-## Revisora surface — `GoodPracticePackageEditSimple.vue` (`/dashboard`)
+The package's full serializer nests each práctica with the **full** práctica serializer, so `openPractice` hands the dialog the **same object reference** from `pkg.good_practices`: mutating its status, events or feature values in the dialog refreshes the card with no reload. A deliberate simplification; keep the nesting if you touch the serializer.
 
-This is the reviewer's single control center. It is an **`EditSimple`**, so the
-dashboard auto-loads it inline for the `GoodPracticePackage` collection with
-**only** `v-model` (see [`dashboard-collections`](../dashboard-collections/SKILL.md)
-§2 for the convention). It deliberately mirrors `GoodPracticeList.vue`:
+**The empty `GoodPracticePackageSheet.vue`.** `PanelCommon` always renders the resolved `{Model}Sheet` below an `EditSimple`. Without an override the generic Sheet would list `good_practices` a second time, with its filter and massive-edit bar — the mess this layout removed. The file exists and renders nothing; deleting it brings the duplicate back.
 
-1. **Header** — institución / período / `sent_at` chips + `FlowComments` +
-   `FlowStatusActions` of the envío (`model-name="goodpracticepackage"`) + a
-   "X/Y dictaminadas" progress chip (`ruledCount` = practices whose status
-   `role === null`, i.e. terminal `bp_for_ruling`/`bp_rejected`).
-2. **`canReview`** = `flowStore.getStatus(pkg.status)?.role === 'reviewer'`
-   (true in `bp_sent`/`bp_resent`). It is passed down as `editable`, so
-   scoring and the "Evaluar" button are live only on the reviewer's turn;
-   otherwise everything is read-only (the reviewer can still open a práctica to
-   look).
-3. **Grid** of `GoodPracticeCard` (`:editable="canReview"`)
-   over `pkg.good_practices`.
-4. **Dialog** — clicking a card opens `GoodPracticeEditSimple`
-   (`:editable="canReview"`) where the reviewer scores
-   (`FeatureList`) and runs the práctica's own `FlowStatusActions`.
+## Calificación privacy — the IES never sees the score
 
-### Open the dialog with the nested object directly (no extra fetch)
+Reviewer-only: `FeatureGoodPractice.final_option`, its `comments` and `reviewers`, and `GoodPractice.final_value`. The IES sees only its own marking and the **status**. Enforced at two layers — keep both:
 
-`GoodPracticePackageFullSerializer` nests each práctica with the **full**
-`GoodPracticeFullSerializer` (`feature_values`, `flow_attachments`, `flow_events`,
-`status`) — `api/api/views/example/serializers.py`. So `openPractice` sets
-`editingPractice` to the **same object reference** from
-`pkg.good_practices`; mutating its `status`/`flow_events`/`feature_values` in
-the dialog refreshes the card with no reload (unlike the IES list, which
-re-fetches). This is a deliberate simplification.
+1. **UI** — the scoring block in `FeatureItem` and the «X/Y evaluados» chip in `GoodPracticeCard` render only for `isReviewer`.
+2. **Payload** — UI hiding alone still ships the fields. `hide_review_fields` drops them in `to_representation` (`api/api/views/example/serializers.py`), not in `__init__`, because it must also work for the nested `feature_values`: DRF propagates `context` to any depth, while a declared nested serializer is built at import time with no request.
 
-### Why the empty `GoodPracticePackageSheet.vue`
-
-In `PanelCommon.vue` the dashboard renders the `EditSimple` **and**, always
-below it, the `#sheet` slot — which `PanelList` fills with the resolved
-`{Model}Sheet` (fallback `SheetCommon` → the child-collection list, see
-[`dashboard-collections`](../dashboard-collections/SKILL.md) §5). Without an
-override that auto-list would render `good_practices` a **second** time, below
-the curated list, with its filter/search/pagination/massive-edit bar — the mess
-this redesign removed. `GoodPracticePackageSheet.vue` exists and **renders
-nothing**, so `useDynamicComponent` prefers it over `SheetCommon` and the
-duplicate list disappears. Keep it; deleting it brings the duplicate back.
-
-## Calificación privacy — the IES must never see the score
-
-The calificación is **reviewer-only**: `FeatureGoodPractice.final_option`
-(the slider score), its reviewer `comments` and `reviewers`, plus the rollup
-`GoodPractice.final_value`. The IES sees only its own marking
-(`has_attribute`/`justification`/`flow_attachments`) and the **status**.
-
-Enforced at two layers — keep both:
-
-1. **UI** — in `FeatureItem.vue` the scoring block (slider, "Evaluado" chip,
-   reviewer Comments) is behind `v-if="isReviewer"`; in `GoodPracticeCard.vue`
-   the "X/Y evaluados" chip is `v-if="isReviewer"`. For the IES the store says
-   false, so it is not rendered.
-2. **Payload** — UI hiding alone still ships the fields over the wire. The
-   serializer drops them in `to_representation` via the helper
-   `hide_review_fields(serializer, data, names)` in
-   `api/api/views/example/serializers.py`, gated on `request.user.is_reviewer`
-   (= superuser ∨ staff ∨ `reviewer` flag — `ies.User.is_reviewer`).
-   `FeatureGoodPracticeSerializer` drops `['final_option', 'comments',
-   'reviewers']`; `GoodPracticeSerializer` drops `['final_value']`. It runs in
-   `to_representation` (not `__init__`) so it works for the **nested**
-   `feature_values` too — DRF propagates `context` to any depth, while a
-   declared nested serializer's `__init__` runs at import time with no request.
-
-On write, `split_review_fields` gives each side only its own fields: the IES's review fields (`FEATURE_REVIEW_FIELDS`, `PRACTICE_REVIEW_FIELDS`) and the reviewer's content fields are dropped silently, and the IES's content writes also follow the turn server-side (`PracticeContentWriteMixin`, see `flow` → permissions), so `editable` in the UI is a mirror, not the only lock.
-
-The admin (`is_admin` = superuser ∨ staff) is exempt from these three reviewer rules: it creates and deletes practices and criteria and writes content as well as review fields, with no content-turn lock. In `GoodPracticeEditSimple` it gets the content fields writable (`contentReadonly`) and «Eliminar» regardless of `editable`. The criterion notes lock below still applies to it.
-
-### The reviewer notes lock with the envío
-
-The private `comments` of each criterion (`FeatureGoodPractice.comments`, the yellow note `Comments.vue` in `FeatureItem`) follow the root turn of the flow comments (one field, so no rounds): writable only while the user is a reviewer **and** the envío (root) has role `reviewer`, frozen once it returns to the IES or finishes. `FeatureItem` computes `notesReadonly` from `flowStore.rootRole(root)`; the envío travels `GoodPracticeEditSimple :root` → `FeatureList :root` → `FeatureItem :root`, and without a known root the notes stay read-only. `Comments.vue` has a `readonly` prop that hides the pencil and the «Comentar» button while still showing the note. It mirrors the backend lock on that field; it is not the scoring `editable`, which stays the reviewer surface's `canReview`.
-
-## Key files
-
-| Concern | File |
-|---|---|
-| Reviewer control center | `nuxt/app/components/dashboard/example/good_practice_package/GoodPracticePackageEditSimple.vue` |
-| Empty Sheet (suppress dup list) | `nuxt/app/components/dashboard/example/good_practice_package/GoodPracticePackageSheet.vue` |
-| IES list | `nuxt/app/components/dashboard/example/good_practice/GoodPracticeList.vue` |
-| Práctica card (both) | `nuxt/app/components/dashboard/example/good_practice/GoodPracticeCard.vue` |
-| Práctica dialog detail (both) | `nuxt/app/components/dashboard/example/good_practice/GoodPracticeEditSimple.vue` |
-| Feature scoring/marking | `nuxt/app/components/dashboard/example/good_practice/FeatureList.vue`, `FeatureItem.vue` |
-| Payload privacy + serializers | `api/api/views/example/serializers.py` |
-| Collection name / schema | `api/example/catalog_schema.py` |
-| Status engine, roles, transitions | skill [`flow`](../flow/SKILL.md) |
-| EditSimple/Sheet auto-load convention | skill [`dashboard-collections`](../dashboard-collections/SKILL.md) |
+On write, `split_review_fields` keeps each side's own fields and drops the rest silently, and the IES's content writes also follow the turn server-side, so `editable` in the UI is a mirror, not the only lock. The calificación and the criterion note follow the envío's review turn on the server too, so `canReview` mirrors that lock; it and the admin exemption are flow rules: `flow` → permissions and comments. On this surface they show as: `GoodPracticeEditSimple` opens the content fields and «Eliminar» to the admin regardless of `editable`; and the envío travels `GoodPracticeEditSimple :root` → `FeatureList` → `FeatureItem` so the note can compute its lock — without a known root the note stays read-only.

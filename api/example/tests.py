@@ -92,6 +92,49 @@ class CriterionCommentsLockTests(FlowSecurityTestCase):
         self.assertEqual(self.criterion.justification, 'j')
 
 
+class GradingTurnLockTests(FlowSecurityTestCase):
+    """La calificación (`final_option` del criterio, `final_value` de la
+    práctica) sigue el turno de la revisión, como la nota privada: con el
+    envío fuera de revisión no cambia; reenviar el mismo valor pasa."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        feature = Feature.objects.create(name='Criterio 1')
+        cls.option = FeatureOption.objects.create(
+            feature=feature, name='Alto', value=3)
+
+    def setUp(self):
+        self.practice = GoodPractice.objects.create(
+            package=self.package_a, name='P', status_id='bp_completed',
+            final_value=5)
+        self.criterion = FeatureGoodPractice.objects.get(
+            good_practice=self.practice)
+        GoodPracticePackage.objects.filter(pk=self.package_a.pk).update(
+            status_id='bp_need_changes')
+        self.client.force_authenticate(self.reviewer)
+
+    def test_final_option_out_of_turn_is_forbidden(self):
+        response = self.client.patch(
+            f'/api/feature_good_practice/{self.criterion.pk}/',
+            {'final_option': self.option.pk})
+        self.assertEqual(response.status_code, 403)
+        self.criterion.refresh_from_db()
+        self.assertIsNone(self.criterion.final_option_id)
+
+    def test_final_value_out_of_turn_is_forbidden(self):
+        response = self.client.patch(
+            f'/api/good_practice/{self.practice.pk}/', {'final_value': 7})
+        self.assertEqual(response.status_code, 403)
+        self.practice.refresh_from_db()
+        self.assertEqual(self.practice.final_value, 5)
+
+    def test_unchanged_final_value_passes_out_of_turn(self):
+        response = self.client.patch(
+            f'/api/good_practice/{self.practice.pk}/', {'final_value': 5})
+        self.assertEqual(response.status_code, 200, response.content)
+
+
 class GoodPracticeFenceTests(FlowSecurityTestCase):
     """`/api/good_practice/`: la revisión ve todas las prácticas; una IES
     solo las de su institución; sin sesión, nada. Regresión: una IES
@@ -213,6 +256,8 @@ class CriterionFieldsTests(FlowSecurityTestCase):
         self.assertEqual(self.criterion.good_practice_id, self.practice.pk)
 
     def test_reviewer_rates(self):
+        GoodPracticePackage.objects.filter(pk=self.package_a.pk).update(
+            status_id='bp_sent')
         self.client.force_authenticate(self.reviewer)
         response = self.client.patch(
             self.url, {'final_option': self.option.pk})

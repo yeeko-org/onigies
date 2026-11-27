@@ -7,7 +7,7 @@ date: 2026-08-11
 owner: ai
 parent: "[[task-41]]"
 source: ["[[2026-08-11-reunion-con-ruben-sobre-la-informacion-base]]"]
-related: ["[[adr-0004]]", "[[adr-0008]]"]
+related: ["[[adr-0004]]", "[[adr-0012]]"]
 ---
 
 # Columna no binaria con respaldo completo, y su pregunta previa

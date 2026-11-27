@@ -50,7 +50,7 @@ const handleUpdate = async (featureId, data) => {
   try {
     const saved = await mainStore.saveSimple(
       ['feature_good_practice', updated], 
-        'No se pudo guardar la calificación de la característica.')
+        'No se pudo guardar la calificación del criterio.')
     if (saved.errors) return
     const idx = findIndex(featureId)
     if (idx !== -1)
@@ -58,7 +58,7 @@ const handleUpdate = async (featureId, data) => {
     else
       featureValues.value.push(saved.data)
   } catch (e) {
-    devWarn('Error al guardar característica:', e)
+    devWarn('Error al guardar el criterio:', e)
   }
 }
 
@@ -72,13 +72,13 @@ const handleUpdate = async (featureId, data) => {
       variant="tonal"
       class="mb-4"
     >
-      La IES no ha marcado ninguna característica como cumplida.
+      La IES no ha marcado ningún criterio como cumplido.
     </v-alert>
     <div
       v-if="!isReviewer"
       class="mb-4 mt-4 text-h6"
     >
-      Marca las características que crees que cumple tu buena práctica.
+      Marca los criterios que crees que cumple tu buena práctica.
 
     </div>
 

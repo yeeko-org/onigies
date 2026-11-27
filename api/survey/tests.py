@@ -187,33 +187,13 @@ class GeneralQuestionResponseSyncTests(GeneralQuestionTestCase):
         self.assertEqual(rows.first().value_integer, 5)
 
 
-class PreloadCentralizedTests(GeneralQuestionTestCase):
-    """Precarga de la forma de gobierno que ya conoce el catálogo."""
+class NoCentralizedPreloadTests(GeneralQuestionTestCase):
+    """La forma de gobierno la contesta siempre la IES: el valor del
+    catálogo de instituciones nunca llega a su respuesta."""
 
-    def _row(self, institution) -> GeneralQuestionResponse:
-        return GeneralQuestionResponse.objects.get(
-            survey__institution=institution,
-            general_question=self.q_centralized)
-
-    def test_row_created_with_the_institution_value(self):
+    def test_institution_value_is_not_written(self):
         institution = Institution.objects.create(
             name='IES centralizada', acronym='IESC', is_centralized=True)
-        self.assertIs(self._row(institution).value_boolean, True)
-
-    def test_captured_answer_is_respected_on_resave(self):
-        institution = Institution.objects.create(
-            name='IES resave', acronym='IESR', is_centralized=True)
-        row = self._row(institution)
-        row.value_boolean = False
-        row.save()
-
         institution.save()
-
-        row.refresh_from_db()
-        self.assertIs(row.value_boolean, False)
-
-    def test_no_row_when_the_institution_says_nothing(self):
-        institution = Institution.objects.create(
-            name='IES sin dato', acronym='IESS')
         self.assertFalse(GeneralQuestionResponse.objects.filter(
             survey__institution=institution).exists())

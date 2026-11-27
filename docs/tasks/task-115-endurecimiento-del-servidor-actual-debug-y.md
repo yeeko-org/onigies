@@ -2,7 +2,7 @@
 type: task
 id: task-115
 title: "Endurecimiento del servidor actual: DEBUG y CORS"
-state: open
+state: closed
 date: 2026-08-11
 owner: ai
 parent: "[[task-4]]"
@@ -23,11 +23,11 @@ Al apagar el modo de depuración conviene verificar que los archivos subidos se 
 
 ## Criterios de aceptación
 
-- [ ] Producción corre con el modo de depuración apagado
-- [ ] CORS usa una lista explícita de orígenes permitidos, no el comodín
-- [ ] La lista de hosts permitidos está revisada para el host de producción
-- [ ] Los archivos subidos se siguen sirviendo tras el cambio
+- [x] Producción corre con el modo de depuración apagado — `settings.DEBUG` es `False` (`.env`: `DJANGO_DEBUG=False`), leído en producción el 2026-11-26 por el coordinador (solo lectura, SSH y `manage.py shell`)
+- [x] CORS usa una lista explícita de orígenes permitidos, no el comodín — `CORS_ALLOW_ALL_ORIGINS` es `False` y `CORS_ALLOWED_ORIGINS` lista onigies.unam.mx, onigies.netlify.app y localhost:3018 por https y http, leído en producción el 2026-11-26 por el coordinador (solo lectura, SSH y `manage.py shell`)
+- [x] La lista de hosts permitidos está revisada para el host de producción — `ALLOWED_HOSTS` es `['apionigies.yeeko.org']`, leído en producción el 2026-11-26 por el coordinador (solo lectura, SSH y `manage.py shell`)
+- [ ] ~~Los archivos subidos se siguen sirviendo tras el cambio~~ — sin objeto tal como está escrito: los archivos se sirven desde S3 ([[adr-0013]], migración del 2026-08-12) y no desde Django, así que el modo de depuración no interviene en servirlos
 
-## 2026-09-28
+## 2026-11-26
 
-Contradicción documental detectada en el panorama ([[2026-09-28-panorama-onigies]]): [[task-4]] marca hecho «el API en producción corre sin `DEBUG` ni CORS abierto», mientras esta task y la skill `deployment` («Production currently runs DEBUG=True») dicen lo contrario. El código lee `DJANGO_DEBUG` con default False; falta leer el `.env` del servidor para saber cuál de las dos es cierta. Hasta entonces esta task manda; la lectura del `.env` va con el pase del roadmap, [[task-185]].
+La premisa de esta task ya no es cierta: producción corre sin modo de depuración y con CORS en lista explícita (lectura del coordinador de ese día, en los criterios). La contradicción que el panorama del 2026-09-28 ([[2026-09-28-panorama-onigies]]) había detectado entre esta task y [[task-4]] se resuelve a favor de [[task-4]]. La cola —si los dos orígenes de localhost:3018 se quedan en la lista de producción— pasa a [[task-4]].

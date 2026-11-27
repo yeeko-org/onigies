@@ -38,7 +38,7 @@ const TYPE_CHIPS = {
     ...QUESTION_UNIT},
   population: {
     is_reverse: true,
-    tooltip_complement: 'Se captura en «Información de base».',
+    tooltip_complement: 'Se captura en «Información base».',
     ...QUESTION_UNIT,
   },
 }

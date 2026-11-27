@@ -24,6 +24,16 @@ const props = defineProps({
     </template>
     <template #details>
       <v-chip
+        v-if="main.survey_full?.institution_full?.is_test"
+        color="orange-darken-2"
+        size="small"
+        variant="flat"
+        prepend-icon="science"
+        class="mr-2"
+      >
+        De prueba
+      </v-chip>
+      <v-chip
         append-icon="lightbulb"
         color="pink"
       >

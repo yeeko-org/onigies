@@ -1,118 +1,37 @@
 ---
-name: send-email
-description: "[api] Sending emails, creating email templates, and checking
-  email records. Use this skill whenever the user wants to send an email
-  programmatically, create or register a new email template, and related
-  settings."
+name: send-mail
+description: "Sending emails from the API: templates, sender profiles and the send records. Use when sending an email, adding an email template, or debugging an email that never arrived."
+metadata:
+  rules: 2026-09-05
+  type: domain
+  reader: both
 ---
 
-# send-email
+# send-mail
 
-Email sending in this project is handled by `email_send/service.py` using Django's built-in SMTP backend. No extra packages required.
+The `email_send` app sends through Django's SMTP backend with no extra packages: `email_send/service.py` (the functions and their signatures), `email_send/models.py` (`EmailProfile`, `TemplateBase`, `EmailRecord`). Tests: `email_send/tests.py`.
 
-## App structure
-```
-email_send/
-├── models.py     # EmailProfile, TemplateBase, EmailRecord
-├── service.py    # send_template_email, send_simple_email
-├── admin.py      # Admin registration
-└── tests.py      # Tests for all functions
-```
+## Which function
 
-## Key models
+- **`send_named_template_email(template_name, …)`** — what the API's own flows use (invitations, password recovery): it looks the `TemplateBase` up by name and sends it. **If the row is missing it logs a warning and returns `None` — the email silently never leaves.** Callers wrap it so a failed send never breaks the request.
+- `send_template_email(template, …)` — the same, with a `TemplateBase` instance in hand.
+- `send_simple_email(…)` — subject and HTML body built by the caller, no `TemplateBase` row. The flow notifications go this way: they render `email/flow_notification.html` themselves.
 
-**EmailProfile** — stores SMTP config for Gmail or Outlook.
-- Passwords are NEVER stored in the DB; `password_env_var` holds only the env var *name*
-- `provider`: `'gmail'` or `'outlook'` (host is set automatically)
-- `is_default=True`: used when a template has no linked profile
+Every send attempt writes an `EmailRecord` (`status` `sent` / `failed` / `pending`, the exception in `errors`): it is the first place to look when an email did not arrive.
 
-**TemplateBase** — points to a Django HTML template file.
-- `name`: path relative to templates dir (e.g. `email/invitation.html`)
-- `subject`: supports `{{ variable }}` syntax
-- `profile`: optional FK to EmailProfile; falls back to default
+## Adding a template
 
-**EmailRecord** — auto-created on every send attempt.
-- Always check `record.status`: `'sent'` | `'failed'` | `'pending'`
-- `record.errors` contains the exception message on failure
+A template is two pieces: the HTML file under `email_send/templates/email/` and a `TemplateBase` row whose `name` is the path relative to the templates dir (`email/<file>.html`) and whose `subject` accepts `{{ variable }}`. The row travels in a **data migration** with `get_or_create`, so it exists in every environment and a re-run touches nothing — `0002_data_invitation_templates.py` is the instance to copy. Creating the row only from the admin or a shell leaves the other environments sending nothing.
 
-## Sending emails
+`email/password_recovery.html` has no data migration: its row exists only where it was created by hand, so a fresh environment needs it before recovery emails work.
 
-### With a template
-```python
-from email_send.models import TemplateBase
-from email_send.service import send_template_email
+## Sender profile
 
-template = TemplateBase.objects.get(name='email/invitation.html')
-record = send_template_email(
-    template=template,
-    recipient_email='user@example.com',
-    context={'institution': 'UNAM', 'token': 'abc123'},
-    user=request.user,  # optional
-)
-if record.status == 'failed':
-    print(record.errors)
-```
-
-### Quick one-off (no template)
-```python
-from email_send.service import send_simple_email
-
-record = send_simple_email(
-    recipient_email='admin@example.com',
-    subject='Alerta del sistema',
-    html_body='<p>Se detectó un error.</p>',
-)
-```
-
-### Override the default profile
-```python
-from email_send.models import EmailProfile
-from email_send.service import send_template_email
-
-outlook = EmailProfile.objects.get(provider='outlook')
-record = send_template_email(
-    template=template,
-    recipient_email='user@example.com',
-    context={},
-    profile=outlook,
-)
-```
-
-## Creating a new template
-
-1. Create the HTML file: `templates/email/my_template.html`
-2. Register it:
-```python
-from email_send.models import TemplateBase
-TemplateBase.objects.create(
-    name='email/my_template.html',
-    subject='Asunto del correo',
-    description='Descripción opcional',
-    # profile=... optional, omit to use default
-)
-```
-
-## Environment variables
-
-Add to `.env` — `password_env_var` stores only the variable *name*, never the secret itself:
-```
-EMAIL_GMAIL_USER=system@gmail.com
-EMAIL_GMAIL_PASSWORD=your_app_password_here
-
-EMAIL_OUTLOOK_USER=system@institution.edu.mx
-EMAIL_OUTLOOK_PASSWORD=your_password_here
-```
-
-## Running tests
-```bash
-pytest email_send/tests.py -v
-```
-
-## Troubleshooting
+`EmailProfile` holds the SMTP configuration; the default one (Microsoft 365, `onigies@unam.mx`) also comes from a data migration (`0003_data_email_profile.py`). The row never holds the secret: `password_env_var` stores only the **name** of the environment variable, and each environment defines that variable in its own `.env`. Without an active default profile every send fails with "No email profile available". A template without its own profile uses the default.
 
 | Symptom | Likely cause |
 |---|---|
-| "No email profile" error | No active `EmailProfile` in DB |
-| `SMTPAuthenticationError` | Wrong password or app token |
-| Gmail SMTP blocked | Use an App Password, not your account password |
-| Outlook 535 5.7.139 | Account may require OAuth2 / Modern Auth |
+| No email and no `EmailRecord` | `send_named_template_email` found no `TemplateBase` with that name (see the warning in the log) |
+| "No email profile" error | No active default `EmailProfile` in the DB |
+| `SMTPAuthenticationError` | The env var named by `password_env_var` is missing or wrong in this environment's `.env` |
+| Outlook 535 5.7.139 | The account requires Modern Auth / an app password |

@@ -17,7 +17,7 @@ const RULES = {
   // (final_option). Lee cats.feature del store para resolver nombre e is_other.
   features_rated: obj =>
     getUnratedFeatures(obj, useMainStore().cats.feature)
-      .map(name => `Falta calificar la característica: ${name}`),
+      .map(name => `Falta calificar el criterio: ${name}`),
 }
 
 /**

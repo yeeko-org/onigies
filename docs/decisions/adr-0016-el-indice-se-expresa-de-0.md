@@ -8,7 +8,7 @@ origin: meeting
 deliberation: dialogued
 rationale: recorded
 source: ["[[2026-09-04-reunion-con-ruben]]"]
-related: ["[[adr-0014]]", "[[adr-0015]]", "[[task-27]]", "[[task-28]]", "[[task-15]]"]
+related: ["[[adr-0015]]", "[[task-27]]", "[[task-28]]", "[[task-15]]"]
 ---
 
 # El índice se expresa de 0 a 10 y dentro de cada batería de criterios todo promedia sin jerarquía
@@ -43,7 +43,7 @@ La conversación resolvió la escala y, de paso, dos reglas de agregación que t
 
 **2. Dentro de una batería de criterios no hay jerarquía: el valor es el promedio simple de sus elementos**, y el número de elementos de la batería no altera nada. `[53:03]` «El valor de institucionalización con armonización es el promedio de sus elementos»; `[52:39]` «este default no importa, porque hay tablitas que tienen cinco, otras cuatro».
 
-**3. Los pesos por tipo de pregunta viven en un default general editable por observable**, no se capturan uno por uno. Ricardo lo propuso aquí, `[51:56]`: «lo ideal es que haya un default que sea para los 41 observables, y que algunos observables —sobre todo los que tienen una lógica distinta— los puedas personalizar; que no tengas que personalizar uno por uno». La forma concreta que tomó —`QuestionType` como fuente del default, `ObservableQuestionType` para el peso propio, el catálogo editable en el dashboard— es de [[adr-0014]] y [[adr-0015]], que son posteriores a esta reunión y que esta decisión **no repite**.
+**3. Los pesos por tipo de pregunta viven en un default general editable por observable**, no se capturan uno por uno. Ricardo lo propuso aquí, `[51:56]`: «lo ideal es que haya un default que sea para los 41 observables, y que algunos observables —sobre todo los que tienen una lógica distinta— los puedas personalizar; que no tengas que personalizar uno por uno». La forma concreta que tomó —`QuestionType` como fuente del default, `ObservableQuestionType` para el peso propio, el catálogo editable en el dashboard— es de [[adr-0015]], posterior a esta reunión y que esta decisión **no repite**.
 
 **4. Los índices de carencia quedan descartados** como metodología de agregación.
 
@@ -57,5 +57,5 @@ Y la razón de fondo, que es por qué esto es una decisión y no un hallazgo: **
 
 - [[task-27]] cierra con esta ADR como `outcome`.
 - [[task-28]] —la ecuación del índice y su agregación— pierde dos incógnitas (escala y regla dentro de batería) y conserva las demás: cómo se agrega de observable a componente, a eje y al índice global.
-- Lo que **no** decide esta ADR: si institucionalización pesa distinto que transversalidad y que las preguntas específicas. Eso quedó abierto en la reunión —`[53:03]` «lo que no hemos definido es si institucionalización vale algo distinto que transversalidad y que las otras preguntas, que son específicas»— y lo fijó el acuerdo por WhatsApp del 7 de septiembre (5 / 2.5 / 2.5 sobre 10), recogido en [[adr-0014]] y [[adr-0015]]. Los pesos propios por observable siguen nulos ([[task-15]]).
+- Lo que **no** decide esta ADR: si institucionalización pesa distinto que transversalidad y que las preguntas específicas. Eso quedó abierto en la reunión —`[53:03]` «lo que no hemos definido es si institucionalización vale algo distinto que transversalidad y que las otras preguntas, que son específicas»— y lo fijó el acuerdo por WhatsApp del 7 de septiembre (5 / 2.5 / 2.5 sobre 10), recogido en [[adr-0015]]. Los pesos propios por observable siguen nulos ([[task-15]]).
 - El método de cálculo, cuando se implemente, se documenta en un skill propio que cita esta ADR ([[task-28]]).

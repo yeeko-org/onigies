@@ -78,7 +78,7 @@
  * (`calculateSchemas`): a FilterRef merged with its FilterGroup, a
  * custom component filter, or the self-filter a category collection
  * pushes for its own level. Discriminate with `is_custom` or
- * `forced_level` (self-filter).
+ * `short_name` (self-filter).
  *
  * @typedef {Object} CollectionFilter
  * @property {string} name
@@ -101,8 +101,9 @@
  * @property {Array} [custom_options] ComponentFilter.
  * @property {string} [short_name] Self-filter.
  * @property {string} [original_name] Self-filter: name before prefixing.
- * @property {string} [forced_level] Self-filter: level without the
- *   `category_` prefix.
+ * @property {string} [forced_level] Level (without the `category_`
+ *   prefix) where the group's selectors stop: the self-filter's own
+ *   level, or a FilterRef's cut for a model lacking the lower FKs.
  * @property {boolean} [hide_in_filter]
  */
 

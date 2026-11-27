@@ -2,7 +2,7 @@
 type: task
 id: task-190
 title: "Válvula de admin: llevar un hijo o nieto a cualquier status de revisión mientras la raíz esté en revisión"
-state: open
+state: closed
 validate-paths: false
 date: 2026-10-02
 owner: ai
@@ -91,9 +91,13 @@ Riesgo bajo, nombrado: raíces cuyo status se puso sin FlowEvent (migración, `.
 - Backend: el endpoint normal sigue rechazando un destino fuera del grafo para todos; el de admin lo acepta solo con `is_admin`, comentario y raíz en revisión; rechaza raíces y raíces en rol IES; conserva la regla de hijos.
 - [[task-189]] gana un mock admin (`is_staff: true`) distinto del de revisora sin staff; la revisora no ve el botón, el admin sí.
 
+## Cierre, 2026-11-27
+
+Válvula construida, probada en bp y cp y desplegada el 2026-10-03. La comprobación del caso gen desde la UI pasó a [[task-189]].
+
 ## Criterios de aceptación
 
-- [ ] Un admin lleva un grupo gen en `gen_need_changes` a `gen_approved` con el paquete en `gen_sent`, con comentario, desde la UI (en navegador solo se abrió y canceló el diálogo en gen; sin test backend en gen: los tests usan bp y cp)
+- ~~Un admin lleva un grupo gen en `gen_need_changes` a `gen_approved` con el paquete en `gen_sent`, con comentario, desde la UI (en navegador solo se abrió y canceló el diálogo en gen; sin test backend en gen: los tests usan bp y cp)~~ — mudada a [[task-189]] el 2026-11-27, junto al e2e del diálogo de la válvula
 - [x] Un admin lleva una buena práctica en `bp_for_ruling` a `bp_need_changes` con el paquete en `bp_sent`
 - [x] Con la raíz en rol IES, en terminal, o sobre la raíz misma, el endpoint responde 400 y el botón no aparece
 - [x] Una revisora sin `is_staff` no ve el botón y el endpoint le responde 403

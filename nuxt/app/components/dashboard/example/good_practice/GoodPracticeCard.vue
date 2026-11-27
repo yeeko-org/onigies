@@ -72,13 +72,13 @@ function openEdit(){
           <v-chip variant="tonal" color="success" class="ml-3">
             <v-icon start size="small">check_circle</v-icon>
             {{ active_features.length }}
-            característica{{active_features.length === 1 ? '' : 's'}}
+            criterio{{active_features.length === 1 ? '' : 's'}}
             <v-tooltip
               activator="parent"
               location="top"
             >
               <div>
-                Características activas:
+                Criterios activos:
                 <div v-for="feature in active_features" :key="feature.id">
                   - {{ features_dict[feature.feature].name }}
                 </div>

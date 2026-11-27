@@ -2,7 +2,7 @@
 type: task
 id: task-142
 title: Conteo de respuestas por pregunta en los serializers de familia para graduar la confirmación de borrado
-state: open
+state: abandoned
 date: 2026-09-10
 owner: ai
 parent: "[[task-3]]"
@@ -17,3 +17,7 @@ Borrar una pregunta desde el editor pide siempre la palabra de confirmación por
 
 - [ ] Las cinco familias exponen el conteo de respuestas por pregunta
 - [ ] El diálogo de borrado del editor lo usa: sin respuestas no pide palabra; con respuestas la pide y dice cuántas
+
+## Abandonada, 2026-11-27
+
+Ricardo, 2026-11-27: «Abandonar». El cuestionario se cerró a la edición ese día, así que nadie borra preguntas desde el editor y graduar la confirmación de borrado perdió objeto.

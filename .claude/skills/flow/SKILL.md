@@ -1,6 +1,6 @@
 ---
 name: flow
-description: ONIGIES validation-flow engine: status roles, transitions, propagation, who may edit or comment, the comment timeline, the admin override and the frontend flow components. Use for status changes, the review workflow, or the flow app.
+description: "ONIGIES validation-flow engine: status roles, transitions, propagation, who may edit or comment, the comment timeline, the admin override and the frontend flow components. Use for status changes, the review workflow, or the flow app."
 metadata:
   rules: 2026-09-05
   type: domain
@@ -9,7 +9,7 @@ metadata:
 
 # flow — ONIGIES validation-flow engine
 
-`api/flow/` is a generic, data-driven state machine shared by three groups: **bp** (Buenas Prácticas), **cp** (Cuestionario principal), **gen** (Generales). The catalog — the `Status` rows, their `next_statuses` graph and the parent-child rules — is seeded from `api/flow/seed.py` (`seed_flow` command), the source of truth for every field: re-seeding overwrites admin edits. Design rationale: `docs/records/2026-06-05-diseno-del-motor-de-flujo.md`.
+`api/flow/` is a generic, data-driven state machine shared by three groups: **bp** (Buenas Prácticas), **cp** (Cuestionario principal), **gen** (Generales). The catalog — the `Status` rows, their `next_statuses` graph and the parent-child rules — is seeded from `api/flow/seed.py` (`seed_flow` command), the source of truth for every field: re-seeding overwrites admin edits.
 
 Hierarchies (every edge a real FK, declared on the child as `flow_parent`):
 

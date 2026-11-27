@@ -4,10 +4,9 @@ id: task-55
 title: Candado de periodo para la edición de los datos base del Survey
 state: open
 date: 2026-08-03
-owner: ricardo
-parent: "[[task-41]]"
+owner: ai
 source: ["[[2026-07-28-reunion-flujo-bp-e-informacion-base]]"]
-related: ["[[task-10]]", "[[adr-0007]]"]
+related: ["[[task-193]]", "[[adr-0007]]"]
 ---
 
 # Candado de periodo para la edición de los datos base del Survey
@@ -18,7 +17,7 @@ Lo que sí llegó con el despliegue del 29 de julio fue el candado de *envío de
 
 **El hueco:** `SurveyViewSet` (`api/api/views/survey/__init__.py`) solo declara `IsInstitutionOwnerOrSuperuser` y acota el queryset por institución. No tiene ninguna noción de periodo, así que un `PATCH` sobre los datos base pasa siempre.
 
-Se separa de [[task-10]] —que cubre el mismo agujero en los viewsets de buenas prácticas— porque aquí el candado **no puede reusar `submission_deadline`**: ese campo es específico del envío de bp y su fecha es distinta. Cerrar la edición de la información base requiere **otro campo de periodo** (una fecha de cierre de datos base, o un estado de periodo). Eso toca esquema: **la definición del campo es decisión de Ricardo antes de implementar nada.**
+Se separa de [[task-193]] (antes [[task-10]], absorbida) —que cubre el mismo agujero en los viewsets de buenas prácticas— porque aquí el candado **no puede reusar `submission_deadline`**: ese campo es específico del envío de bp y su fecha es distinta. Cerrar la edición de la información base requiere **otro campo de periodo** (una fecha de cierre de datos base, o un estado de periodo). Eso toca esquema: **la definición del campo es decisión de Ricardo antes de implementar nada.**
 
 **Actualización (2026-08-06, sesión duo):** el campo ya existe desde la sesión del 2026-08-04 — `Period.gen_submission_deadline` + `is_gen_submission_closed` (`api/ies/models.py`, migración `ies/0012`) — y `GeneralPackage.validate_flow_transition` ya bloquea las *transiciones* fuera de periodo. Lo que sigue faltando es el guard del contenido: `SurveyViewSet` no valida periodo ni `content_editable` en el `PATCH`, así que la edición pasa siempre. Relacionado: los adjuntos de flow tampoco aplican candado de periodo, a propósito, para ser consistentes con este mismo hueco — la decisión de cerrarlos juntos quedó en [[task-93]].
 
@@ -28,7 +27,9 @@ Es el respaldo técnico de [[adr-0007]]: si las IES pueden mover los datos base 
 
 ## Criterios de aceptación
 
-- [ ] Ricardo definió cómo se modela el cierre de la información base
+- [x] Ricardo definió cómo se modela el cierre de la información base — `Period.gen_submission_deadline` + `is_gen_submission_closed` (sesión del 2026-08-04, migración `ies/0012`; ver «Actualización (2026-08-06)»)
 - [ ] Una petición de actualización del Survey con la información base cerrada responde 403
-- [ ] La revisora conserva la capacidad de corregir después del cierre, si así se definió
+- [ ] La revisora conserva la capacidad de corregir después del cierre, si así se definió — la pregunta de si las revisoras corrigen datos de generales está en la agenda con Rubén, [[task-165]], «Información base»; sin su respuesta se mantiene el 403 de hoy
 - [ ] Hay un test que lo cubre
+
+**2026-11-26:** colgaba de [[task-41]] (la sección de información base capturable por las IES), cerrada ese día con sus criterios cumplidos; queda sin padre.

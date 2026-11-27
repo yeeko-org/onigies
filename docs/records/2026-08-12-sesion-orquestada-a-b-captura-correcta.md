@@ -3,7 +3,7 @@ type: record
 id: 2026-08-12-sesion-orquestada-a-b-captura-correcta
 title: "Sesión A+B: la captura correcta y el modelo de preguntas, en una sola noche orquestada"
 date: 2026-08-12
-related: ["[[2026-08-11-cierre-de-sesion-duo-reunion-auditorias-y-reorganizacion]]", "[[adr-0012]]", "[[adr-0008]]"]
+related: ["[[2026-08-11-cierre-de-sesion-duo-reunion-auditorias-y-reorganizacion]]", "[[adr-0012]]"]
 ---
 
 # Sesión A+B: la captura correcta y el modelo de preguntas, en una sola noche orquestada

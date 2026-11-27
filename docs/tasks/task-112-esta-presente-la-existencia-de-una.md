@@ -7,7 +7,7 @@ date: 2026-08-11
 owner: ai
 parent: "[[task-41]]"
 source: ["[[2026-08-11-reunion-con-ruben-sobre-la-informacion-base]]"]
-related: ["[[task-56]]", "[[task-106]]", "[[adr-0008]]", "[[adr-0012]]"]
+related: ["[[task-56]]", "[[task-106]]", "[[adr-0012]]"]
 ---
 
 # «Está presente»: la existencia de una población pasa a tri-estado
@@ -16,7 +16,7 @@ Sustituye la casilla de la tabla de poblaciones por un campo de tres estados, pa
 
 La decisión y su porqué están en [[adr-0012]]; esto es su implementación.
 
-**Modelo.** `is_present` en `PopulationQuantity`, booleano que admite nulo. La fila se persiste **en cuanto hay respuesta, sí o no**, aunque no lleve ningún conteo — lo que modifica el punto 3 de [[adr-0008]].
+**Modelo.** `is_present` en `PopulationQuantity`, booleano que admite nulo. La fila se persiste **en cuanto hay respuesta, sí o no**, aunque no lleve ningún conteo — lo que cambió la regla del 4 de agosto de persistir solo filas con conteo ([[adr-0012]]).
 
 **`Survey.sectors` se degrada a derivado:** pasa a ser una propiedad calculada sobre las filas con `is_present` verdadero. Hay que barrer sus usos, que son tres — el serializer de generales, el composable `useGeneralSurvey` del frontend y el cálculo del observable 1.7 por su ponderación de población.
 

@@ -2,10 +2,10 @@
 type: task
 id: task-57
 title: Preguntas para Rubí en la validación de la sección de información base
-state: open
+state: abandoned
 date: 2026-08-04
 owner: ricardo
-parent: "[[task-41]]"
+parent: "[[task-5]]"
 related: ["[[2026-09-04-reunion-con-ruben]]"]
 ---
 
@@ -38,9 +38,15 @@ El ejemplo con el que se fijó el criterio fue un diálogo de confirmación: `[5
 
 Sigue sin tocarse el otro punto de esta task: el permiso de edición de las revisoras.
 
+## Abandonada, 2026-11-27
+
+Absorbida por la agenda con Rubén, [[task-165]], sección «Información base (generales)»: la pregunta del permiso de edición de las revisoras (que destraba [[task-55]]) y la de los tres textos con carga de medición (mejor estimación, textos introductorios, «Mujer / Hombre» de la titular). El registro de la plataforma ya lo respondió la reunión del 4 de septiembre y su verificación es [[task-156]]; el nivel de la evidencia probatoria ya estaba confirmado.
+
 ## Criterios de aceptación
 
 - [ ] Rubí respondió si las revisoras necesitan corregir directamente datos de las generales (hoy: 403 deliberado)
 - [ ] Rubí validó los textos introductorios de los 5 grupos, la instrucción de «mejor estimación» en poblaciones y el término «Mujer/Hombre» para la persona titular
 - [ ] Rubí definió el registro de la plataforma: tutear (preferencia de Ricardo) o trato formal de usted — hoy conviven ambos (instrumento y sección gen en usted, textos del seed de flow en tú)
 - [x] Rubí confirmó el **nivel** de la evidencia probatoria: por grupo de preguntas, no por ítem. Su **carácter** —que no sea obligatoria para enviar— no lo confirmó ella: es decisión unilateral de Ricardo ([[adr-0011]]), tomada después de que Rubí pidiera quitar el «opcional». Cierra [[task-68]]
+
+**2026-11-26:** colgaba de [[task-41]] (la sección de información base capturable por las IES), cerrada ese día con sus criterios cumplidos; pasa a [[task-5]], las definiciones pendientes con Rubén.

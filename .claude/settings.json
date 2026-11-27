@@ -1,8 +1,6 @@
 {
   "permissions": {
     "allow": [
-      "Read",
-      "Skill(duo)",
       "Bash(node /home/rick/.claude/skills/documenter/scripts/validate.mjs)"
     ]
   }

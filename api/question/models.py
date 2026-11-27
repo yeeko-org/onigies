@@ -199,7 +199,7 @@ class BQuestion(models.Model):
 
 
 class GeneralQuestion(models.Model):
-    """Pregunta de la sección «Información de base», colgada de un
+    """Pregunta de la sección «Información base», colgada de un
     GeneralGroup (`indicator.GeneralGroup`) en vez del observable.
     """
 
@@ -233,8 +233,8 @@ class GeneralQuestion(models.Model):
     class Meta:
         ordering = ['order']
         unique_together = ('general_group', 'name')
-        verbose_name = "Pregunta general (Información de base)"
-        verbose_name_plural = "Preguntas generales (Información de base)"
+        verbose_name = "Pregunta general (Información base)"
+        verbose_name_plural = "Preguntas generales (Información base)"
 
 
 class SpecialQuestion(models.Model):

@@ -1,6 +1,6 @@
 """
-`Institution.is_test` levanta el candado de cierre de periodo en los dos
-ganchos de flujo (bp y gen) y en los guards de vista de bp.
+`Institution.is_test` levanta el candado de cierre de periodo en los tres
+ganchos de flujo (bp, gen y el eje de cp) y en los guards de vista de bp.
 """
 from datetime import timedelta
 
@@ -13,6 +13,7 @@ from flow.models import Status
 from flow.seed import seed_flow
 from flow.services import execute_transition
 from ies.models import Institution, Period, User
+from indicator.models import Axis
 
 
 class TestInstitutionPeriodLockTests(APITestCase):
@@ -30,7 +31,12 @@ class TestInstitutionPeriodLockTests(APITestCase):
         yesterday = timezone.localdate() - timedelta(days=1)
         cls.period = Period.objects.create(
             year=2027, submission_deadline=yesterday,
-            gen_submission_deadline=yesterday)
+            gen_submission_deadline=yesterday,
+            cp_open_at=timezone.now() - timedelta(days=30),
+            cp_submission_deadline=yesterday)
+        # Sin observables: el eje se envía sin que la regla de hijos
+        # estorbe, así que lo único que puede vetarlo es el cierre.
+        Axis.objects.create(name='Eje 1', color='blue', order=1)
 
         cls.inst_real = Institution.objects.create(
             name='IES Real', acronym='REAL')
@@ -55,6 +61,7 @@ class TestInstitutionPeriodLockTests(APITestCase):
         # lo que sigue pasaría por la razón equivocada.
         self.assertTrue(self.period.is_bp_submission_closed)
         self.assertTrue(self.period.is_gen_submission_closed)
+        self.assertTrue(self.period.is_cp_submission_closed)
 
     # --- gancho bp: GoodPracticePackage.validate_flow_transition ---
 
@@ -91,6 +98,34 @@ class TestInstitutionPeriodLockTests(APITestCase):
             self.user_test, package, self._status('gen_sent'))
         package.refresh_from_db()
         self.assertEqual(package.status_id, 'gen_sent')
+
+    # --- gancho cp: AxisValue.validate_flow_transition ---
+    # La compuerta de captura queda abierta (fecha de apertura pasada y
+    # generales validadas) para que el veto sea solo el de la fecha límite.
+
+    def _axis_ready_to_send(self, survey):
+        survey.general_package.status_id = 'gen_finished'
+        survey.general_package.save(update_fields=['status'])
+        axis_value = survey.axis_values.get()
+        axis_value.status_id = 'cp_filling'
+        axis_value.save(update_fields=['status'])
+        return axis_value
+
+    def test_cp_ies_real_no_envia_con_periodo_cerrado(self):
+        axis_value = self._axis_ready_to_send(self.survey_real)
+        with self.assertRaises(ValueError) as ctx:
+            execute_transition(
+                self.user_real, axis_value, self._status('cp_sent'))
+        self.assertIn('ya cerró', ' '.join(ctx.exception.args[0]))
+        axis_value.refresh_from_db()
+        self.assertEqual(axis_value.status_id, 'cp_filling')
+
+    def test_cp_ies_de_prueba_envia_con_periodo_cerrado(self):
+        axis_value = self._axis_ready_to_send(self.survey_test)
+        execute_transition(
+            self.user_test, axis_value, self._status('cp_sent'))
+        axis_value.refresh_from_db()
+        self.assertEqual(axis_value.status_id, 'cp_sent')
 
     # --- la revisora dictamina después del cierre (ambos ganchos) ---
     # El cierre solo detiene a la IES: la revisión ocurre por definición

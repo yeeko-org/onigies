@@ -16,7 +16,7 @@ A_OPTIONS = [
 # dos, que van en others_sectors cuando el alcance es estándar.
 STANDARD_EXTRA_SECTORS = ["Población externa", "Público en general"]
 
-# Grupos de la sección "Información de base" del cuestionario.
+# Grupos de la sección "Información base" del cuestionario.
 # Cada grupo lleva sus textos de encabezado (title, subtitle, instruction)
 # y su lista de `questions`, que se siembra en question.GeneralQuestion:
 # name (clave estable de la pregunta; el valor aterriza en

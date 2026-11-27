@@ -2,7 +2,7 @@
 type: task
 id: task-46
 title: "Transición única: ir directo al diálogo de confirmación"
-state: open
+state: abandoned
 date: 2026-08-03
 owner: ai
 parent: "[[task-98]]"
@@ -16,6 +16,10 @@ Cuando solo hay una transición disponible, la interfaz obliga a tres clics: abr
 Quedó junto con el cierre del diálogo en el lote de correcciones mínimas de `[37:50]`.
 
 Estado actual: `nuxt/app/components/dashboard/flow/FlowStatusActions.vue` monta siempre el `v-menu` cuando `hasActions` es verdadero, sin caso especial para `transitions.length === 1`. El atajo consiste en llamar a `onSelect` directamente desde el chip cuando hay una sola transición; el diálogo de confirmación y el bloqueo por `entry_rules` siguen igual, porque ambos viven dentro de `onSelect`.
+
+## Abandonada, 2026-11-27
+
+Absorbida por [[task-45]], que pasa a reunir las dos correcciones mínimas de clics de las transiciones de flujo que Ricardo comprometió juntas en la demo del 28 de julio (`[37:50]`): cerrar el detalle al concluir y, con una sola transición, ir directo a la confirmación. El contexto y los criterios de esta task están en la sección «Transición única» de [[task-45]].
 
 ## Criterios de aceptación
 

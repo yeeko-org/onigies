@@ -12,7 +12,7 @@ related: ["[[2026-09-04-reunion-con-ruben]]", "[[task-116]]", "[[task-50]]", "[[
 
 # Exportación del cuestionario a Word desde el dashboard
 
-Paso tres de los cinco que Rubén enumeró en la reunión del 4 de septiembre para publicar el cuestionario, y la pieza que cierra el principio de fuente única: si el dashboard manda sobre los textos ([[adr-0014]], [[adr-0015]]), el Word tiene que **salir** de ahí y no editarse aparte.
+Paso tres de los cinco que Rubén enumeró en la reunión del 4 de septiembre para publicar el cuestionario, y la pieza que cierra el principio de fuente única: si el dashboard manda sobre los textos ([[adr-0015]]), el Word tiene que **salir** de ahí y no editarse aparte.
 
 **El problema que resuelve.** Rubén venía editando en Word y Ricardo en la base, y eso duplica la fuente. Ricardo lo planteó al revés, `[25:55]`: «lo que yo te decía es al revés: que ya no edites nada en Word, que tú lo edites en el dashboard y agregas un botón de exportación […] y entonces el Word ya no hace formato, entonces ya no tienes que editar en dos lados, y la fuente, la única fuente, el único lugar donde está…».
 

@@ -55,4 +55,4 @@ Decisión de Ricardo del 2026-11-26: **no se escribe ADR ahora**. El ADR del dic
 
 - [ ] La revisora puede calificar con medio punto en producción
 - [ ] La revisora puede marcar una respuesta como «no acreditado» sin que la IES la cambie, en producción, con un diseño que no sea «tan rojo, como de tache de primaria»
-- [ ] Ricardo avisó a Rubén para que se reúna con las revisoras y les explique (`[16:40]`)
+- ~~Ricardo avisó a Rubén para que se reúna con las revisoras y les explique (`[16:40]`)~~ — es un paso externo: pasó a la agenda con Rubén, [[task-165]], sección «Revisión de ejes» (2026-11-27)

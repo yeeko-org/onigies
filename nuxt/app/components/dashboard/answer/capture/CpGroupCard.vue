@@ -123,9 +123,13 @@ const hasInvalid = computed(() => Object.values(draft.value).some((row) =>
 
 const saving = ref(false)
 const completion = ref(null)
+// Lo que falta se lee como guía tras un guardado normal; en rojo solo
+// cuando el servidor acaba de rechazar una transición (task-177).
+const transitionRejected = ref(false)
 
 async function save() {
   if (!payload.value) return true
+  transitionRejected.value = false
   saving.value = true
   try {
     const before = group.value.status
@@ -163,6 +167,10 @@ async function saveAndTransition(t) {
     const msg = `Cambios guardados. Estatus cambiado a "${t.public_name}"`
     dashStore.showSnackbar(msg)
   }
+  // Sin evento ni diálogo abierto, el POST de la transición falló; si el
+  // guardado falló no hay clave `event`.
+  const dialogOpen = kernel.blockedDialog.value || kernel.actionDialog.value
+  transitionRejected.value = 'event' in res && !res.event && !dialogOpen
   return res.event ?? null
 }
 const actions = { ...kernel, onSelect: saveAndTransition }
@@ -286,7 +294,7 @@ const baseLink = computed(() => ({
 
       <v-alert
         v-if="completion?.errors?.length"
-        type="error"
+        :type="transitionRejected ? 'error' : 'info'"
         variant="tonal"
         density="compact"
         class="mt-4"

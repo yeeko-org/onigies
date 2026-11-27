@@ -50,7 +50,7 @@ const INITIAL_FORM = {
 
 const form_data = reactive({ ...INITIAL_FORM })
 const local_invitations = ref([])
-const filter = ref('pending')
+const filter = ref('all')
 const loading = ref(false)
 const loading_list = ref(false)
 const dialog_create = ref(false)

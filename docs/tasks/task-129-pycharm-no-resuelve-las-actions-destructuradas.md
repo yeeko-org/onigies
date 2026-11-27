@@ -27,4 +27,4 @@ Detectado el 20 de agosto de 2026 al revisar los commits de la sesión en piloto
 - [ ] Ctrl+click sobre patchCatalog desde save_elements.js llega a su definición en el store
 - [ ] Las actions en uso dejan de aparecer como «unused» en los diagnósticos del IDE
 - [ ] Está escrito cuál de las dos hipótesis era, con el resultado de la prueba de falsación del @param de tupla
-- [ ] nuxt/.nuxt está excluido en .idea/onigies.iml
+- [x] nuxt/.nuxt está excluido en .idea/onigies.iml — 2026-11-27, en el archivo local (no versionado: `.idea` está en `.gitignore`)

@@ -51,40 +51,14 @@ describe('isAdminEvent', () => {
 describe('getAdminTargets', () => {
   const names = (targets) => targets.map((t) => t.name).sort()
 
-  it.each([
-    ['bp_for_ruling', 'example', 'goodpractice',
-      ['bp_adjusted', 'bp_completed', 'bp_need_changes', 'bp_rejected']],
-    ['gen_approved', 'survey', 'generalgroupresponse',
-      ['gen_adjusted', 'gen_completed', 'gen_need_changes']],
-    ['cp_approved', 'answer', 'observableresponse',
-      ['cp_adjusted', 'cp_completed', 'cp_need_changes', 'cp_partial',
-        'cp_partial_approved']],
-    ['cp_approved', 'answer', 'groupresponse',
-      ['cp_adjusted', 'cp_completed', 'cp_need_changes', 'cp_partial',
-        'cp_partial_approved']],
-  ])('graph fallback from %s on %s.%s equals the seed set off-graph',
-    (current, app, model, expected) => {
-      const { flow } = setupFlowStore()
-      const targets = flow.getAdminTargets(current, app, model)
-      expect(names(targets)).toEqual(expected)
-      const priorities = targets.map((t) => t.priority)
-      expect(priorities).toEqual([...priorities].sort((a, b) => b - a))
-    })
-
-  it('per-status admin_targets wins over the graph', () => {
+  it('reads per-status admin_targets, sorted by priority', () => {
     const catalog = seedCatalog()
-    catalog.bp_for_ruling.admin_targets = ['bp_need_changes', 'bp_rejected']
+    catalog.bp_for_ruling.admin_targets = ['bp_rejected', 'bp_need_changes']
     const { flow } = setupFlowStore({ catalog })
     const targets = flow.getAdminTargets(
       'bp_for_ruling', 'example', 'goodpractice')
-    expect(names(targets)).toEqual(['bp_need_changes', 'bp_rejected'])
-  })
-
-  it('excludes the current status and its next_statuses', () => {
-    const { flow } = setupFlowStore()
-    const targets = flow.getAdminTargets(
-      'bp_completed', 'example', 'goodpractice')
-    expect(names(targets)).toEqual(['bp_adjusted'])
+    expect(targets.map((t) => t.name))
+      .toEqual(['bp_need_changes', 'bp_rejected'])
   })
 
   it('subtracts next_statuses from per-status admin_targets too', () => {

@@ -7,7 +7,7 @@ date: 2026-11-23
 owner: ricardo
 parent: "[[task-154|cuadre de pagos con la CIGU]]"
 source: ["[[2026-11-23-informes-de-actividades-2026-para-la-cigu]]"]
-related: ["[[2026-10-31-informe-de-actividades-octubre-2026]]", "[[2026-11-30-informe-de-actividades-noviembre-2026]]", "[[2026-12-11-informe-de-actividades-diciembre-2026]]", "[[adr-0027]]"]
+related: ["[[2026-10-31-informe-de-actividades-octubre-2026]]", "[[2026-11-30-informe-de-actividades-noviembre-2026]]", "[[2026-12-11-informe-de-actividades-diciembre-2026]]", "[[estado-administrativo-y-de-pagos]]"]
 ---
 
 # Entregar los informes de actividades de 2026 y ajustar la fecha del de diciembre
@@ -18,7 +18,7 @@ Los tres informes de actividades de 2026 del «Servicio de actualización de pla
 - **Noviembre** ([[2026-11-30-informe-de-actividades-noviembre-2026]]): oficio fechado el 30 de noviembre de 2026, con periodo del 1 al 30 de noviembre. Según el coordinador, no puede entregarse con esa fecha antes del 30; si lo piden antes, la fecha que necesite el expediente la dice Rubén, y el .docx se regenera.
 - **Diciembre** ([[2026-12-11-informe-de-actividades-diciembre-2026]]): periodo del 1 al 31 de diciembre, por la regla de Ricardo («del 1 al 30-31 de cada mes»); fecha del oficio provisional (31 de diciembre de 2026). Ricardo: «De una vez hagamos el informe de diciembre, cambio la fecha después». Ricardo no había visto el texto del informe de diciembre cuando arrancó el cierre de la sesión: falta que lo lea antes de entregarlo.
 
-El .docx de cada uno se regenera desde su record con `.claude/scratch/cotiz/build-informe.js`, que es scratch sin rastrear: si ese directorio se limpia antes de diciembre, el build se pierde.
+El .docx de cada uno se regenera desde su record con `node docs/scripts/informes/build-informe.js <record.md> <salida.docx>` (dependencias: `npm install` en esa carpeta).
 
 ## Criterios de aceptación
 

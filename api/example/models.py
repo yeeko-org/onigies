@@ -20,8 +20,8 @@ class Feature(models.Model):
         return self.name
 
     class Meta:
-        verbose_name = "Característica a calificar"
-        verbose_name_plural = "Características a calificar"
+        verbose_name = "Criterio a calificar"
+        verbose_name_plural = "Criterios a calificar"
         ordering = ['order']
 
 
@@ -36,8 +36,8 @@ class FeatureOption(models.Model):
 
     class Meta:
         ordering = ['feature__order', 'value']
-        verbose_name = "Opción de característica"
-        verbose_name_plural = "Opciones de características"
+        verbose_name = "Opción de criterio"
+        verbose_name_plural = "Opciones de criterios"
 
 
 class GoodPracticePackage(FlowParticipant, models.Model):
@@ -164,5 +164,5 @@ class FeatureGoodPractice(models.Model):
         return f"{self.good_practice.name} - {self.feature.name}"
 
     class Meta:
-        verbose_name = "Valor de Característica de Buena Práctica"
-        verbose_name_plural = "Valores de Características de Buenas Prácticas"
+        verbose_name = "Valor de criterio de Buena Práctica"
+        verbose_name_plural = "Valores de criterios de Buenas Prácticas"

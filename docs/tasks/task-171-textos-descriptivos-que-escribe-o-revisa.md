@@ -2,7 +2,7 @@
 type: task
 id: task-171
 title: Textos descriptivos que escribe o revisa Rubén
-state: open
+state: abandoned
 date: 2026-09-23
 owner: ricardo
 parent: "[[task-2]]"
@@ -25,6 +25,10 @@ En la reunión solo se nombra el de inclusión y no discriminación; el segundo,
 **Estado al 23 de septiembre** (dato de la sesión, no de la reunión): los seis borradores existen en el campo `QuestionType.description`, pendientes de deploy, y la captura cp los muestra como tooltip junto al título del grupo. La sesión paralela de diseño cp dejó la misma revisión como punto 12 de [[task-169]], que se cierra por duplicado si esta task la cubre: la cubre.
 
 Owner `ricardo` porque los textos esperan a Rubén y Ricardo es quien se los pide; lo que es código (la descripción del eje más grande y arriba) se ejecuta cuando él lo encargue.
+
+## Abandonada, 2026-11-27
+
+Absorbida en dos partes. Lo que espera la pluma de Rubén —las descripciones de los ejes Inclusión y no discriminación y Cuidados, y la revisión de los seis borradores de `QuestionType.description`— pasó a la agenda con Rubén, [[task-165]], sección «Textos del instrumento…», con las citas del 23 de septiembre. Lo que es código —la descripción del eje más grande y arriba, y las descripciones de tipo visibles en producción— pasó como dos casillas a [[task-172]], los retoques de la captura cp comprometidos ese mismo día.
 
 ## Criterios de aceptación
 

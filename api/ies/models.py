@@ -47,8 +47,7 @@ class Institution(models.Model):
         all_axes = Axis.objects.all()
         main_sectors = Sector.objects.filter(is_main=True)
         for period in periods:
-            survey, s_created = self.surveys.get_or_create(period=period)
-            self._preload_centralized(survey, s_created)
+            survey, _ = self.surveys.get_or_create(period=period)
             for axis in all_axes:
                 av, av_created = survey.axis_values.get_or_create(axis=axis)
                 if not av.status_id:
@@ -81,28 +80,6 @@ class Institution(models.Model):
                         'general_package': gen_pkg,
                         'status_id': 'gen_draft',
                     })
-
-    def _preload_centralized(self, survey, survey_created: bool) -> None:
-        """Precarga la forma de gobierno que ya conoce el catálogo de
-        instituciones como respuesta de la IES, para que no la vuelva a
-        capturar. Solo al crear el survey o mientras nadie haya
-        contestado: una respuesta capturada jamás se pisa.
-        """
-        from question.models import GeneralQuestion
-        from survey.models import GeneralQuestionResponse
-
-        if self.is_centralized is None:
-            return
-        question = GeneralQuestion.objects.filter(
-            name='is_centralized').first()
-        if question is None:
-            return
-        response, _ = GeneralQuestionResponse.objects.get_or_create(
-            survey=survey, general_question=question)
-        if not survey_created and response.value_boolean is not None:
-            return
-        response.value_boolean = self.is_centralized
-        response.save(update_fields=['value_boolean'])
 
     def __str__(self):
         return self.acronym
@@ -283,6 +260,11 @@ class Period(models.Model):
         blank=True, null=True,
         help_text="Fecha y hora desde la que las IES pueden responder el "
                   "cuestionario por observable; vacío = aún no abre.")
+    cp_submission_deadline = models.DateField(
+        verbose_name="Fecha límite de envío del cuestionario principal",
+        blank=True, null=True,
+        help_text="Último día para enviar el cuestionario por observable; "
+                  "al día siguiente el periodo cierra solo.")
 
     def __str__(self):
         return str(self.year)
@@ -315,6 +297,14 @@ class Period(models.Model):
         """
         if self.gen_submission_deadline:
             return timezone.localdate() > self.gen_submission_deadline
+        return False
+
+    @property
+    def is_cp_submission_closed(self) -> bool:
+        """Cierre del envío del cuestionario principal: como gen, solo
+        pesa la fecha límite. El día límite cuenta como abierto."""
+        if self.cp_submission_deadline:
+            return timezone.localdate() > self.cp_submission_deadline
         return False
 
     class Meta:

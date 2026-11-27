@@ -34,7 +34,7 @@ date: 2026-07-29
 - **`reach_instances_question`** — segunda pregunta de "Variable B", sobre
   número de instancias académicas/administrativas. Desde el 2026-09-07 es
   solo llave del seed: el texto vive en `BQuestion.text` y ya no existe
-  `Observable.reach_instances_question` ([[adr-0014]]). En el original iba
+  `Observable.reach_instances_question` ([[adr-0015]]). En el original iba
   seguida de un valor dummy ("1 instancias académicas"); se omite el
   placeholder.
 - **`a_main_subtitle`** — la instrucción del bloque A («Mencione/Marque

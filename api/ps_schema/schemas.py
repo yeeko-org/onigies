@@ -38,6 +38,10 @@ class FilterRef:
     filter_name: str
     hidden: bool = False
     can_massive_edit: bool = False
+    # Nivel donde se corta el grupo (ni él ni los de abajo se muestran),
+    # para un modelo sin FK a los últimos niveles del grupo: un selector
+    # sin campo que filtrar no filtraría nada.
+    forced_level: str | None = None
 
 
 @dataclass

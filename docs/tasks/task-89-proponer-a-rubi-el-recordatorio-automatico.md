@@ -27,5 +27,5 @@ Las fechas que se mencionaron en ese tramo de la llamada fueron **ejemplo retór
 ## Criterios de aceptación
 
 - [x] Rubí conoce la propuesta
-- [ ] Está cotizada y Rubén decidió, con el costo delante, si entra
-- [ ] Si entra, quedó abierta la task de implementación con su alcance
+- ~~Está cotizada y Rubén decidió, con el costo delante, si entra~~ — paso externo: pasó a la agenda con Rubén, [[task-165]], sección «Extras por cotizar» (2026-11-27)
+- [ ] Las IES que ya empezaron a capturar reciben un recordatorio automático X días antes del cierre del periodo, con la fecha de cierre a la que se engancha definida al implementarlo. Es idea de producto: se construye solo si Rubén la aprueba con el costo delante (agenda de [[task-165]])

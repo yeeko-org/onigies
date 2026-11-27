@@ -7,7 +7,7 @@ date: 2026-08-06
 owner: ai
 parent: "[[task-98]]"
 source: ["[[2026-08-06-temas-reunion-fer]]"]
-related: ["[[task-10]]"]
+related: ["[[task-193]]"]
 ---
 
 # Avisar en la interfaz que el periodo cerró y ya no se puede editar
@@ -16,7 +16,7 @@ related: ["[[task-10]]"]
 
 **Es este aviso lo que Ricardo se comprometió a agregar** — no el recordatorio previo al cierre, que quedó como propuesta a Rubí por no estar presupuestado (`[57:39]`).
 
-El aviso es la cara visible del candado que [[task-10]] endurece en el backend: si el bloqueo va a ser total, la interfaz tiene que decirlo de forma clara y anticipada, no dejar que la usuaria lo descubra por ensayo y error.
+El aviso es la cara visible del candado que [[task-193]] endurece en el backend (antes [[task-10]], absorbida): si el bloqueo va a ser total, la interfaz tiene que decirlo de forma clara y anticipada, no dejar que la usuaria lo descubra por ensayo y error.
 
 ## Criterios de aceptación
 

@@ -15,7 +15,7 @@ affects:
   - api/api/views/example/serializers.py
   - api/flow/permissions.py
   - nuxt/app/components/dashboard/example/good_practice/GoodPracticeEditSimple.vue
-related: ["[[adr-0019]]", "[[adr-0023]]", "[[task-70]]", "[[task-193]]"]
+related: ["[[adr-0019]]", "[[adr-0023]]", "[[task-70]]", "[[task-193]]", "[[adr-0029]]"]
 ---
 
 # Buenas prácticas cierra en el servidor la pertenencia por institución y la escritura por turno

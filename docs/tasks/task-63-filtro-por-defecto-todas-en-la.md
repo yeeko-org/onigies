@@ -2,7 +2,7 @@
 type: task
 id: task-63
 title: Filtro por defecto «todas» en la lista de invitaciones
-state: open
+state: closed
 date: 2026-08-06
 owner: ai
 parent: "[[task-3]]"
@@ -17,5 +17,9 @@ Ubicación exacta: `nuxt/app/components/dashboard/common/InvitationList.vue`, `c
 
 ## Criterios de aceptación
 
-- [ ] La lista de invitaciones de una institución abre mostrando todas
-- [ ] Los filtros «pendientes» y «vinculadas» siguen disponibles
+- [x] La lista de invitaciones de una institución abre mostrando todas
+- [x] Los filtros «pendientes» y «vinculadas» siguen disponibles
+
+## Cierre, 2026-11-26
+
+Resuelta en la sesión de mantenimiento del grafo, dentro de la pasada de correcciones chicas de código; sin comprobación en navegador.

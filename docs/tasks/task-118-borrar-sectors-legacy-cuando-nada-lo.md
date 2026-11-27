@@ -5,7 +5,6 @@ title: Borrar sectors_legacy cuando nada lo consuma
 state: open
 date: 2026-08-12
 owner: ai
-parent: "[[task-41]]"
 source: ["[[2026-08-12-sesion-orquestada-a-b-captura-correcta]]"]
 related: ["[[task-112]]", "[[adr-0012]]"]
 ---
@@ -23,3 +22,5 @@ Cuándo: después de [[task-117]] y de que el deploy del viernes se asiente. El 
 - [ ] El campo `sectors_legacy` y su tabla intermedia no existen
 - [ ] Ningún residuo en ViewSet, admin ni serializers
 - [ ] La propiedad derivada `sectors` sigue siendo la única fuente de verdad
+
+**2026-11-26:** colgaba de [[task-41]] (la sección de información base capturable por las IES), cerrada ese día con sus criterios cumplidos; queda sin padre.

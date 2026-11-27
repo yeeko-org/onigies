@@ -2,7 +2,7 @@
 type: task
 id: task-78
 title: Etiqueta de institución de prueba en los headers
-state: open
+state: closed
 date: 2026-08-06
 owner: ai
 source: ["[[2026-08-06-temas-reunion-fer]]"]
@@ -19,6 +19,10 @@ El dato ya viaja al frontend gratis, porque los serializers de `Institution` usa
 
 ## Criterios de aceptación
 
-- [ ] El header de un envío de una institución de prueba muestra el icono identificador
-- [ ] El header de una institución de prueba muestra el mismo icono
-- [ ] El icono es el que ya existe, no uno nuevo
+- [x] El header de un envío de una institución de prueba muestra el icono identificador
+- [x] El header de una institución de prueba muestra el mismo icono
+- [x] El icono es el que ya existe, no uno nuevo
+
+## Cierre, 2026-11-26
+
+Resuelta en la sesión de mantenimiento del grafo, dentro de la pasada de correcciones chicas de código; sin comprobación en navegador.

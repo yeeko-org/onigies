@@ -2,7 +2,7 @@
 type: task
 id: task-163
 title: Deploy del retiro de StatusControl y del cuestionario principal (cp)
-state: open
+state: closed
 date: 2026-09-22
 owner: ricardo
 parent: "[[task-2]]"
@@ -36,11 +36,11 @@ Lo que no debe limpiarse: la carpeta `evidences/` (disco y S3), compartida con l
 
 - [x] Frontend publicado en Netlify antes que el API (build `2589a7c2…`, commit `d290636` a las 00:11 del 2026-09-25 y build detectado a las 00:12; `fd309f8f…` con el enlace de descarga, detectado a las 00:45)
 - [x] Migraciones, seed_flow y provision_cp_responses --apply corridos en producción con los conteos esperados (siete migraciones; 2706 / 7920; segunda corrida en 0)
-- [ ] ⚠️ Smoke de IES de prueba y de staff en verde — Ricardo lo está haciendo el 2026-09-28 («ahora estoy haciendo el smoke visual»); se marca cuando él lo confirme — lo que corrió la madrugada del 25 fue un curl (`catalogs/all` y `api/` en 200, log sin trazas), no el smoke del runbook; el smoke visual en navegador lo hace Ricardo la mañana del 25 (como revisora, «Ejes del cuestionario» abre un eje; como IES de prueba, `/respuestas` muestra cp y un guardado en «Por iniciar» sale sin snackbar de error)
-- [ ] ⚠️ Antes de ese smoke: ninguna IES de prueba tiene su paquete de generales en `gen_finished` (leído en producción a la 01:30 del 25), y las de prueba están exentas de la fecha pero no de esa llave ([[task-168]] punto 10), así que como IES de prueba no se puede guardar nada. Salida: como revisora, llevar a `gen_finished` el paquete de generales de una IES de prueba desde el dashboard (o por admin) antes del smoke
-- [ ] ⚠️ El instrumento sigue abierto (`QuestionnaireSettings.content_open=True`, leído en producción a la 01:30 del 25) con `cp_open_at` ya fijado; nadie verificó si Rubén lo cerró tras el aviso de Ricardo. Decidido el 2026-09-28: los borrados pasan a `PROTECT` ([[task-178]]); lo que se le dice a Rubén sigue siendo de Ricardo
+- [x] Smoke de IES de prueba y de staff en verde — dado por hecho por Ricardo el 2026-11-26. Contexto previo: Ricardo lo estaba haciendo el 2026-09-28 («ahora estoy haciendo el smoke visual»); se marca cuando él lo confirme — lo que corrió la madrugada del 25 fue un curl (`catalogs/all` y `api/` en 200, log sin trazas), no el smoke del runbook; el smoke visual en navegador lo hace Ricardo la mañana del 25 (como revisora, «Ejes del cuestionario» abre un eje; como IES de prueba, `/respuestas` muestra cp y un guardado en «Por iniciar» sale sin snackbar de error)
+- [x] Dado por hecho por Ricardo el 2026-11-26. Contexto previo: antes de ese smoke, ninguna IES de prueba tiene su paquete de generales en `gen_finished` (leído en producción a la 01:30 del 25), y las de prueba están exentas de la fecha pero no de esa llave ([[task-168]] punto 10), así que como IES de prueba no se puede guardar nada. Salida: como revisora, llevar a `gen_finished` el paquete de generales de una IES de prueba desde el dashboard (o por admin) antes del smoke
+- [x] Verificado el 2026-11-26 (lectura de solo lectura de producción por el coordinador, `manage.py shell`): `QuestionnaireSettings.content_open` sigue en `True`, y los borrados con respuestas están protegidos por `PROTECT` desde el deploy del 2026-10-03 ([[task-178]]). Si se cierra el instrumento es decisión de Ricardo y vive en [[task-143]]. Contexto previo: el instrumento seguía abierto (`QuestionnaireSettings.content_open=True`, leído en producción a la 01:30 del 25) con `cp_open_at` ya fijado; nadie verificó si Rubén lo cerró tras el aviso de Ricardo. Decidido el 2026-09-28: los borrados pasan a `PROTECT` ([[task-178]]); lo que se le dice a Rubén sigue siendo de Ricardo
 - [x] cp_open_at fijado y cp publicado en PUBLISHED_SECTIONS el día de apertura (2026-09-25 00:00 hora de México; cp en `PUBLISHED_SECTIONS` desde `d290636`)
-- [ ] ⚠️ Avisar a Rubén cuando el deploy esté arriba (`[1:25:04]`, "hoy mismo") — de Ricardo, la mañana del 25 antes de la reunión de Rubén, junto con el documento de [[task-164]]. Líneas sugeridas para el aviso: ninguna IES captura hasta que su paquete de generales esté en `gen_finished`; no tocar la estructura del instrumento hasta cerrarlo; las erratas se corrigen en el dashboard; y quien tenga una pestaña de la plataforma abierta desde antes de las 00:14 del 25 verá errores hasta recargar (el frontend viejo no sobrevive al API nuevo sin `status_control`)
+- [x] Avisar a Rubén cuando el deploy esté arriba — dado por hecho por Ricardo el 2026-11-26. Contexto previo: (`[1:25:04]`, "hoy mismo"), de Ricardo, la mañana del 25 antes de la reunión de Rubén, junto con el documento de [[task-164]]. Líneas sugeridas para el aviso: ninguna IES captura hasta que su paquete de generales esté en `gen_finished`; no tocar la estructura del instrumento hasta cerrarlo; las erratas se corrigen en el dashboard; y quien tenga una pestaña de la plataforma abierta desde antes de las 00:14 del 25 verá errores hasta recargar (el frontend viejo no sobrevive al API nuevo sin `status_control`)
 
 La task se cierra cuando el aviso y el smoke estén hechos.
 
@@ -67,3 +67,7 @@ Siguen abiertos los cuatro criterios marcados ⚠️: el smoke visual de Ricardo
 ## Avance del 2026-09-28
 
 Ricardo hace el smoke visual hoy; el documento de la brecha ya se envió ([[task-164]], cerrada); los borrados van a `PROTECT` ([[task-178]]). El ritmo de aprobación de generales queda fuera del grafo por decisión suya ([[task-165]] punto 5). Panorama en [[2026-09-28-panorama-onigies]].
+
+## Cierre, 2026-11-26
+
+Ricardo dio por hechos el smoke, la IES de prueba en `gen_finished` y el aviso a Rubén («Cierra todas»); el estado del instrumento quedó verificado en producción, abierto. La única cola viva —si y cuándo se cierra el instrumento— pasa a [[task-143]].

@@ -22,14 +22,15 @@ _CSRF_TRUSTED_ORIGINS = getenv_list("CSRF_TRUSTED_ORIGINS")
 if _CSRF_TRUSTED_ORIGINS:
     CSRF_TRUSTED_ORIGINS = _CSRF_TRUSTED_ORIGINS
 
-# Allowlist de CORS (task-24): el puente UNAM, Netlify y el dev local.
+# Allowlist de CORS: el puente UNAM y Netlify. El front local solo entra
+# con DEBUG, para que producción no acepte localhost:3018.
 # CORS_ALLOW_ALL_ORIGINS=True en el .env reabre todo (solo para dev).
 CORS_ALLOW_ALL_ORIGINS = getenv_bool("CORS_ALLOW_ALL_ORIGINS", False)
+_LOCAL_ORIGINS = ["https://localhost:3018", "http://localhost:3018"]
 CORS_ALLOWED_ORIGINS = getenv_list("CORS_ALLOWED_ORIGINS", [
     "https://onigies.unam.mx",
     "https://onigies.netlify.app",
-    "https://localhost:3018",
-    "http://localhost:3018",
+    *(_LOCAL_ORIGINS if DEBUG else []),
 ])
 USE_X_FORWARDED_HOST = getenv_bool("USE_X_FORWARDED_HOST", True)
 HTTP_X_FORWARDED_HOST = os.getenv("HTTP_X_FORWARDED_HOST")

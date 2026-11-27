@@ -2,7 +2,7 @@
 type: task
 id: task-83
 title: Estatus del último año activo en el header de instituciones
-state: open
+state: abandoned
 date: 2026-08-06
 owner: ai
 parent: "[[task-84]]"
@@ -17,6 +17,10 @@ related: ["[[task-82]]", "[[task-84]]"]
 **Qué es el último año activo:** el año cuyo `Period.results_published` sea falso; si todos están publicados, el último año. `Period` vive en `api/ies/models.py` y `results_published` ya existe, reservado para la futura página pública de resultados — ver [[adr-0009]], que decidió no absorberlo para otros usos.
 
 Archivos: `nuxt/app/components/dashboard/ies/institution/InstitutionHeader.vue` y `InstitutionCard.vue`. La parte del rediseño que **no** quedó definida —cómo se ve el conjunto, si se parece a la tarjeta de año de la vista IES, qué pasa con los demás años— es [[task-84]].
+
+## Abandonada, 2026-11-27
+
+Absorbida por [[task-82]], que pasa a ser el header de institución con sus dos piezas definidas: el nombre completo con tooltip y los estatus del último año activo. Tocan los mismos dos archivos (`InstitutionHeader.vue` e `InstitutionCard.vue`) y se hacen en la misma sesión; la definición de «último año activo» está en la sección correspondiente de [[task-82]].
 
 ## Criterios de aceptación
 

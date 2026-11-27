@@ -2,7 +2,7 @@
 type: task
 id: task-162
 title: Decidir si la descarga pública del Word se cachea
-state: open
+state: abandoned
 date: 2026-09-22
 owner: ricardo
 parent: "[[task-2]]"
@@ -19,6 +19,10 @@ Opciones:
 
 - **Cachear** el archivo generado con llave en la fecha de última modificación del cuestionario (se regenera solo cuando cambian los textos). Cuesta decidir qué cuenta como «modificación» —observables, preguntas, grupos de información de base, notas— y guardar el archivo (disco o S3).
 - **Aceptar** el costo actual: el tráfico esperado es bajo (las IES y el equipo de la CIGU) y la generación es barata.
+
+## Abandonada, 2026-11-27
+
+Absorbida por la ronda de decisiones de Ricardo sobre el instrumento, el Word y el dashboard del cuestionario, [[task-175]]: su pregunta es la casilla (c) y su contexto (costo de regenerar, opciones cachear o aceptar) es la sección «(g)». No había task de trabajo que la respuesta destrabara: si Ricardo elige cachear, la task se abre entonces.
 
 ## Criterios de aceptación
 

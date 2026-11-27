@@ -28,6 +28,6 @@ Superficies: `nuxt/app/components/dashboard/flow/FlowComments.vue`, `FlowTimelin
 
 - [ ] Están inventariados todos los lugares donde aparece un comentario
 - [ ] Los tres niveles (envío, buena práctica, criterio) usan la misma presentación
-- [ ] El color por defecto del punto de timeline sin cambio de estatus es `light-blue`
+- [x] El color por defecto del punto de timeline sin cambio de estatus es `light-blue` — 2026-11-27: el respaldo de `FlowTimeline.vue` pasó de `grey` a `light-blue` (un evento sin status destino en el catálogo); no visto en navegador
 - [ ] Se verificó si el comentario que «desaparecía» hasta refrescar es real, y quedó corregido o descartado con razón escrita
 - [ ] El diseño se resolvió en diálogo con Ricardo, con el skill `ux-designer`

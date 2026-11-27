@@ -160,7 +160,27 @@ class InvitationTokenCreateSerializer(InvitationTokenListSerializer):
                         'invitaciones sin institución.'
                     )
                 })
+        if email:
+            self._validate_email_is_free(email)
         return data
+
+    @staticmethod
+    def _validate_email_is_free(email: str) -> None:
+        """Una persona ya registrada no se vuelve a invitar, y un correo
+        con invitación sin usar se atiende reenviando esa misma."""
+        if User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError({
+                'email': 'Ya existe una persona usuaria registrada con '
+                         'este correo.'
+            })
+        pending = InvitationToken.objects.filter(
+            email__iexact=email, used_at__isnull=True)
+        if pending.exists():
+            raise serializers.ValidationError({
+                'email': 'Ya hay una invitación pendiente para este '
+                         'correo; reenvía la existente copiando su '
+                         'enlace desde la lista de invitaciones.'
+            })
 
 
 class UserListSerializer(serializers.ModelSerializer):

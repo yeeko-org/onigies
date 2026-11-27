@@ -32,7 +32,7 @@ const props = defineProps({
         variant="flat"
         prepend-icon="science"
       >
-        Test
+        De prueba
       </v-chip>
     </template>
   </HeaderCommon>

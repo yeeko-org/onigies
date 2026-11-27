@@ -2,7 +2,7 @@
 type: task
 id: task-195
 title: Unificar «Información base» e «Información de base» en la UI
-state: open
+state: closed
 date: 2026-10-02
 owner: ricardo
 source: ["[[2026-10-02-comentarios-editables-y-valvula-de-admin]]"]
@@ -14,5 +14,9 @@ La pestaña y los enlaces dicen «Información base» (`GeneralGroupList.vue`, `
 
 ## Criterios de aceptación
 
-- [ ] Una sola forma en componentes, skills y CLAUDE.md
-- [ ] Decidida por Ricardo
+- [x] Una sola forma en componentes, skills y CLAUDE.md
+- [x] Decidida por Ricardo
+
+## Cierre, 2026-11-27
+
+Ricardo: «Gana como aparezca en el front». Ganó «Información base» (unas 20 apariciones visibles contra 6, y es el título de la sección). Quedan como excepción el `verbose_name` del admin (cambiarlo crea una migración) y los textos literales de la metodología.

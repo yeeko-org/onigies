@@ -50,6 +50,9 @@ const emits = defineEmits([
 
 const edit_component = useDynamicComponent(props.collection_data, 'Edit')
 
+const page_count = computed(() => Math.ceil(
+  props.total_count / (props.final_filters?.page_size || 1)))
+
 const init_indirect = computed(() => {
   return !props.results.length && props.total_count
 })
@@ -250,8 +253,8 @@ function deleteDialogItem(elem_id) {
   </div>
   <v-card class="mt-2" v-if="results.length">
     <span v-if="!in_sheet" class="text-grey-darken-1 text-caption">
-      Página {{page_number}} de {{Math.ceil(total_count / final_filters.page_size)}}
-      | {{total_count}} Resultados
+      {{total_count}} {{total_count === 1 ? 'resultado' : 'resultados'}}
+      | Página {{page_number}} de {{page_count}}
     </span>
     <v-alert
       v-if="error_messages.length"
@@ -297,11 +300,15 @@ function deleteDialogItem(elem_id) {
         <v-spacer></v-spacer>
       </v-card-actions>
     </template>
-    <v-card-actions v-if="!in_sheet">
+    <v-card-actions v-if="!in_sheet && page_count > 1" class="py-1">
       <v-pagination
         v-model="page_number"
-        :length="Math.ceil(total_count / final_filters.page_size)"
+        :length="page_count"
         :total-visible="11"
+        size="small"
+        density="compact"
+        color="blue"
+        active-color="blue"
         rounded="circle"
         @update:model-value="emits('update-page-number', $event)"
       ></v-pagination>

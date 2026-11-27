@@ -2,10 +2,9 @@
 Backfill del árbol de captura cp: por cada `AxisValue` crea, si faltan,
 sus `ObservableResponse` y `GroupResponse` con `provision_cp_responses`.
 
-Existe para no usar `resave_institutions` en producción:
-`Institution.save()` también corre `_preload_centralized` y reescribe
-`is_centralized`, un efecto que un deploy no debe tener. Este comando
-solo toca el árbol cp. Idempotente: una segunda corrida no crea nada.
+Existe para no usar `resave_institutions` en producción, que re-guarda
+cada institución y crea cualquier estructura eager faltante (surveys,
+paquetes, respuestas gen). Este comando solo toca el árbol cp. Idempotente: una segunda corrida no crea nada.
 También lleva a `cp_approved` los grupos sin captura que siguen en
 `cp_pre_start` o `cp_filling` (`approve_groups_without_capture`): los
 nuevos ya nacen así, los anteriores a la regla no.

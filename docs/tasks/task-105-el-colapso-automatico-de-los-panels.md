@@ -5,7 +5,6 @@ title: El colapso automático de los panels al completar un grupo no funciona
 state: open
 date: 2026-08-11
 owner: ai
-parent: "[[task-41]]"
 source: ["[[2026-08-11-reunion-con-ruben-sobre-la-informacion-base]]"]
 ---
 
@@ -21,3 +20,5 @@ Importa antes del viernes: es lo primero que Rubén va a volver a mirar.
 
 - [ ] Al completar un grupo, su panel se colapsa solo
 - [ ] Reproducido y corregido el caso exacto que falló en la demo
+
+**2026-11-26:** colgaba de [[task-41]] (la sección de información base capturable por las IES), cerrada ese día con sus criterios cumplidos; queda sin padre.

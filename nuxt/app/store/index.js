@@ -190,6 +190,8 @@ export const useMainStore = defineStore('main', {
     cleanDelete(collection, id) {
       const index = this.cats[collection].findIndex(
         el => el.id === id)
+      // splice(-1, 1) borraría en silencio la última fila del catálogo.
+      if (index === -1) return
       this.cats[collection].splice(index, 1)
       this.all_nodes = calculateNewCats(this.cats, this.schemas)
     },

@@ -21,6 +21,7 @@ Los Vitest de store ya existen: `nuxt/tests/unit/flow_store.test.js` cubre `is_a
 
 - [ ] Vitest: `flowRoleOf` con `reviewer: true, is_staff: false` da `reviewer` (y el getter `is_reviewer` del store); `is_admin` ya cubierto
 - [ ] E2E del diálogo de la válvula con `mockAdminUser`, y la revisora sin staff no ve el botón
+- [ ] Un admin lleva un grupo gen en `gen_need_changes` a `gen_approved` con el paquete en `gen_sent`, con comentario, desde la UI (en navegador solo se abrió y canceló el diálogo en gen; sin test backend en gen: los tests usan bp y cp) (viene de [[task-190]])
 - [ ] Mock e2e de revisora sin `is_staff` en `e2e/mocks/auth.ts`
 - [ ] E2E: esa revisora ve `FlowStatusActions` en «Información base» con el paquete enviado, y no el formulario de la IES
 - [ ] Ambos probados contra la reversión del arreglo

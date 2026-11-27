@@ -56,7 +56,7 @@ Rubén, `[17:28]`: «Cuando marcan sí o no, ¿se guarda o hay que darle guardar
 
 ## Terminología
 
-Ricardo, `[40:28]`–`[40:32]`: «No sé si está bien que uno diga transversalidad o transversalización; no sé cuál es la palabra correcta». Rubén, `[40:33]`: «Yo digo transversalidad, porque es más rápido y me trabo menos». Es «transversalidad», no «transversalización»; [[adr-0014]] §3 ya lo recoge en la nomenclatura.
+Ricardo, `[40:28]`–`[40:32]`: «No sé si está bien que uno diga transversalidad o transversalización; no sé cuál es la palabra correcta». Rubén, `[40:33]`: «Yo digo transversalidad, porque es más rápido y me trabo menos». Es «transversalidad», no «transversalización»; [[adr-0015]] §4 ya lo recoge en la nomenclatura.
 
 ## Cada idea y su destino
 

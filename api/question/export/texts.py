@@ -11,7 +11,7 @@ TOC_PLACEHOLDER = (
     'Para generar el índice, haga clic derecho aquí y elija '
     '«Actualizar campo».')
 
-BASE_INFO_TITLE = 'Información de base'
+BASE_INFO_TITLE = 'Información base'
 IES_HEAD_LABEL = '{name}:'
 IES_HEAD_OPTIONS = ('Mujer', 'Hombre', 'No binaria')
 YES_NO_OPTIONS = ('Sí', 'No')

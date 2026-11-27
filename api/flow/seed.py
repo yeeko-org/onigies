@@ -187,7 +187,7 @@ STATUSES = {
         S("cp_pre_start", "Por iniciar", None,
           "El eje aún no tiene respuestas capturadas.",
           role="ies", flags={"default", "edit"},
-          applies=[A, O, G], color="grey-lighten-1",
+          applies=[A, O, G], color="grey-darken-1",
           icon="hourglass_empty", priority=35,
           hint="Comienza a capturar las respuestas del eje; cada grupo "
                "de preguntas se guarda con su propio botón.",

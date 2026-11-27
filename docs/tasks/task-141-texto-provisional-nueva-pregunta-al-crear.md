@@ -2,7 +2,7 @@
 type: task
 id: task-141
 title: Texto provisional «Nueva pregunta» al crear, o `blank=True` en las cinco columnas `text`
-state: open
+state: closed
 date: 2026-09-10
 owner: ricardo
 parent: "[[task-2]]"
@@ -16,7 +16,11 @@ Las columnas `text` de AQuestion, BQuestion, ReachQuestion, PlanQuestion y Speci
 
 Riesgo que queda: una «Nueva pregunta» olvidada llega al instrumento publicado. La alternativa es `blank=True` en las cinco columnas más una migración, con la tarjeta nueva vacía y enfocada.
 
+## Cierre, 2026-11-27
+
+Ricardo decidió dejar «Nueva pregunta» como está. El riesgo de una «Nueva pregunta» olvidada solo existe si el instrumento se reabre a la edición.
+
 ## Criterios de aceptación
 
-- [ ] Decisión de Ricardo registrada
-- [ ] Si se abre el vacío: migración aplicada y el editor crea la pregunta sin texto provisional
+- [x] Decisión de Ricardo registrada — 2026-11-27: el texto provisional «Nueva pregunta» se queda como está; no hay `blank=True` ni migración
+- ~~Si se abre el vacío: migración aplicada y el editor crea la pregunta sin texto provisional~~ — no se abre: decisión de Ricardo del 2026-11-27, con el instrumento cerrado a la edición ese mismo día

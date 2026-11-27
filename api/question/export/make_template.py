@@ -87,7 +87,7 @@ PARAGRAPH_STYLES = [
             '<w:spacing w:before="3600" w:after="480"/>'
             '<w:jc w:val="right"/>',
         rpr=fonts(FONT) + f'<w:color w:val="{GREY}"/>' + size(72)),
-    # Componente, and the subsections of «Información de base».
+    # Componente, and the subsections of «Información base».
     paragraph_style(
         'Heading3', 'heading 3', outline=2,
         ppr=KEEP + '<w:spacing w:before="360" w:after="120"/>'

@@ -2,12 +2,11 @@
 type: task
 id: task-10
 title: Endurecer en el backend el candado de periodo cerrado
-state: open
+state: abandoned
 date: 2026-08-03
 owner: ai
-parent: "[[task-1]]"
 source: ["[[2026-07-03-auditoria-y-mejoras-del-flujo]]", "[[2026-07-28-reunion-flujo-bp-e-informacion-base]]"]
-related: ["[[task-55]]"]
+related: ["[[task-55]]", "[[task-193]]"]
 ---
 
 # Endurecer en el backend el candado de periodo cerrado
@@ -40,3 +39,7 @@ El bloqueo tiene que ser total **y claro**: el aviso en la interfaz de que el pe
 - [ ] Se revisaron todas las superficies de escritura que dependen del periodo, no solo las dos ya identificadas
 - [ ] Con el periodo cerrado la IES no puede crear borradores nuevos por ninguna vía
 - [ ] Hay un test que lo cubre
+
+## Abandonada, 2026-11-26
+
+Absorbida por [[task-193]], que describe el mismo candado de periodo cerrado de bp en el servidor contra el código de hoy (`PracticeContentWriteMixin` y el gancho `content_lock_errors`, desde el 2026-10-02). El alcance que esta task tenía y aquélla no —los dos viewsets, `create`/`update`/`destroy`, la revisión de todas las superficies, la regla de cero borradores tras el cierre, el test— se movió allá como sección y criterios. Colgaba de [[task-1]], cerrada el mismo día.

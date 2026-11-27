@@ -2,7 +2,7 @@
 type: task
 id: task-47
 title: Filtro por eje en el listado de buenas prácticas
-state: open
+state: closed
 date: 2026-08-03
 owner: ai
 parent: "[[task-6]]"
@@ -17,5 +17,9 @@ Estado actual: en `api/example/catalog_schema.py`, `GoodPracticeSchema.all_filte
 
 ## Criterios de aceptación
 
-- [ ] La barra de filtros del listado de buenas prácticas incluye el eje
-- [ ] Filtrar por eje devuelve solo las prácticas de ese eje
+- [x] La barra de filtros del listado de buenas prácticas incluye el eje
+- [x] Filtrar por eje devuelve solo las prácticas de ese eje
+
+## Cierre, 2026-11-27
+
+El filtro no era solo declararlo: la vista no tenía filterset y por eso tampoco filtraba el de instituciones. Se añadió `GoodPracticeFilter` (institución, eje, componente) y el corte del grupo de ejes en componente (`forced_level` en `FilterRef`). Verificado contra la base local con el cliente de pruebas; la barra no se vio en navegador.

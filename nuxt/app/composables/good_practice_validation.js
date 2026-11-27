@@ -27,7 +27,7 @@ const RULES = [
   { label: 'Descripción', check: hasDescription },
   { label: 'Resultados obtenidos', check: hasResults },
   { label: 'Periodo de vigencia', check: vigenciaOk },
-  { label: 'Al menos una característica marcada', check: hasFeature },
+  { label: 'Al menos un criterio marcado', check: hasFeature },
 ]
 
 export function getChecklist(practice) {

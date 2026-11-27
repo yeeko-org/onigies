@@ -2,7 +2,7 @@
 type: task
 id: task-102
 title: "Reunión con Cómputo UNAM: procedimiento, dominio y capacidad de disco"
-state: open
+state: abandoned
 date: 2026-08-11
 owner: ricardo
 parent: "[[task-100]]"
@@ -34,6 +34,10 @@ Lo que la reunión sí aporta, y es de ONIGIES:
 - **Mientras tanto, los datos de ONIGIES viven en el servidor de Ricardo**, y él mismo sostiene que formalizar es lo correcto aunque no haya riesgo técnico. `[45:33]` «mientras corre en mi servidor y yo hago un puente»; `[45:51]` «La información está en mi servidor»; `[45:55]` «de todos modos es lo adecuado. La van a hacer de pedo en algún momento con el tema; no pasa nada, pero no porque la información no esté segura, solo porque la pueden hacer de tos». Rubén, `[45:53]`: «Sí, bueno, confío en ti» — la confianza personal existe, la cobertura institucional no.
 
 Las tres preguntas que esta task lleva a la reunión —procedimiento, dominio durante la transición y capacidad de disco— **siguen las tres sin tocarse**.
+
+## Abandonada, 2026-11-27
+
+Absorbida, en dos partes. Lo que espera a otros —que Rubén cree el vínculo con Carlos Gutiérrez para abrir el ticket con la DGTIC y que la reunión con Cómputo ocurra— pasó a la agenda con Rubén, [[task-165]], sección «Infraestructura». Las preguntas que se llevan a esa reunión y el contexto de quién abre el trámite pasaron a [[task-103]], la decisión de servidor y respaldos que esa reunión destraba. Ninguna casilla de esta task se podía verificar en una sesión de trabajo.
 
 ## Criterios de aceptación
 

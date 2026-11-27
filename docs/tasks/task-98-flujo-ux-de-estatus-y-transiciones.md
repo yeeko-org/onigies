@@ -21,9 +21,9 @@ Dos de ellas, [[task-75]] y [[task-76]], dependen de que ocurra el taller de est
 
 ## Criterios de aceptación
 
-- [ ] Las ocho hijas están cerradas o abandonadas
+- [ ] Las hijas están cerradas o abandonadas (desde el 2026-11-27 son seis: [[task-46]] se fundió en [[task-45]] y [[task-76]] en [[task-75]])
 - [ ] La doble transición (grupo y paquete) se resuelve con el mismo criterio en bp y en gen
 
 ## Reunión con Rubén, 2026-09-23
 
-Fuente: [[2026-09-23-reunion-ruben]]. Ricardo, `[20:13]`, en el encabezado del eje de la captura cp: «Aquí son tres niveles: uno es a nivel eje. No se puede enviar a revisión porque aquí dice "faltan observables"; puede ser que esté deshabilitado, o que le des clic y te aparezca por qué no. Eso lo pienso». Queda como pregunta de diseño de esta raíz: botón deshabilitado con la razón a la vista, o activo con un clic que explique por qué no.
+Fuente: [[2026-09-23-reunion-ruben]]. Ricardo, `[20:13]`, en el encabezado del eje de la captura cp: «Aquí son tres niveles: uno es a nivel eje. No se puede enviar a revisión porque aquí dice "faltan observables"; puede ser que esté deshabilitado, o que le des clic y te aparezca por qué no. Eso lo pienso». Queda como pregunta de diseño: botón deshabilitado con la razón a la vista, o activo con un clic que explique por qué no. Desde el 2026-11-27 es una casilla de la ronda de decisiones de Ricardo sobre la captura cp, [[task-169]].

@@ -88,7 +88,7 @@ El orden lo manda `GeneralGroup.order`, que se escribe desde el orden de la list
 
 **Pospuesto en la llamada, resuelto el mismo día.** Ricardo propone un selector de sí / no / vacío para distinguir «no contestado» de «no» explícito. Rubén señala el riesgo de que quien no sabe deje pasar y quede registrado como «no» cuando en realidad es «no sé». Ricardo lo acepta como parte del diseño del módulo y lo deja para después.
 
-Tiene consecuencia de esquema: hasta ese momento la existencia de una población **era** la pertenencia al M2M `Survey.sectors`, y un M2M solo distingue presente de ausente. La decisión quedó tomada en sesión posterior y razonada en [[adr-0012]], que enmienda el punto 3 de [[adr-0008]]; la implementación es [[task-112]].
+Tiene consecuencia de esquema: hasta ese momento la existencia de una población **era** la pertenencia al M2M `Survey.sectors`, y un M2M solo distingue presente de ausente. La decisión quedó tomada en sesión posterior y razonada en [[adr-0012]]; la implementación es [[task-112]].
 
 ## 11. Publicación y la bandera de prueba `[31:01–34:50]`
 

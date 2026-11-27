@@ -7,6 +7,7 @@ date: 2026-08-03
 owner: ai
 parent: "[[task-6]]"
 source: ["[[2026-04-16-prueba-con-usuarias-reales]]"]
+related: ["[[task-186]]"]
 ---
 
 # Revisar el botón de editar y el reuso del enlace de invitación
@@ -15,6 +16,7 @@ Dos tropiezos de la prueba con usuarias: el botón de editar de una práctica gu
 
 ## Criterios de aceptación
 
+- [ ] Verificado si los cuatro arreglos de la rama `claude/gallant-jemison` (`111e7c1`, 2026-04-15, «Corrige bugs reportados en prueba con usuarios reales»; toca `GoodPracticeCard.vue`, `GoodPracticeEditSimple.vue`, `SurveyInitData.vue` y `RegisterForm.vue`) existen en `main` por otra vía; `git cherry` no encuentra su parche en `main`, y la hipótesis sin verificar es que se rehicieron en el rediseño de buenas prácticas. Con eso se propone a Ricardo borrar la rama o rescatar lo que falte (viene de [[task-186]])
 - [ ] Se reprodujo o se descartó cada uno
 - [ ] Los que siguen vivos están corregidos
 

@@ -7,7 +7,7 @@ date: 2026-08-12
 owner: ai
 parent: "[[task-99]]"
 source: ["[[2026-08-12-deploy-gen-a-produccion-migraciones-seeds]]"]
-related: ["[[task-69]]", "[[task-70]]", "[[task-71]]", "[[task-44]]", "[[task-97]]", "[[task-30]]"]
+related: ["[[task-69]]", "[[task-70]]", "[[task-71]]", "[[task-44]]", "[[task-97]]", "[[task-165]]"]
 ---
 
 # Mapa completo del proceso de comentarios: quién ve qué y cuándo

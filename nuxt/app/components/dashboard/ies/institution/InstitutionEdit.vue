@@ -26,7 +26,7 @@ const full_main = defineModel({type: Object, required: true})
     ></v-checkbox>
     <v-checkbox
       v-model="full_main.is_test"
-      label="¿Es para tests internos?"
+      label="¿Es una institución de prueba?"
       class="mr-2"
       variant="outlined"
     ></v-checkbox>

@@ -61,6 +61,10 @@ const hintWho = computed(() => {
 
 const inTooltip = computed(() => props.hint === 'tooltip'
   && !!hintMode.value && !!hintText.value)
+// El tooltip no llega al lector de pantalla ni al teclado: el hint se
+// repite en un texto oculto al que apuntan el chip y la bandera.
+const hintId = useId()
+const describedBy = computed(() => (inTooltip.value ? hintId : undefined))
 
 const actions = props.actions || useFlowActions(
   record, () => props.appLabel, () => props.modelName)
@@ -81,6 +85,7 @@ const adminSize = computed(
         <template #activator="{ props: menuProps }">
           <FlowStatusChip
             v-bind="menuProps"
+            :aria-describedby="describedBy"
             :status="record.status"
             :size="size"
             :variant="variant"
@@ -111,6 +116,7 @@ const adminSize = computed(
       <!-- Sin acciones: solo display, reusando el mismo chip. -->
       <FlowStatusChip
         v-else
+        :aria-describedby="describedBy"
         :status="record.status"
         :size="size"
         :variant="variant"
@@ -130,10 +136,15 @@ const adminSize = computed(
         class="d-inline-flex"
         role="img"
         aria-label="Te toca"
+        :aria-describedby="describedBy"
         data-testid="flow-hint-flag"
       >
         <v-icon color="warning" size="18">flag</v-icon>
         <v-tooltip activator="parent" location="top">Te toca</v-tooltip>
+      </span>
+      <span v-if="inTooltip" :id="hintId" class="d-sr-only">
+        <template v-if="hintMode !== 'terminal'">{{ hintWho }}:</template>
+        {{ hintText }}
       </span>
 
       <FlowAdminOverride

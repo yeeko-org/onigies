@@ -29,7 +29,7 @@ Sesión duo del lunes 7 de septiembre de 2026, sobre la rama `edicion-cuestionar
 
 ## Decisiones
 
-Las de esquema y nomenclatura están en [[adr-0014]]. Las de sesión que no ameritan ADR: `order` de observables y preguntas no editable (clave natural del seed); la validación «si hay un tipo no requerido, todos los pesos no nulos» es aviso, no bloqueo; el Sheet de observable deja de ser automático en la fase 3; el nombre del componente va como leyenda encima del título del observable; el detalle visual de altura entre chips no importa.
+Las de esquema y nomenclatura están en [[adr-0015]], que las reúne con las del 10 de septiembre. Las de sesión que no ameritan ADR: `order` de observables y preguntas no editable (clave natural del seed); la validación «si hay un tipo no requerido, todos los pesos no nulos» es aviso, no bloqueo; el Sheet de observable deja de ser automático en la fase 3; el nombre del componente va como leyenda encima del título del observable; el detalle visual de altura entre chips no importa.
 
 ## Conversación de WhatsApp con Rubén (7 de septiembre de 2026)
 

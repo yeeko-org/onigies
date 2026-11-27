@@ -7,7 +7,7 @@ date: 2026-09-22
 owner: ricardo
 parent: "[[task-5]]"
 source: ["[[2026-09-22-cierre-cuestionario-principal-captura-y-borrado]]"]
-related: ["[[task-135]]", "[[adr-0017]]", "[[task-28]]", "[[task-15]]", "[[2026-09-23-reunion-ruben]]"]
+related: ["[[task-135]]", "[[adr-0017]]", "[[task-28]]", "[[task-15]]", "[[2026-09-23-reunion-ruben]]", "[[2026-11-12-reunion-ruben]]", "[[adr-0016]]", "[[task-173]]", "[[task-111]]", "[[task-204]]"]
 ---
 
 # Agenda pendiente con Rubén: el 1.14, la unidad de análisis y lo heredado del 11 de septiembre
@@ -26,6 +26,8 @@ La reunión del 11 de septiembre ([[task-135]]) no ocurrió; su agenda pasa aqu�
 - [ ] Unidad de análisis en IES no autónomas decidida y registrada
 - [ ] Alcance obligatorio, 1.12 y simulación de calificaciones acordados o agendados
 - [x] ~~Ritmo de aprobación de generales acordado de cara a la apertura del 25~~ Fuera del alcance del grafo (Ricardo, 2026-09-28: «eso no se registra acá, eso es operativo»); dónde guardar esa regla es [[task-183]]
+- [ ] La reunión presencial sobre el índice tiene fecha nueva con Rubén, y sus acuerdos quedaron en [[task-28]], [[task-15]] y [[task-173]]
+- [ ] El guion de una hoja existe y Rubén lo tiene antes de esa reunión
 
 ## Reunión con Rubén, 2026-09-23
 
@@ -38,3 +40,14 @@ Fuente: [[2026-09-23-reunion-ruben]].
 **Punto 5, un dato de Rubén.** `[37:59]`: «funcionó un montón que dimos fecha límite para el viernes para subir la información base: yo creo que como el 60 % de las IES ya subieron la información»; Ricardo, `[38:25]`: «Perfecto, genial»; Rubén, `[38:30]`: «Nos está funcionando mucho esa estrategia». Es el envío de las IES, no el ritmo de revisión: el ritmo de aprobación de generales no se acordó.
 
 Los puntos 2 y 4 no se tocaron.
+
+## Reunión presencial sobre el índice y su guion, 2026-11-26
+
+Fuente: [[2026-11-12-reunion-ruben]]. En la llamada del 12 de noviembre, Rubén (`[08:10]`: «nunca hemos cerrado el tema de finalmente cuánto va a valer») y Ricardo (`[08:25]`: «sugiero que esa discusión sea presencial») acordaron una reunión presencial de unas dos horas en la CIGU sobre el índice, y lo que alcance de la visualización (`[09:09]`, `[13:11]`, `[10:25]`). Se fijó el jueves 19 de noviembre de 2026 (`[13:34]`, `[13:44]`, `[14:51]`, `[15:08]`), con la franja horaria sin cerrar: Ricardo propuso de 1 a 3, de 2 a 4 y de 1:45 a 3:45 (`[14:19]`, `[14:46]`, `[16:03]`, `[16:18]`) y Rubén habló de dos a tres y de la una y media (`[16:00]`, `[16:16]`), con una reunión previa que podía extenderse (`[14:13]`, `[15:20]`); detalle en la duda 10 de la limpia, y la agenda completa va de `[13:24]` a `[16:18]`. **No ocurrió** (Ricardo, 2026-11-26): hay que reagendarla. Rubén se comprometió a prepararse revisando «el cuestionario completo a la luz del índice, de cómo se agregaría la información para generar el índice» (`[09:09]`). Para medir el tiempo: Ricardo estimó la ponderación en unas 3 horas de reunión con Rubén más unas 3 de pensarlo él ([[task-28]], sección «Estimación de esfuerzo, 2026-09-25»).
+
+Ricardo lleva un guion de una hoja: qué está definido, qué no y qué ha dicho cada quien (`[08:25]`, `[09:45]`); se comprometió a hacerlo «mañana», el 13 de noviembre, junto con los dos ajustes de la revisión ([[task-204]]), y el grafo no registra que se haya preparado. Temas que el guion ya tiene nombrados:
+
+- **Pesos y agregación del índice.** Fijado: de 0 a 10, y dentro de cada batería todo promedia sin jerarquía ([[adr-0016]]). Abierto: los pesos propios por observable siguen nulos, con la ponderación tentativa 5 / 2.5 / 2.5 ([[task-15]]); la agregación de observable a componente, eje e índice global ([[task-28]]); «todo lo activo suma 10», el reparto dentro del 5 y la sectorial frente a la orgánica ([[task-173]] (c)); la simulación de calificaciones del punto 3 de esta task.
+- **Las preguntas sin regla de puntaje** (Rubén, `[09:09]`: «las preguntas que no se dicen, por ejemplo, la de la distribución de las poblaciones»), que según aclaró Ricardo el 2026-11-26 son las que no tienen regla de puntaje, como la distribución de poblaciones del 1.7 ([[task-111]]).
+
+Esta sección y sus dos casillas nacieron el 2026-11-26 como dos tasks aparte; Ricardo pidió fundirlas aquí el mismo día porque no debían ser tasks.

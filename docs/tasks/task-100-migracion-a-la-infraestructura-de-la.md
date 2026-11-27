@@ -20,6 +20,8 @@ Estado que hereda: el servidor actual es de 2018 —ocho años— y está obsole
 
 Hijas: [[task-95]], [[task-25]], más la reunión con Cómputo y la decisión que la sigue.
 
+**Dato sin verificar (2026-11-26).** El host SSH de onigies/observatoria en la UNAM sería `cig@132.247.22.53:2248`, la misma máquina que la producción de STIG. Sale de un perfil de Bitvise (`~/Descargas/unam-stig.tlp`) y nunca se ha probado: es una pista, no un procedimiento.
+
 ## Criterios de aceptación
 
 - [ ] El API corre en infraestructura de la UNAM y no en el servidor de Yeeko

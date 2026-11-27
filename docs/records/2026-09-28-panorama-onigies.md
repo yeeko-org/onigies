@@ -79,7 +79,7 @@ Unas 80 tasks del asistente, casi todas de agosto:
 - Tres raíces con todos sus criterios marcados que siguen abiertas solo por sus hijas: [[task-1]], task-41 y task-61.
 - Nuevo este día: [[task-182]], no permitir una invitación para un correo ya registrado.
 
-El único feedback pendiente era [[fb-1]] (el campo `order` nunca se edita en formulario), `scope: local` en un proyecto con cliente, cosa que documenter §5 no permite; su propuesta ya estaba escrita en el skill `dashboard-collections`, así que se cerró como `promoted`.
+El único feedback pendiente, que el campo `order` nunca se edita en formulario, era local en un proyecto con cliente, cosa que documenter §5 no permite; la regla ya estaba escrita en el skill `dashboard-collections`, así que se dio por aterrizada ahí.
 
 ## Git, dos decisiones chicas de Ricardo
 

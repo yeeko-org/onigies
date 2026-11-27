@@ -6,7 +6,7 @@ state: closed
 date: 2026-09-11
 owner: ai
 parent: "[[task-2]]"
-related: ["[[2026-09-04-reunion-con-ruben]]", "[[task-116]]", "[[fb-2]]", "[[2026-09-23-reunion-ruben]]"]
+related: ["[[2026-09-04-reunion-con-ruben]]", "[[task-116]]", "[[2026-09-23-reunion-ruben]]"]
 ---
 
 # Barrido crítico del cuestionario cuando Rubén avise que terminó sus correcciones

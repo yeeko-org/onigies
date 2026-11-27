@@ -25,10 +25,10 @@ When the working tree is dirty (e.g. `.claude/settings.local.json`), skip the ch
 2. **Migration-drift check** — for the range being deployed:
 
    ```bash
-   git diff --stat <deployed-ref>..<target-ref> -- '*/models.py' '*/migrations/'
+   git diff --stat <deployed-ref>..<target-ref> -- '*/models.py' '*/migrations/*'
    ```
 
-   Any `models.py` change without an accompanying migration in the same range is a stop-the-line signal. Do NOT trust local `pytest` or `makemigrations --check` run from the working tree for this: they see migration files on disk even when those files sit on the wrong side of the branch cut.
+   The trailing `*` matters: `'*/migrations/'` matches no migration file, so the check would look clean with migrations missing from the list. Any `models.py` change without an accompanying migration in the same range is a stop-the-line signal. Do NOT trust local `pytest` or `makemigrations --check` run from the working tree for this: they see migration files on disk even when those files sit on the wrong side of the branch cut.
 
    > **Incident 2026-07-29:** `Observable.reach_instances_question` was committed in June without its migration; the migration arrived a month later in a commit excluded from production. The deploy passed pytest and a root-URL smoke test, then every endpoint touching `Observable` returned 500 (`UndefinedColumn`). See `docs/records/2026-07-29-incidente-500-migracion-faltante.md`.
 
@@ -58,20 +58,26 @@ Since `adr-0015` `load_questionnaire` is a one-shot and it already ran on produc
 
 ## Server runbook
 
-SSH: `ssh -i ~/.ssh/servers/yeeko.pem ubuntu@api.yeeko.org` — repo at `~/unam/onigies`, venv at `api/venv`, passwordless sudo.
+SSH: `ssh -o IdentityAgent=none -o IdentitiesOnly=yes -i ~/.ssh/servers/yeeko.pem ubuntu@api.yeeko.org` (without `IdentityAgent=none` the session hangs on the local ssh-agent; a local `git fetch` that hangs the same way takes `GIT_SSH_COMMAND="ssh -o IdentityAgent=none"`) — repo at `~/unam/onigies`, venv at `api/venv`, passwordless sudo.
 
 ```bash
 cd ~/unam/onigies && git status --short     # 1. working tree must be clean
 cd api && mkdir -p _backups                 # 2. backup before schema changes
-# pg_dump -Fc with the .env creds (lines carry \r — read them with tr -d '\r'),
+# pg_dump -Fc with the .env creds: DATABASE_NAME, DATABASE_USER,
+# DATABASE_PASSWORD, DATABASE_HOST, DATABASE_PORT (lines carry \r — read them
+# with tr -d '\r'; pg_dump comes from postgresql-client, installed from PGDG),
 # or take an RDS snapshot instead for big changes
 git pull origin production                  # 3. bring the code
 venv/bin/pip install -r requirements.txt    # 4. only if requirements changed
 venv/bin/python manage.py migrate           # 5. schema
 venv/bin/python manage.py makemigrations --check --dry-run   # 6. MUST say "No changes detected" — if not, do NOT reload; a model shipped without its migration
-# 7. idempotent seeds if their source changed: seed_flow, migrate_ps_schemas,
-#    load_sectors. load_questionnaire is retired (see above): the dashboard
-#    owns the instrument, so a seed_data/ change no longer reaches production.
+# 7. idempotent seeds if their source changed: seed_flow, migrate_ps_schemas.
+#    load_questionnaire is retired (see above): the dashboard owns the
+#    instrument, so a seed_data/ change no longer reaches production.
+#    load_sectors is NOT part of a deploy either: the client edits the sector
+#    catalog from the dashboard and the seed renumbers `order` on every run;
+#    a sector change reaches production through the dashboard or a one-off
+#    command (add_tsu_sector is the instance to copy).
 #    migrate_initial_data is NOT part of a deploy: it only runs InitPeriod,
 #    InitFeatures and InitQuestionTypes, and what it seeds for QuestionType
 #    already travels in migrations.

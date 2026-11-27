@@ -7,7 +7,7 @@ date: 2026-09-23
 owner: ricardo
 parent: "[[task-5]]"
 source: ["[[2026-09-23-reunion-ruben]]"]
-related: ["[[task-15]]", "[[task-28]]", "[[task-111]]", "[[task-165]]", "[[task-32]]", "[[adr-0014]]", "[[adr-0015]]", "[[adr-0016]]", "[[adr-0017]]", "[[adr-0019]]"]
+related: ["[[task-15]]", "[[task-28]]", "[[task-111]]", "[[task-165]]", "[[task-32]]", "[[adr-0014]]", "[[adr-0015]]", "[[adr-0016]]", "[[adr-0017]]", "[[adr-0019]]", "[[2026-11-12-reunion-ruben]]", "[[task-204]]"]
 ---
 
 # Analizar a fondo las ideas metodológicas de la reunión del 23 de septiembre
@@ -74,6 +74,14 @@ No se escribieron como ADR: Ricardo no los confirmó.
 
 - **C1.** «Parcialmente» solo lo pone la revisora, vale .5 fijo, sin slider, y solo en las preguntas marcadas como admisibles. Rubén fija el .5 en `[1:05:44]`; Ricardo, `[1:04:11]`, «intentémoslo así», y `[1:06:07]`, «me parece bien». Timestamps: `[1:01:48]`, `[1:03:13]`–`[1:06:07]`. Sujeto a lo decidido en el triage para (a): no hoy, hacia el 7 de octubre.
 - **C2.** Los planes de estudio son transversalidad curricular, dentro del grupo de transversalidad; dos grandes grupos, armonización-institucionalización y transversalidad. Rubén lo delegó en `[47:35]`; Ricardo eligió en `[47:51]` y en `[48:27]` dijo «sí tengo que pensar cómo». Timestamps: `[46:17]`, `[47:11]`–`[48:56]`.
+
+## Reunión con Rubén, 2026-11-12
+
+Fuente: [[2026-11-12-reunion-ruben]]. Toca solo el punto (a); la implementación de los dos ajustes es [[task-204]].
+
+**Quedaron fijados el nombre y la granularidad del «no» forzado.** El nombre es «no acreditado», ya no «no cumple»: Ricardo, `[05:18]`, «Creo que era "no acreditado" o algo por el estilo, ¿no?»; Rubén, `[06:22]`, «Sí, es "no acreditado"». La granularidad es por respuesta, no por estatus, grupo de preguntas ni observable: Ricardo, `[05:18]`, «no puede ser por estatus, porque era por respuesta […] no es a nivel de todo el observable, de todo el grupo —el grupo de preguntas, que es donde está el estatus—, sino que puede ser que tres sí las tengan bien y una no». Rubén añadió un requisito de diseño, `[06:22]`: que no sea «tan roja, como de tache de primaria».
+
+**Lo que la reunión no tocó.** Rubén pidió los medios puntos (`[03:40]`), pero no se dijo su granularidad, ni el choque de nombre con `cp_partial` («Parcialmente respondido») y `cp_partial_approved` («Parcialmente aprobado»). Por eso la casilla del dictamen de la revisora sigue sin marcar. El candidato C1 sigue sin confirmar. La decisión de Ricardo del 2026-11-26 de no escribir ADR ahora se refiere al «no acreditado» por respuesta, cuyo ADR nace en la sesión de implementación de [[task-204]].
 
 ## Criterios de aceptación
 

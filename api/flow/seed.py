@@ -504,9 +504,9 @@ VALID_CHILD_STATUSES = {
     # tener que mover antes cada hijo reajustado.
     "cp_need_changes": ["cp_need_changes", "cp_approved",
                         "cp_postponed", "cp_voluntary_readjust",
-                        "cp_not_present"],
-    "cp_partial": ["cp_completed", "cp_postponed", "cp_approved",
-                   "cp_not_present"],
+                        "cp_partial_approved", "cp_not_present"],
+    "cp_partial": ["cp_partial", "cp_completed", "cp_postponed",
+                   "cp_approved", "cp_not_present"],
     # Sin esta regla un observable pospuesto podía viajar en cp_sent con
     # grupos que nadie tocó (cp_pre_start / cp_filling): posponer el
     # observable exige que cada grupo esté resuelto o pospuesto a su vez.

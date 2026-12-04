@@ -179,10 +179,12 @@ class SurveySemiFullSerializer(serializers.ModelSerializer):
 class GoodPracticePackageSerializer(serializers.ModelSerializer):
     good_practices_count = serializers.SerializerMethodField()
     survey_full = SurveySemiFullSerializer(read_only=True, source='survey')
-    # Motivo que la revisión ve mientras la raíz sigue en turno de la IES
-    # (`flow.permissions.root_turn_errors`); constante de clase, sin query.
+    # Motivos de `flow.permissions.root_turn_errors` para quien no tiene el
+    # turno de la raíz; constantes de clase, sin query.
     not_sent_message = serializers.ReadOnlyField(
         source='root_not_sent_message')
+    in_review_message = serializers.ReadOnlyField(
+        source='root_in_review_message')
 
     def get_good_practices_count(self, obj):
         return obj.good_practices.count()
@@ -201,6 +203,8 @@ class GoodPracticePackageFullSerializer(serializers.ModelSerializer):
     flow_events = FlowEventSerializer(many=True, read_only=True)
     not_sent_message = serializers.ReadOnlyField(
         source='root_not_sent_message')
+    in_review_message = serializers.ReadOnlyField(
+        source='root_in_review_message')
 
     class Meta:
         model = GoodPracticePackage

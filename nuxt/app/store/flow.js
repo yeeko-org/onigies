@@ -20,10 +20,15 @@ const CHILD_REGISTRY = {
   generalpackage: { field: 'general_group_responses', label: 'grupos' },
 }
 
-// Solo si el serializer de la raíz aún no trae su `not_sent_message`; el
-// mismo texto que `ROOT_NOT_SENT_MESSAGE` del backend.
+// Solo si el serializer de la raíz aún no trae su `not_sent_message` o su
+// `in_review_message`; los mismos textos que `ROOT_NOT_SENT_MESSAGE`,
+// `ROOT_IN_REVIEW_MESSAGE` y `ROOT_CLOSED_MESSAGE` del backend.
 const ROOT_NOT_SENT_FALLBACK = 'La institución aún no ha enviado esto a '
   + 'revisión; la revisión podrá actuar sobre esta respuesta cuando lo envíe.'
+
+const ROOT_IN_REVIEW_FALLBACK = 'Esto está en turno de la revisión; podrás '
+  + 'actuar sobre esta respuesta cuando la revisión te lo devuelva.'
+const ROOT_CLOSED = 'El envío ya está cerrado; no admite más cambios.'
 
 const ADMIN_ROOT_CLOSED = 'El envío ya está cerrado; no admite cambios '
   + 'administrativos.'
@@ -120,19 +125,27 @@ export const useFlowStore = defineStore('flow', () => {
 
   /**
    * Compuerta de la raíz: espejo de `flow.permissions.root_turn_errors`.
-   * La revisión no transiciona un descendiente mientras la raíz siga en
-   * turno de la IES —un grupo «completado» antes de enviar el eje ya tiene
-   * rol reviewer, pero el eje no se ha cedido—. Devuelve string[] de
-   * motivos para pre-bloquear el menú; el motor lo rechaza en el POST de
-   * todos modos. El texto lo da cada raíz (`not_sent_message`), porque solo
-   * ella sabe si es un eje, un envío de generales o uno de buenas prácticas.
+   * La raíz gobierna el turno de todo el árbol en los dos sentidos
+   * (adr-0032): nadie transiciona un descendiente mientras la raíz esté en
+   * el turno del otro rol, aunque el status propio del hijo sea suyo —un
+   * grupo «completado» tiene rol reviewer antes de enviar el eje; uno
+   * devuelto con ajustes tiene rol ies mientras el eje sigue en revisión—.
+   * Devuelve string[] de motivos para pre-bloquear el menú; el motor lo
+   * rechaza en el POST de todos modos. El texto lo da cada raíz
+   * (`not_sent_message`, `in_review_message`), porque solo ella sabe si es
+   * un eje, un envío de generales o uno de buenas prácticas. Sin raíz
+   * resuelta no bloquea: el POST decide.
    */
   function getRootNotInTurn(root) {
-    const authStore = useAuthStore()
-    if (authStore.flow_role !== 'reviewer') return []
     const rootStatus = byName.value[root?.status]
-    if (rootStatus?.role !== 'ies') return []
-    return [root?.not_sent_message || ROOT_NOT_SENT_FALLBACK]
+    if (!rootStatus) return []
+    const authStore = useAuthStore()
+    if (rootStatus.role && rootStatus.role === authStore.flow_role) return []
+    if (rootStatus.role === 'ies')
+      return [root.not_sent_message || ROOT_NOT_SENT_FALLBACK]
+    if (rootStatus.role === 'reviewer')
+      return [root.in_review_message || ROOT_IN_REVIEW_FALLBACK]
+    return [ROOT_CLOSED]
   }
 
   function appliesTo(st, appLabel, modelName) {

@@ -1,3 +1,5 @@
+from django.urls import reverse
+
 from example.models import (
     Feature, FeatureGoodPractice, FeatureOption, GoodPractice,
     GoodPracticePackage)
@@ -27,6 +29,35 @@ class PracticeReviewTurnTests(FlowSecurityTestCase):
         practice.refresh_from_db()
         self.assertEqual(
             validate_transition(self.reviewer, practice, for_ruling), [])
+
+    def test_ies_waits_while_the_package_is_in_review(self):
+        """La otra mitad (adr-0032): una práctica devuelta con ajustes
+        tiene rol ies, pero la IES no la mueve mientras el paquete siga
+        en turno de la revisión."""
+        adjusted = Status.objects.get(name='bp_adjusted')
+        practice = GoodPractice.objects.create(
+            package=self.package_a, name='Práctica X',
+            status_id='bp_need_changes')
+        GoodPracticePackage.objects.filter(pk=self.package_a.pk).update(
+            status_id='bp_sent')
+        practice.refresh_from_db()
+        errors = validate_transition(self.ies_a, practice, adjusted)
+        self.assertTrue(errors)
+        self.assertIn(
+            GoodPracticePackage.root_in_review_message, errors)
+        self.client.force_authenticate(self.ies_a)
+        url = reverse('flow-transitions', args=[
+            'example', 'goodpractice', practice.pk])
+        response = self.client.post(url, {'target_status': 'bp_adjusted'})
+        self.assertEqual(response.status_code, 400)
+        practice.refresh_from_db()
+        self.assertEqual(practice.status_id, 'bp_need_changes')
+        GoodPracticePackage.objects.filter(pk=self.package_a.pk).update(
+            status_id='bp_need_changes')
+        practice.refresh_from_db()
+        self.assertNotIn(
+            GoodPracticePackage.root_in_review_message,
+            validate_transition(self.ies_a, practice, adjusted))
 
 
 class CriterionCommentsLockTests(FlowSecurityTestCase):

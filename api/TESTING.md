@@ -19,10 +19,13 @@ Desde un worktree paralelo (otra copia del repo corriendo tests a la vez) hay qu
 
 Fuera de la suite, desde la raíz del monorepo: `api/venv/bin/pytest -c api/pytest.ini api/.claude/smoke_content_gate.py -q` — sonda de la compuerta del cuestionario (13 comprobaciones contra los endpoints reales: alta y baja abiertas, 403 cerradas, orden y fila puente automáticos, banderas, cierre de ida, 405 del catálogo de ajustes).
 
+También desde la raíz: `api/venv/bin/pytest -c api/pytest.ini api/.claude/repro_task209.py -q` — task-209: reproduce los dos ejes atorados (reajuste voluntario a media ronda; observable en `cp_partial_approved` con el eje en revisión), afirmando el estado atorado de hoy, y comprueba que el motor exige las `entry_rules` (`practice_complete`, `features_rated`) en el POST.
+
 Dos sondas más de la captura cp, contra la base local, desde `api/`:
 
 - `venv/bin/python manage.py shell -c "exec(open('.claude/smoke_cp_capture.py').read())"` — recorre el contrato real con una IES y una revisora (compuerta cerrada por fecha y por generales, lectura del eje, «Sí», PATCH por tipo, transición con faltantes, «No» con revisión activa y vuelta a «Sí», la revisora solo lee) e imprime los JSON; corre en una transacción que se revierte.
 - `venv/bin/python manage.py shell -c "exec(open('.claude/gen_reviewer_transitions.py').read())"` — una revisora sin `is_staff` (como las reales) transiciona grupos y paquetes de generales por HTTP: aprobar y solicitar ajustes con el paquete enviado (201), aprobar con el paquete en borrador (400); corre en una transacción que se revierte.
+- `venv/bin/python manage.py shell -c "exec(open('.claude/gap_usage_task209.py').read())"` — solo lectura: cuenta las transiciones manuales de hijos hechas con la raíz en turno del otro rol, reconstruyendo el status de la raíz con sus eventos (task-209).
 - `venv/bin/python .claude/measure_axis_queries.py [axis_value_id] [user_id] [-v]` — consultas y tiempo de `GET /axis_value/<id>/`; los ids por defecto (293, 80) son de la base local.
 
 ## Qué cubre cada clase
@@ -45,14 +48,14 @@ Dos sondas más de la captura cp, contra la base local, desde `api/`:
 | `flow/tests/test_admin_override.py` · `AdminOverrideChildrenRuleTests` | la válvula salta `next_statuses` pero no la regla de hijos |
 | `answer/tests.py` · `ProvisioningTests` | `Institution.save` aprovisiona ObservableResponse y GroupResponse (idempotente, backfill); `approve_groups_without_capture` lleva a `cp_approved` los grupos sin captura en `cp_pre_start`/`cp_filling`, no toca `cp_not_present` ni los grupos con captura |
 | `answer/tests.py` · `InitValueTests` | pregunta inicial: el «No» lleva el árbol a `cp_not_present`, la vuelta a «Sí» reabre, bloqueos con revisión activa, eje fuera de turno y revisora |
-| `answer/tests.py` · `ObservableFlowRulesTests` | ganchos del observable y del grupo: pregunta inicial sin responder, `cp_not_present` como hijo válido, pospuesta con grupos resueltos, la revisión espera a que la IES envíe el eje, el grupo sin captura aprobado no frena `cp_completed` y rechaza el reajuste voluntario |
+| `answer/tests.py` · `ObservableFlowRulesTests` | ganchos del observable y del grupo: pregunta inicial sin responder, `cp_not_present` como hijo válido, pospuesta con grupos resueltos, el turno del eje en los dos sentidos (la revisión espera a que la IES envíe el eje; la IES no mueve un grupo devuelto mientras el eje está en revisión, ni por POST), el grupo sin captura aprobado no frena `cp_completed` y rechaza el reajuste voluntario |
 | `answer/tests.py` · `GroupValidationTests` | reglas de completitud por tipo (A, B, alcance, planes, especial) |
 | `answer/tests.py` · `CaptureGateTests` | compuerta de respuesta (fecha + generales validadas), solo cierra a la IES |
 | `answer/tests.py` · `CaptureApiTests` | endpoints `/axis_value/`, `/observable_response/`, `/group_response/`: cerco por institución, revisora solo lee, upsert y promoción, `completion` embebido; el alcance no ofrece los sectores que la IES declaró ausentes en generales (`is_present=False`) y los «No aplica» de autoridades (`no_apply`), sí los nulos |
 | `answer/tests.py` · `InstrumentProtectionTests` | regresión: `confirm-delete` de una pregunta con respuestas da 409 (manejador global de `ProtectedError`/`RestrictedError` en `api/exception_handler.py`) y la respuesta sobrevive |
 | `survey/tests.py` · `GeneralValidationTests` | reglas de completitud de las generales: qué cuenta como respuesta y cuándo exime «No aplica» |
-| `survey/tests.py` · `GeneralReviewTurnTests` | la revisión no transiciona un grupo `gen_completed` con el paquete en `gen_draft`; sí con `gen_sent` |
-| `example/tests.py` · `PracticeReviewTurnTests` | lo mismo en bp: práctica `bp_completed` con el paquete en `bp_draft` contra `bp_sent` |
+| `survey/tests.py` · `GeneralReviewTurnTests` | el turno del paquete en los dos sentidos: la revisión no transiciona un grupo `gen_completed` con el paquete en `gen_draft` (sí con `gen_sent`), y la IES no lleva a `gen_adjusted` un grupo devuelto con el paquete en `gen_sent` (sí con `gen_need_changes`) |
+| `example/tests.py` · `PracticeReviewTurnTests` | lo mismo en bp: la revisión con la práctica `bp_completed` y el paquete en `bp_draft` contra `bp_sent`; la IES con la práctica `bp_need_changes` y el paquete en `bp_sent` (400 en el POST) contra `bp_need_changes` |
 | `example/tests.py` · `CriterionCommentsLockTests` | la nota privada por criterio (`FeatureGoodPractice.comments`): la revisión la cambia solo con el paquete en su turno, un valor sin cambios pasa fuera de turno, y el `''` que reenvía la IES se descarta sin perder su guardado |
 | `example/tests.py` · `GradingTurnLockTests` | la calificación (`final_option` del criterio, `final_value` de la práctica) sigue el turno de la revisión: fuera de turno 403 sin cambios; reenviar el mismo valor, 200 |
 | `example/tests.py` · `GoodPracticeFenceTests` | cerco de `/good_practice/`: sin sesión 401, otra IES no lee ni borra (404, la fila sigue), no crea ni mueve prácticas al paquete ajeno (403); la dueña edita, crea y borra; la revisora lista las de todas |

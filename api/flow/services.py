@@ -15,7 +15,9 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.db.models import Q, QuerySet
 
+from flow.entry_rules import entry_rule_errors
 from flow.models import FlowEvent, Status
+from flow.permissions import root_turn_errors
 from flow.registry import get_children, get_parent, is_flow_participant
 from flow.signals import transition_executed
 
@@ -74,6 +76,12 @@ def validate_transition(
     """
     Valida una transición sin ejecutarla.
     Devuelve lista de mensajes de error (vacía = válida).
+
+    Las reglas del núcleo valen para todo participante: grafo,
+    aplicabilidad, rol del status propio, turno de la raíz
+    (`root_turn_errors`), regla de hijos, `entry_rules` del destino y
+    comentario obligatorio. Lo propio de cada sección va en el gancho
+    `validate_flow_transition` del modelo.
     """
     errors: list[str] = []
     current: Status | None = obj.status
@@ -107,9 +115,13 @@ def validate_transition(
                 f"Este cambio solo lo pueden ejecutar {role_label}."
             )
 
+    errors.extend(root_turn_errors(user, obj))
+
     child_error = _check_children_rule(obj, target)
     if child_error:
         errors.append(child_error)
+
+    errors.extend(entry_rule_errors(target, obj))
 
     if target.comment_type == "required" and not (comment and comment.strip()):
         errors.append(
@@ -231,9 +243,10 @@ def validate_admin_transition(
     Salta el rol del status propio y `next_statuses` —terminales
     incluidos— y rechaza los destinos legales, que van por el menú;
     conserva la regla de hijos, el comentario obligatorio y
-    el gancho del modelo. El permiso `is_admin` lo resuelve la vista. Los
-    `root_turn_errors` del gancho no pueden dispararse aquí: exigimos la
-    raíz en rol reviewer antes de llamarlo.
+    el gancho del modelo. El permiso `is_admin` lo resuelve la vista. No
+    pasa por `root_turn_errors` ni por las `entry_rules`: la válvula
+    exige ella misma la raíz en rol reviewer, y existe justo para mover
+    lo que el flujo normal no deja.
     """
     from flow.permissions import resolve_flow_root
 

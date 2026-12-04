@@ -1,0 +1,41 @@
+"""
+Registro gemelo de las `entry_rules` del catálogo de status.
+
+`Status.entry_rules` nombra las reglas que un objeto debe cumplir para
+ENTRAR a ese status. El navegador las evalúa con su propio registro
+(`nuxt/app/composables/flowRules.js`) para pre-bloquear el menú; este
+registro, con los mismos nombres, hace que el motor las exija también en
+el POST. Si se agrega una regla, se agrega en los dos lados.
+
+Cada regla es una ruta importable a una función `(obj) -> list[str]` con
+los faltantes en español (lista vacía = cumple). Viven en el dominio de
+su sección, no en `flow`: el motor solo las busca por nombre.
+"""
+import logging
+
+from django.utils.module_loading import import_string
+
+logger = logging.getLogger(__name__)
+
+RULES: dict[str, str] = {
+    'practice_complete':
+        'example.good_practice_validation.missing_fields',
+    'features_rated':
+        'example.good_practice_validation.unrated_feature_errors',
+}
+
+
+def entry_rule_errors(target, obj) -> list[str]:
+    """Faltantes de `obj` para entrar a `target`, de todas las reglas que
+    el status destino nombra. Un nombre sin implementación se registra y
+    no bloquea, como en el navegador: el catálogo puede ir un paso
+    adelante del código sin cerrar el flujo entero."""
+    errors: list[str] = []
+    for name in target.entry_rules or []:
+        path = RULES.get(name)
+        if path is None:
+            logger.warning("entry_rules: regla desconocida %r en %s",
+                           name, target.name)
+            continue
+        errors.extend(import_string(path)(obj))
+    return errors

@@ -85,11 +85,13 @@ class GeneralPackageBriefSerializer(serializers.ModelSerializer):
     groups_by_status = serializers.SerializerMethodField()
     not_sent_message = serializers.ReadOnlyField(
         source='root_not_sent_message')
+    in_review_message = serializers.ReadOnlyField(
+        source='root_in_review_message')
 
     class Meta:
         model = GeneralPackage
         fields = ['id', 'status', 'sent_at', 'groups_by_status',
-                  'not_sent_message']
+                  'not_sent_message', 'in_review_message']
 
     def get_groups_by_status(self, obj) -> dict:
         return count_groups_by_status(obj)
@@ -102,10 +104,12 @@ class GeneralPackageSerializer(serializers.ModelSerializer):
     survey_full = SurveySemiFullSerializer(read_only=True, source='survey')
     general_group_responses_count = serializers.SerializerMethodField()
     groups_by_status = serializers.SerializerMethodField()
-    # Motivo que la revisión ve mientras la raíz sigue en turno de la IES
-    # (`flow.permissions.root_turn_errors`); constante de clase, sin query.
+    # Motivos de `flow.permissions.root_turn_errors` para quien no tiene el
+    # turno de la raíz; constantes de clase, sin query.
     not_sent_message = serializers.ReadOnlyField(
         source='root_not_sent_message')
+    in_review_message = serializers.ReadOnlyField(
+        source='root_in_review_message')
 
     class Meta:
         model = GeneralPackage

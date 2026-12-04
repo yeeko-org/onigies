@@ -118,31 +118,46 @@ def content_lock_errors(user, root) -> list[str]:
 ROOT_NOT_SENT_MESSAGE = (
     'La institución aún no ha enviado esto a revisión; la revisión podrá '
     'actuar sobre esta respuesta cuando lo envíe.')
+ROOT_IN_REVIEW_MESSAGE = (
+    'Esto está en turno de la revisión; podrás actuar sobre esta '
+    'respuesta cuando la revisión te lo devuelva.')
+ROOT_CLOSED_MESSAGE = 'El envío ya está cerrado; no admite más cambios.'
 
 
 def root_turn_errors(user, obj) -> list[str]:
-    """Por qué la revisión no puede transicionar hoy un descendiente.
+    """Por qué la persona usuaria no puede transicionar hoy un
+    descendiente: la RAÍZ gobierna el turno de todo el árbol, en los dos
+    sentidos (adr-0032).
 
-    Espejo, para las transiciones, de `user_can_edit_flow_content`: la
-    RAÍZ gobierna. Un hijo llega a un status de rol reviewer
-    (`bp_completed`, `gen_completed`, `cp_completed`…) antes de que la
-    IES envíe la raíz, y el motor solo mira el rol del status propio;
-    sin esta regla la revisión aprobaría o devolvería lo que todavía se
-    está capturando. El mensaje lo nombra la raíz (`root_not_sent_message`,
-    duck typing). Lista vacía para la IES, para las raíces y con la raíz
-    ya cedida.
+    El rol del status propio dice quién mueve cada objeto, pero un hijo
+    convive con la raíz en el turno del otro lado: un grupo completado
+    tiene rol reviewer antes de que la IES envíe el eje, y uno devuelto
+    con ajustes tiene rol ies mientras el eje sigue en revisión. Esta
+    regla es la restricción adicional que cierra esas dos ventanas; la
+    aplica el motor (`validate_transition`) a todo participante, sin
+    ganchos por sección. Es la misma regla de turno que
+    `user_holds_root_turn` usa para el contenido y los comentarios, así
+    que una raíz terminal tampoco deja mover a sus hijos.
+
+    El mensaje lo nombra la raíz (duck typing, con respaldo genérico):
+    `root_not_sent_message` cuando la raíz espera a la IES,
+    `root_in_review_message` cuando espera a la revisión. Lista vacía
+    para las raíces y con la raíz en el turno de quien actúa.
     """
     from flow.services import get_user_flow_role
 
-    if get_user_flow_role(user) != 'reviewer':
-        return []
     root = resolve_flow_root(obj)
     if root is obj:
         return []
-    root_status = getattr(root, 'status', None)
-    if root_status is None or root_status.role != 'ies':
+    root_role = getattr(getattr(root, 'status', None), 'role', None)
+    if root_role is not None and root_role == get_user_flow_role(user):
         return []
-    return [getattr(root, 'root_not_sent_message', ROOT_NOT_SENT_MESSAGE)]
+    if root_role == 'ies':
+        return [getattr(root, 'root_not_sent_message', ROOT_NOT_SENT_MESSAGE)]
+    if root_role == 'reviewer':
+        return [getattr(
+            root, 'root_in_review_message', ROOT_IN_REVIEW_MESSAGE)]
+    return [ROOT_CLOSED_MESSAGE]
 
 
 class IsFlowInstitutionOwnerOrReviewer(BasePermission):

@@ -35,7 +35,7 @@ from question.initial_data import InitQuestionTypes
 from question.models import (
     AOption, AQuestion, BQuestion, GeneralQuestion, ObservableQuestionType,
     PlanQuestion, QuestionnaireSettings, ReachQuestion, SpecialQuestion)
-from survey.models import GeneralQuestionResponse
+from survey.models import AxisValue, GeneralQuestionResponse
 
 
 def status(name: str) -> Status:
@@ -433,6 +433,31 @@ class ObservableFlowRulesTests(CpCatalogTestCase):
             'target_status': 'cp_need_changes', 'comment': 'Falta.'})
         self.assertEqual(response.status_code, 400)
         self.assertIn('aún no se ha enviado', response.data['detail'])
+
+    def test_ies_waits_while_the_axis_is_in_review(self):
+        """La otra mitad (adr-0032): un grupo devuelto con ajustes tiene
+        rol ies, pero la IES no lo mueve mientras el eje siga en turno de
+        la revisión. Antes lo movía, y `cp_in_adjustment` subía al eje y
+        le quitaba el turno a la revisión a media ronda."""
+        force(self.group_a, 'cp_need_changes')
+        force(self.obs_response, 'cp_need_changes')
+        force(self.axis_value, 'cp_in_review')
+        errors = validate_transition(
+            self.ies_a, self.group_a, status('cp_in_adjustment'))
+        self.assertTrue(errors)
+        self.assertEqual(errors, [AxisValue.root_in_review_message])
+        self.client.force_authenticate(self.ies_a)
+        response = self.client.post(self.transitions_url(self.group_a), {
+            'target_status': 'cp_in_adjustment'})
+        self.assertEqual(response.status_code, 400)
+        self.axis_value.refresh_from_db()
+        self.group_a.refresh_from_db()
+        self.assertEqual(self.axis_value.status_id, 'cp_in_review')
+        self.assertEqual(self.group_a.status_id, 'cp_need_changes')
+        force(self.axis_value, 'cp_need_changes')
+        self.group_a.refresh_from_db()
+        self.assertEqual(validate_transition(
+            self.ies_a, self.group_a, status('cp_in_adjustment')), [])
 
     def test_reviewer_waits_on_the_observable_too(self):
         self.obs_response.statuses.update(status_id='cp_approved')

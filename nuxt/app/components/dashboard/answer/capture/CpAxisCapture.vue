@@ -133,7 +133,7 @@ const progress = computed(
 const reviewQueue = computed(() => countInTurn(
   axis.value, authStore.flow_role, flowStore.getStatus))
 // Mientras el eje no se envía, lo completado aún no es turno de nadie en
-// la revisión (review_turn_errors lo detiene): se cuenta como avance de la
+// la revisión (root_turn_errors lo detiene): se cuenta como avance de la
 // institución, no como cola.
 const axisWithIes = computed(
   () => flowStore.getStatus(axis.value?.status)?.role === 'ies')

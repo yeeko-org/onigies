@@ -22,10 +22,12 @@ class AxisValueSerializer(serializers.ModelSerializer):
     conteo de observables por status (encabezado e íconos). Cuenta en
     Python sobre los hijos prefetcheados (41 filas por eje)."""
     observables_by_status = serializers.SerializerMethodField()
-    # Motivo que la revisión ve mientras la raíz sigue en turno de la IES
-    # (`flow.permissions.root_turn_errors`); constante de clase, sin query.
+    # Motivos de `flow.permissions.root_turn_errors` para quien no tiene el
+    # turno de la raíz; constantes de clase, sin query.
     not_sent_message = serializers.ReadOnlyField(
         source='root_not_sent_message')
+    in_review_message = serializers.ReadOnlyField(
+        source='root_in_review_message')
 
     class Meta:
         model = AxisValue
@@ -47,6 +49,8 @@ class SurveySerializer(serializers.ModelSerializer):
 class GoodPracticePackageSimpleSerializer(serializers.ModelSerializer):
     not_sent_message = serializers.ReadOnlyField(
         source='root_not_sent_message')
+    in_review_message = serializers.ReadOnlyField(
+        source='root_in_review_message')
 
     class Meta:
         model = GoodPracticePackage
@@ -56,6 +60,8 @@ class GoodPracticePackageSimpleSerializer(serializers.ModelSerializer):
 class GeneralPackageSimpleSerializer(serializers.ModelSerializer):
     not_sent_message = serializers.ReadOnlyField(
         source='root_not_sent_message')
+    in_review_message = serializers.ReadOnlyField(
+        source='root_in_review_message')
 
     class Meta:
         model = GeneralPackage

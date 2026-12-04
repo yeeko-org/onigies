@@ -137,6 +137,31 @@ class GeneralReviewTurnTests(GeneralQuestionTestCase):
         group.refresh_from_db()
         self.assertEqual(validate_transition(reviewer, group, approved), [])
 
+    def test_ies_waits_while_the_package_is_in_review(self):
+        """La otra mitad (adr-0032): un grupo devuelto con ajustes tiene
+        rol ies, pero la IES no lo mueve mientras el paquete siga en
+        turno de la revisión."""
+        ies = User.objects.create_user(
+            'ies', password='x', institution=self.institution)
+        adjusted = Status.objects.get(name='gen_adjusted')
+        GeneralQuestionResponse.objects.create(
+            survey=self.survey, general_question=self.q_instances,
+            value_integer=3)
+        group = self.responses['estructuras']
+        type(group).objects.filter(pk=group.pk).update(
+            status_id='gen_need_changes')
+        package = self.survey.general_package
+        type(package).objects.filter(pk=package.pk).update(
+            status_id='gen_sent')
+        group.refresh_from_db()
+        errors = validate_transition(ies, group, adjusted)
+        self.assertTrue(errors)
+        self.assertEqual(errors, [package.root_in_review_message])
+        type(package).objects.filter(pk=package.pk).update(
+            status_id='gen_need_changes')
+        group.refresh_from_db()
+        self.assertEqual(validate_transition(ies, group, adjusted), [])
+
 
 class GeneralQuestionResponseSyncTests(GeneralQuestionTestCase):
     """Upsert de las respuestas anidadas en el Survey."""

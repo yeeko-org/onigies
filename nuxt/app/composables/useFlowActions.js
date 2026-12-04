@@ -13,8 +13,8 @@ import { runEntryRules } from '~/composables/flowRules.js'
  * en sitio al transicionar para que chip, hint y timeline se refresquen sin
  * recargar. `appLabel`/`modelName` pueden ser valores o getters.
  * `options.root` (valor, ref o getter): la raíz del flujo cuando `record` es
- * un descendiente; con ella se pre-bloquea a la revisión mientras la raíz
- * siga en turno de la IES (`flowStore.getRootNotInTurn`).
+ * un descendiente; con ella se pre-bloquea a quien no tenga el turno de la
+ * raíz, en los dos sentidos (`flowStore.getRootNotInTurn`).
  */
 export function useFlowActions(record, appLabel, modelName, options = {}) {
   const dashStore = useDashboardStore()

@@ -343,16 +343,19 @@ class AxisValueSerializer(serializers.ModelSerializer):
     period = serializers.IntegerField(
         source='survey.period_id', read_only=True)
     observables_by_status = serializers.SerializerMethodField()
-    # Motivo que la revisión ve mientras la raíz sigue en turno de la IES
-    # (`flow.permissions.root_turn_errors`); constante de clase, sin query.
+    # Motivos de `flow.permissions.root_turn_errors` para quien no tiene el
+    # turno de la raíz; constantes de clase, sin query.
     not_sent_message = serializers.ReadOnlyField(
         source='root_not_sent_message')
+    in_review_message = serializers.ReadOnlyField(
+        source='root_in_review_message')
 
     class Meta:
         model = AxisValue
         fields = ['id', 'survey', 'axis', 'status', 'axis_full',
                   'institution', 'institution_acronym', 'period',
-                  'observables_by_status', 'not_sent_message']
+                  'observables_by_status', 'not_sent_message',
+                  'in_review_message']
 
     def get_observables_by_status(self, obj: AxisValue) -> dict:
         return count_by_status(obj.observable_responses.all())

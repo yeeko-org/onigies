@@ -59,10 +59,13 @@ CP_SEND_STATUSES = ('cp_sent', 'cp_resent')
 
 
 class AxisValue(FlowParticipant, models.Model):
-    # Motivo de `flow.permissions.root_turn_errors` para sus descendientes.
+    # Motivos de `flow.permissions.root_turn_errors` para sus descendientes.
     root_not_sent_message = (
         'El eje aún no se ha enviado a revisión; la revisión podrá actuar '
         'sobre esta respuesta cuando la institución lo envíe.')
+    root_in_review_message = (
+        'El eje está en turno de la revisión; podrás actuar sobre esta '
+        'respuesta cuando la revisión te lo devuelva.')
 
     survey = models.ForeignKey(
         Survey, on_delete=models.CASCADE, related_name='axis_values')
@@ -204,10 +207,13 @@ class GeneralPackage(FlowParticipant, models.Model):
 
     1:1 con Survey; agrupa los GeneralGroupResponse. Guarda el status de envío
     """
-    # Motivo de `flow.permissions.root_turn_errors` para sus grupos.
+    # Motivos de `flow.permissions.root_turn_errors` para sus grupos.
     root_not_sent_message = (
         'La información base aún no se ha enviado a revisión; la revisión '
         'podrá actuar sobre este grupo cuando la institución la envíe.')
+    root_in_review_message = (
+        'La información base está en turno de la revisión; podrás actuar '
+        'sobre este grupo cuando la revisión te la devuelva.')
 
     survey = models.OneToOneField(
         Survey, on_delete=models.CASCADE, related_name='general_package')
@@ -271,11 +277,9 @@ class GeneralGroupResponse(FlowParticipant, models.Model):
         """Gancho del motor (flow.services.validate_transition): un grupo
         con respuestas faltantes no puede darse por completado, ni
         siquiera por API directa. Reglas en `survey.general_validation`,
-        espejo de la compuerta del frontend. La revisión no lo
-        transiciona mientras el paquete siga en turno de la IES."""
-        from flow.permissions import root_turn_errors
+        espejo de la compuerta del frontend."""
         from survey.general_validation import completion_errors
-        return root_turn_errors(user, self) + completion_errors(self, target)
+        return completion_errors(self, target)
 
     def __str__(self):
         return (f"Respuesta del grupo general "

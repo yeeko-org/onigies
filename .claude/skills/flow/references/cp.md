@@ -1,6 +1,6 @@
 # cp in the flow engine
 
-Detail of the cp group (`AxisValue` → `ObservableResponse` → `GroupResponse`) of [SKILL.md](../SKILL.md): read it when touching cp statuses, child rules, the initial «No», or the capture/review components. The answer gate (`cp_capture`) and the content lock: [permissions.md](permissions.md).
+Detail of the cp group (`AxisValue` → `ObservableResponse` → `GroupResponse`) of [SKILL.md](../SKILL.md): read it when touching cp statuses, child rules, the initial «No», or the capture/review components. The answer gate (`cp_capture`) and the content lock: [permissions.md](permissions.md). This file describes the review as it runs today; task-204 holds the plan that will change the cp review; none of it is in the code yet.
 
 ## cp catalog
 

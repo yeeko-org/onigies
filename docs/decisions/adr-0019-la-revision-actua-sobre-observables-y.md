@@ -2,11 +2,12 @@
 type: decision
 id: adr-0019
 title: La revisión actúa sobre observables y grupos solo cuando el eje ya está en su turno
-state: accepted
+state: superseded
 date: 2026-09-22
 origin: ricardo
 deliberation: confirmed
 rationale: recorded
+superseded-by: "[[adr-0032]]"
 source: ["[[2026-09-22-cierre-cuestionario-principal-captura-y-borrado]]"]
 affects: ["api/flow/permissions.py", "api/answer/models.py", "api/survey/models.py", "api/example/models.py", "nuxt/app/composables/useFlowActions.js", "nuxt/app/store/flow.js", "nuxt/app/components/dashboard/survey/GeneralGroupPanel.vue", "nuxt/app/components/dashboard/example/good_practice/GoodPracticeEditSimple.vue"]
 related: ["[[adr-0002]]"]

@@ -9,7 +9,7 @@ metadata:
 
 # cp-questionnaire
 
-The 2026 questionnaire (`cp` flow group): 41 observables in 4 axes. This skill documents the *current* model. Sibling skill: `gen-general-info` (the Generales section); flow statuses: `flow` skill.
+The 2026 questionnaire (`cp` flow group): 41 observables in 4 axes. This skill documents the *current* model; task-204 holds the plan that will change the cp review; none of it is in the code yet. Sibling skill: `gen-general-info` (the Generales section); flow statuses: `flow` skill.
 
 ## Hierarchy and seeding ownership
 

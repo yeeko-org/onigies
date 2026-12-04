@@ -7,7 +7,7 @@ date: 2026-09-22
 owner: ricardo
 parent: "[[task-5]]"
 source: ["[[2026-09-22-cierre-cuestionario-principal-captura-y-borrado]]"]
-related: ["[[task-135]]", "[[adr-0017]]", "[[task-28]]", "[[task-15]]", "[[2026-09-23-reunion-ruben]]", "[[2026-11-12-reunion-ruben]]", "[[adr-0016]]", "[[task-173]]", "[[task-111]]", "[[task-204]]", "[[task-55]]", "[[task-75]]", "[[task-89]]", "[[task-90]]", "[[task-103]]", "[[task-154]]", "[[task-160]]", "[[task-172]]", "[[task-191]]", "[[task-51]]"]
+related: ["[[task-135]]", "[[adr-0017]]", "[[task-28]]", "[[task-15]]", "[[2026-09-23-reunion-ruben]]", "[[2026-11-12-reunion-ruben]]", "[[adr-0016]]", "[[task-173]]", "[[task-111]]", "[[task-204]]", "[[task-55]]", "[[task-75]]", "[[task-89]]", "[[task-90]]", "[[task-103]]", "[[task-154]]", "[[task-160]]", "[[task-172]]", "[[task-191]]", "[[task-51]]", "[[task-210]]", "[[task-211]]", "[[task-213]]", "[[task-214]]", "[[adr-0031]]"]
 ---
 
 # Agenda con Rubén: lo que espera su respuesta, su texto o su gestión, por tema
@@ -34,7 +34,22 @@ Temas que el guion ya tiene nombrados, sin casilla propia porque los cierra la m
 
 ## Revisión de ejes
 
-- [ ] **Avisar a Rubén que los medios puntos y el «no acreditado» están en producción**, para que se reúna con las revisoras y les explique (Rubén, `[16:40]` del 12 de noviembre, pidió noticias de «estos dos ajustes»; él detuvo la revisión hasta tenerlos). Se plantea cuando [[task-204]] esté desplegada (viene de [[task-204]])
+La dictaminación final se diseñó del 2 al 4 de diciembre de 2026 ([[task-204]], [[2026-12-04-sesion-diseno-dictaminacion-final]]), después de la reunión del 3 de diciembre ([[2026-12-03-acta-revision-rapida-ruben]]). Varias cosas acordadas en esa reunión se revisaron después: Rubén tiene que saberlo y validarlas. Cómo se le plantean (mensaje preparado o no) está en [[task-214]].
+
+- [ ] **Avisarle que las revisoras ya pueden empezar la primera ronda.** La primera ronda es pedir ajustes y eso ya existe en producción; no necesita nada nuevo. El dictamen solo hace falta al cerrar (Ricardo en la reunión, `[04:42]`: «ahorita podrían empezar a revisar y no pasa nada»). Él detuvo la revisión hasta tener los medios puntos (12 de noviembre, `[03:40]`)
+- [ ] **Que no anuncie «Parcialmente» a las IES hasta que [[task-210]] esté en producción.** En la reunión quedó que Rubén les avisaría que la opción les aparecerá (`[29:08]`–`[29:22]`), pero la opción todavía no existe. Al avisar, una salvedad: las IES que ya enviaron su eje no pueden cambiar nada hasta que la revisión se lo devuelva (viene de [[task-204]])
+- [ ] **Cuando exista publicación, ¿se publica lo declarado por la IES, lo acreditado por la revisión, o ambos?** Definición metodológica abierta en la sesión de diseño (viene de [[task-204]])
+- [ ] **¿Qué vale un grupo que nunca se dictaminó al cierre del periodo?** Por ejemplo, uno que quedó en revisión sin «Aprobado» ni «Resuelto por dictamen». Definición metodológica abierta en la sesión de diseño (viene de [[task-204]])
+- [ ] **«Aprobado» sobrevive y «Resuelto por dictamen» queda solo para la dictaminación final.** En la reunión se acordó «Dictaminado» en lugar de «Aprobado» para todos, con una notita (`[25:13]`–`[25:54]`). Ricardo lo revisó: aprobar sigue siendo lo normal, y el dictamen es una fase extraordinaria por eje para las IES que no corrigen ([[adr-0031]]). Rubén había preferido «aprobado» con lista de lo no acreditado frente a un estatus nuevo, que «va a confundir» (`[06:51]`–`[08:18]`). Que lo valide (viene de [[task-204]])
+- [ ] **El apellido «final»** de «En dictaminación final». Se implementa con «final» (Ricardo: «Sí preguntarle pero para que valide, la implementación hagámosla con el apellido "final"»); alternativas para ofrecerle: «Dictaminación directa» y «Dictaminación de cierre» (viene de [[task-204]])
+- [ ] **Que la IES pueda pedir nueva revisión después de la dictaminación final.** Ricardo la deja por ahora («ya si no funciona eso, lo quitamos, es simple hacerlo»): preguntarle si quiere quitarla desde ya (viene de [[task-204]])
+- [ ] **En lo numérico (instancias, planes, proyectos), ¿la revisora puede subir el número, o solo bajarlo?** En la reunión solo se habló de bajar (`[15:38]`). Destraba [[task-211]]
+- [ ] **Sectorial: ¿puede quedar una medida sin ningún sector acreditado? ¿Se dictamina también «Cubierto por la planeación general»?** Destraba [[task-211]]
+- [ ] **¿Una IES que elige «Parcialmente» debe sustentarlo con evidencia?** Hoy la evidencia probatoria no es obligatoria ([[adr-0011]]) (viene de [[task-204]])
+- [ ] **Si una IES eligió «Parcialmente» en una pregunta que luego se marque como no admisible, ¿lo resuelve la revisora con Sí o No, o se le devuelve?** Depende de si la opción se abre antes o después de la clasificación ([[task-213]])
+- [ ] **El grupo que la IES nunca contestó** llega a la dictaminación final sin nada declarado. Lo diseñado: sin respuesta y sin dictamen vale cero, y la revisora puede fijarle valores ([[adr-0034]]). Que lo valide (viene de [[task-204]])
+- [ ] **La lista de las preguntas dudosas para «Parcialmente»**, que Rubén responde (compromiso de la reunión, `[26:22]`, `[29:08]`). Destraba [[task-213]]
+- [ ] **Avisar a Rubén cuando la dictaminación final esté en producción**, con las dudas concretas que queden (`[29:38]` del 3 de diciembre; antes, `[16:40]` del 12 de noviembre: pidió noticias de «estos dos ajustes» para reunirse con las revisoras). Se plantea cuando [[task-210]] esté desplegada (viene de [[task-204]])
 
 ## Textos del instrumento que Rubén corrige o escribe en el dashboard
 
@@ -71,6 +86,8 @@ Acuerdo de presupuesto del 11 de agosto: en propuestas no cotizadas, Ricardo le 
 
 - [ ] **Recordatorio automático antes del cierre del periodo**, solo a las IES que ya empezaron a capturar. Rubén la conoce desde el 11 de agosto y no la aprobó ni la rechazó: falta que Ricardo la cotice y que Rubén decida con el costo delante. Destraba [[task-89]]
 - [ ] **Autenticación de doble factor** (código de seis dígitos por correo además de la contraseña). Misma situación que el recordatorio; Ricardo la considera la más importante de las dos. Destraba [[task-90]]
+
+- [ ] **La dictaminación final y el presupuesto.** Rubén pidió saber si algo se sale de lo presupuestado antes, no «a posteriori» (`[27:40]`–`[28:12]` del 3 de diciembre); el alcance creció después de la reunión. Destraba [[task-215]]
 
 ## Administración y pagos
 

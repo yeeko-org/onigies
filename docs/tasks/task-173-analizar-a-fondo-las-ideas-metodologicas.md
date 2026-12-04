@@ -7,7 +7,7 @@ date: 2026-09-23
 owner: ricardo
 parent: "[[task-5]]"
 source: ["[[2026-09-23-reunion-ruben]]"]
-related: ["[[task-15]]", "[[task-28]]", "[[task-111]]", "[[task-165]]", "[[task-32]]", "[[adr-0015]]", "[[adr-0016]]", "[[adr-0017]]", "[[adr-0019]]", "[[2026-11-12-reunion-ruben]]", "[[task-204]]"]
+related: ["[[task-15]]", "[[task-28]]", "[[task-111]]", "[[task-165]]", "[[task-32]]", "[[adr-0015]]", "[[adr-0016]]", "[[adr-0017]]", "[[adr-0019]]", "[[2026-11-12-reunion-ruben]]", "[[task-204]]", "[[task-213]]", "[[adr-0033]]", "[[adr-0034]]"]
 ---
 
 # Analizar a fondo las ideas metodológicas de la reunión del 23 de septiembre
@@ -81,11 +81,19 @@ Fuente: [[2026-11-12-reunion-ruben]]. Toca solo el punto (a); la implementación
 
 **Quedaron fijados el nombre y la granularidad del «no» forzado.** El nombre es «no acreditado», ya no «no cumple»: Ricardo, `[05:18]`, «Creo que era "no acreditado" o algo por el estilo, ¿no?»; Rubén, `[06:22]`, «Sí, es "no acreditado"». La granularidad es por respuesta, no por estatus, grupo de preguntas ni observable: Ricardo, `[05:18]`, «no puede ser por estatus, porque era por respuesta […] no es a nivel de todo el observable, de todo el grupo —el grupo de preguntas, que es donde está el estatus—, sino que puede ser que tres sí las tengan bien y una no». Rubén añadió un requisito de diseño, `[06:22]`: que no sea «tan roja, como de tache de primaria».
 
-**Lo que la reunión no tocó.** Rubén pidió los medios puntos (`[03:40]`), pero no se dijo su granularidad, ni el choque de nombre con `cp_partial` («Parcialmente respondido») y `cp_partial_approved` («Parcialmente aprobado»). Por eso la casilla del dictamen de la revisora sigue sin marcar. El candidato C1 sigue sin confirmar. La decisión de Ricardo del 2026-11-26 de no escribir ADR ahora se refiere al «no acreditado» por respuesta, cuyo ADR nace en la sesión de implementación de [[task-204]].
+**Lo que la reunión no tocó.** Rubén pidió los medios puntos (`[03:40]`), pero no se dijo su granularidad, ni el choque de nombre con `cp_partial` («Parcialmente respondido») y `cp_partial_approved` («Parcialmente aprobado»). Por eso la casilla del dictamen de la revisora sigue sin marcar. El candidato C1 sigue sin confirmar. La decisión de Ricardo del 2026-11-26 de no escribir ADR ahora se refería al «no acreditado» por respuesta, cuyo ADR iba a nacer en la sesión de implementación de [[task-204]]; al final se escribieron al cierre de la sesión de diseño del 2 al 4 de diciembre, con el plan que Ricardo aceptó (P58): [[adr-0031]], [[adr-0032]], [[adr-0033]] y [[adr-0034]].
+
+## Reunión del 3 de diciembre y sesión de diseño, 2026-12-02 a 04
+
+Fuentes: [[2026-12-03-acta-revision-rapida-ruben]], [[2026-12-04-sesion-diseno-dictaminacion-final]]. Toca los puntos (a) y (f); el plan es [[task-204]].
+
+**(a) Quedó decidido el dictamen.** Granularidad: por respuesta, en cada `AQuestion` de institucionalización, y también en instancias, sectorial, planes y especial ([[adr-0034]]). Nombre de la opción: «Parcialmente», sin mostrar que vale .5 ([[adr-0033]]). El «no acreditado» dejó de ser un mecanismo aparte: es el dictamen cuando vale cero. **C1 quedó superado**, no confirmado: la IES también elige «Parcialmente» (reunión, `[10:17]`), sigue valiendo .5 fijo y la marca de admisibles existe, habilitada por defecto ([[adr-0033]]). El choque de nombre con `cp_partial` y `cp_partial_approved` sigue abierto: con «Aprobado» vivo el coordinador propuso no renombrar, y Ricardo pidió la recomendación del crítico ([[task-214]]).
+
+**(f) La mitad «parcialmente» de los casos excepcionales** es ahora [[task-213]]: clasificación con IA y lista de dudosas para Rubén. La otra mitad —los observables que no siguen la estructura de una batería de institucionalización, una sectorial y una orgánica— sigue aquí.
 
 ## Criterios de aceptación
 
 - [ ] Cada punto (a)–(g) tiene decisión de Ricardo y Rubén registrada, o una task propia
-- [ ] El dictamen de la revisora (a) tiene definida su granularidad y su nombre frente a `cp_partial` y `cp_partial_approved`
-- [ ] Los candidatos C1 y C2 se confirmaron como ADR o se descartaron
-- [ ] (f) Ricardo le pasa a Rubén los casos excepcionales (`[58:20]`)
+- [ ] El dictamen de la revisora (a) tiene definida su granularidad y su nombre frente a `cp_partial` y `cp_partial_approved` — granularidad y nombre decididos el 2026-12-04 ([[adr-0033]], [[adr-0034]]); falta el renombre o no de `cp_partial` y `cp_partial_approved` ([[task-214]])
+- [ ] Los candidatos C1 y C2 se confirmaron como ADR o se descartaron — C1 superado por [[adr-0033]] el 2026-12-04; falta C2
+- [ ] (f) Ricardo le pasa a Rubén los casos excepcionales (`[58:20]`) — los de «parcialmente» van por [[task-213]]; faltan los de estructura

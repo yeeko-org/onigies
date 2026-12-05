@@ -43,6 +43,10 @@ const timeline = computed(() =>
         roleLabel: mainStore.cats?.flow_roles?.[flowRoleOf(user)] || '',
         fullName: user?.full_name || user?.username || 'Revisora',
         editable: !!props.canEdit?.(ev),
+        // El servidor no borra el comentario de un status protegido (el
+        // motivo de un dictamen): solo se corrige, como el administrativo.
+        undeletable: isAdmin
+          || !!flowStore.getStatus(ev.to_status)?.comment_protected,
       }
     }))
 
@@ -175,7 +179,7 @@ watch(() => props.events, () => {
             </v-tooltip>
           </v-btn>
           <v-btn
-            v-if="!ev.isAdmin"
+            v-if="!ev.undeletable"
             icon
             variant="text"
             size="x-small"

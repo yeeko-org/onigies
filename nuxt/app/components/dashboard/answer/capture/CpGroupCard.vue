@@ -18,6 +18,11 @@
  * El grupo sin captura (`population`, sin `model_response`) solo muestra su
  * status: no se transiciona, no se comenta ni lleva evidencia; su dato vive
  * en información base.
+ *
+ * Dictaminación final (useCpRulings): en la fase, la revisión fija el valor
+ * final pregunta por pregunta junto a lo declarado, y cada control se guarda
+ * solo; sin botón de guardar. «Dictaminar» y «Aprobar» siguen en el menú de
+ * estatus. Fuera de la fase, un grupo con dictamen lo muestra al lado.
  */
 import { useAuthStore } from '~/store/auth.js'
 import { useMainStore } from '~/store/index.js'
@@ -25,6 +30,7 @@ import { useDashboardStore } from '~/store/dash.js'
 import { useFlowStore } from '~/store/flow.js'
 import { useFlowActions } from '~/composables/useFlowActions.js'
 import { useQuestionTypes } from '~/composables/useQuestionTypes.js'
+import { useCpRulings } from '~/composables/useCpRulings.js'
 import {
   CP_TYPES, buildDraft, buildGroupPayload, saveThenTransition,
   transitionDoneBySave,
@@ -42,6 +48,7 @@ import CpQuestionsB from './CpQuestionsB.vue'
 import CpQuestionsReach from './CpQuestionsReach.vue'
 import CpQuestionsPlan from './CpQuestionsPlan.vue'
 import CpQuestionsSpecial from './CpQuestionsSpecial.vue'
+import CpGroupHistory from './CpGroupHistory.vue'
 
 const BODIES = {
   a_questions: CpQuestionsA,
@@ -98,6 +105,10 @@ const noCapture = computed(() => !!types_by_name.value[
 // La IES comenta donde trabaja el contenido; la revisión, donde revisa.
 const commentReadonly = computed(
   () => (props.review ? props.preview : !editable.value))
+
+const ruling = useCpRulings(group, () => props.axis)
+const rulingErrors = computed(() => (ruling.mode === 'edit'
+  ? group.value.ruling?.errors || [] : []))
 
 const draft = ref({})
 const baseline = ref({})
@@ -245,6 +256,11 @@ const baseLink = computed(() => ({
         variant="tonal"
         class="mt-1"
       />
+      <CpGroupHistory
+        v-if="!noCapture"
+        :group-id="group.id"
+        :title="type.public_name"
+      />
       <FlowComments
         v-if="!noCapture"
         v-model="group"
@@ -278,7 +294,25 @@ const baseLink = computed(() => ({
         :gen-denominators="genDenominators"
         :readonly="!editable"
         :disabled="disabled"
+        empty-text="Sin respuesta"
+        :ruling="ruling.mode ? ruling : null"
       />
+
+      <v-alert
+        v-if="rulingErrors.length"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        class="mt-4"
+        data-testid="cp-ruling-errors"
+      >
+        <div class="text-body-2 mb-1">
+          Para resolver por dictamen, revisa los valores finales:
+        </div>
+        <ul class="pl-4 text-body-2">
+          <li v-for="(msg, i) in rulingErrors" :key="i">{{ msg }}</li>
+        </ul>
+      </v-alert>
 
       <template v-if="!noCapture && showEvidence">
         <v-divider class="mt-5 mb-3" />

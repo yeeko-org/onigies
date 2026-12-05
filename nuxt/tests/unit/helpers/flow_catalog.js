@@ -1,6 +1,7 @@
 // Transcripción de api/flow/seed.py (STATUSES + NEXT_STATUSES) con solo los
 // campos que leen los getters del store: role, group, priority,
-// applicable_models y next_statuses. Si el seed cambia, esto también.
+// applicable_models y next_statuses, más las banderas y entry_rules de los
+// status que las usan (EXTRA). Si el seed cambia, esto también.
 const P = ['example', 'goodpracticepackage']
 const GP = ['example', 'goodpractice']
 const A = ['survey', 'axisvalue']
@@ -44,12 +45,16 @@ const ROWS = {
     ['cp_resent', 'reviewer', [A], 78, ['cp_in_review']],
     ['cp_postponed', 'ies', [O, G], 40, ['cp_completed', 'cp_partial']],
     ['cp_voluntary_readjust', 'reviewer', [A, O, G], 85,
-      ['cp_need_changes']],
+      ['cp_need_changes', 'cp_approved', 'cp_ruled']],
     ['cp_partial', 'reviewer', [O, G], 65,
       ['cp_need_changes', 'cp_partial_approved']],
     ['cp_partial_approved', 'ies', [O, G], 55,
       ['cp_completed', 'cp_partial']],
-    ['cp_approved', 'ies', [A, O, G], 10, ['cp_voluntary_readjust']],
+    ['cp_final_ruling', 'reviewer', [A, O, G], 74,
+      ['cp_approved', 'cp_ruled']],
+    ['cp_approved', 'ies', [A, O, G], 10,
+      ['cp_voluntary_readjust', 'cp_in_adjustment']],
+    ['cp_ruled', 'ies', [A, O, G], 12, ['cp_voluntary_readjust']],
     ['cp_not_present', null, [O, G], 20, []],
   ],
   gen: [
@@ -68,6 +73,17 @@ const ROWS = {
   ],
 }
 
+const EXTRA = {
+  bp_completed: { entry_rules: ['practice_complete'] },
+  bp_adjusted: { entry_rules: ['practice_complete'] },
+  bp_for_ruling: { entry_rules: ['features_rated'] },
+  cp_in_adjustment: { entry_rules: ['reopen_approved_group'] },
+  cp_voluntary_readjust: { entry_rules: ['readjust_closed_axis'] },
+  cp_final_ruling: { ruling_editable: true },
+  cp_ruled: { comment_protected: true,
+    entry_rules: ['group_ruling_ready', 'has_ruled_child'] },
+}
+
 // Catálogo como lo guarda el store (`byName`), sin `admin_targets`: el test
 // que los necesita los declara sobre su copia.
 export function seedCatalog() {
@@ -77,6 +93,8 @@ export function seedCatalog() {
       map[name] = {
         name, group, role, priority,
         applicable_models: applies, next_statuses: next,
+        entry_rules: [], ruling_editable: false, comment_protected: false,
+        ...EXTRA[name],
       }
     }
   }

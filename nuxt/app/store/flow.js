@@ -259,8 +259,25 @@ export const useFlowStore = defineStore('flow', () => {
     return [ADMIN_ROOT_CLOSED]
   }
 
+  /**
+   * Los dos status de la dictaminación final de un grupo de flujo, leídos
+   * del catálogo y no por nombre: la fase es el status con
+   * `ruling_editable` (abre el dictamen) y el resuelto, el que exige el
+   * dictamen listo para entrar (`group_ruling_ready`). Null si el grupo no
+   * los tiene.
+   */
+  function rulingStatuses(group = 'cp') {
+    const rows = Object.values(byName.value).filter((s) => s.group === group)
+    return {
+      phase: rows.find((s) => s.ruling_editable) || null,
+      ruled: rows.find((s) => (s.entry_rules || [])
+        .includes('group_ruling_ready')) || null,
+    }
+  }
+
   return { byName, loaded, ensureStatuses, getStatus,
     canEditContent, getAvailableTransitions, getChildrenNotReady,
     getRootNotInTurn, rootRole, eventSide, isAdminEvent, canEditComment,
-    getAdminTargets, getAdminRootBlock }
+    getAdminTargets, getAdminRootBlock, childrenOf, appliesTo,
+    rulingStatuses }
 })

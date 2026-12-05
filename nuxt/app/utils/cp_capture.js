@@ -159,6 +159,7 @@ export function resolvedCount(byStatus, getStatus) {
 export function applyObservableState(target, data) {
   if (!target || !data) return
   target.value = data.value
+  target.init_answer = data.init_answer
   target.status = data.status
   target.flow_events = data.flow_events
   const fresh = Object.fromEntries(
@@ -168,6 +169,8 @@ export function applyObservableState(target, data) {
     if (!g) continue
     group.status = g.status
     group.flow_events = g.flow_events
+    // El dictamen visible cambia con el status (la IES lo ve al resolverse).
+    group.ruling = g.ruling
   }
 }
 
@@ -239,4 +242,138 @@ export async function saveThenTransition(t, { dirty, save, status, select }) {
   if (status() === t.name) return { done: true, skipped: true }
   const event = await select(t)
   return { done: !!event, event }
+}
+
+// ---------------------------------------------------------------------------
+// Dictaminación final (adr-0034): el dictamen vive en la misma fila que lo
+// declarado, un campo `final_*` por campo declarado. Vacío = se acepta.
+// ---------------------------------------------------------------------------
+
+// Por tipo: campo declarado → campo del dictamen. Gemelo de `RULINGS` en
+// `api/answer/models.py`.
+export const RULING_FIELDS = {
+  a_questions: { selected_option: 'final_option' },
+  b_questions: {
+    academic_instances_complying: 'final_academic_instances_complying',
+    admin_instances_complying: 'final_admin_instances_complying',
+  },
+  reach: { not_focalized: 'final_not_focalized', sectors: 'final_sectors' },
+  plans: {
+    media_plans: 'final_media_plans',
+    technical_plans: 'final_technical_plans',
+    superior_plans: 'final_superior_plans',
+    postgraduate_plans: 'final_postgraduate_plans',
+  },
+  special: { total: 'final_total', complying: 'final_complying' },
+}
+
+// Un M2M no puede ser nulo: la bandera separa «dictaminado sin sectores» de
+// «se acepta».
+export const SECTORS_RULED_FLAG = 'final_sectors_ruled'
+
+// Valor de la opción «Se acepta» en los selects: un v-select no muestra el
+// título de un ítem cuyo valor es null.
+export const ACCEPT = 'accept'
+
+export const ACCEPT_LABEL = 'Se acepta'
+export const ACCEPTED_LABEL = 'Se aceptó'
+
+/** Filas guardadas del grupo, por id de pregunta. */
+export function responsesByQuestion(group) {
+  const spec = CP_TYPES[group?.question_type]
+  const byQuestion = {}
+  for (const r of (spec && group[spec.responses]) || [])
+    byQuestion[r.question] = r
+  return byQuestion
+}
+
+/**
+ * El dictamen de un campo declarado de la fila; null = se acepta. Los
+ * sectores se devuelven como lista solo si están dictaminados.
+ */
+export function rulingOf(typeName, row, field) {
+  const final = RULING_FIELDS[typeName]?.[field]
+  if (!row || !final) return null
+  if (field === 'sectors')
+    return row[SECTORS_RULED_FLAG] ? [...(row[final] || [])] : null
+  return row[final] ?? null
+}
+
+/** ¿La fila tiene algún dictamen? */
+export function rowHasRuling(typeName, row) {
+  return Object.keys(RULING_FIELDS[typeName] || {})
+    .some((field) => rulingOf(typeName, row, field) !== null)
+}
+
+/** El valor otorgado: el dictamen si existe, si no lo declarado. */
+export function grantedOf(typeName, row, field) {
+  const ruling = rulingOf(typeName, row, field)
+  if (ruling !== null) return ruling
+  return row?.[field] ?? null
+}
+
+/**
+ * Opciones del select de dictamen de una pregunta A: «Se acepta» y la
+ * escala sin lo declarado (las tres si no hay respuesta). `scale` con la
+ * forma de YesNoRadio (`{value, text}`).
+ */
+export function optionRulingChoices(scale, declared) {
+  return [
+    { title: ACCEPT_LABEL, value: ACCEPT },
+    ...(scale || []).filter((o) => o.value !== declared)
+      .map((o) => ({ title: o.text, value: o.value })),
+  ]
+}
+
+/** «Se acepta» y lo contrario de una casilla declarada. */
+export function toggleRulingChoices(declared) {
+  return [
+    { title: ACCEPT_LABEL, value: ACCEPT },
+    declared
+      ? { title: '☐ Quitar', value: false }
+      : { title: '☑ Agregar', value: true },
+  ]
+}
+
+/** Valor de un select de dictamen: ACCEPT en lugar de null. */
+export const choiceOf = (ruling) => (ruling === null ? ACCEPT : ruling)
+/** Lo que viaja al servidor: null en lugar de ACCEPT. */
+export const rulingFromChoice = (choice) => (choice === ACCEPT ? null : choice)
+
+/**
+ * La elección de un sector en el select de dictamen: ACCEPT si su
+ * pertenencia final es la declarada; si no, la pertenencia final (true =
+ * agregado, false = quitado).
+ */
+export function sectorChoice(row, sectorId) {
+  const declared = (row?.sectors || []).includes(sectorId)
+  if (!row?.[SECTORS_RULED_FLAG]) return ACCEPT
+  const final = (row.final_sectors || []).includes(sectorId)
+  return final === declared ? ACCEPT : final
+}
+
+/**
+ * Campos del dictamen de sectores tras elegir `choice` para un sector:
+ * parte del dictamen vigente (o de lo declarado) y cambia solo ese sector.
+ * Si el resultado iguala lo declarado se vuelve a «se acepta» con la
+ * bandera en falso; mandar la lista es dictaminar (`[]` incluido).
+ */
+export function sectorsRulingFields(row, sectorId, choice) {
+  const declared = new Set(row?.sectors || [])
+  const current = new Set(row?.[SECTORS_RULED_FLAG]
+    ? (row.final_sectors || []) : declared)
+  const wanted = choice === ACCEPT ? declared.has(sectorId) : !!choice
+  if (wanted) current.add(sectorId)
+  else current.delete(sectorId)
+  const list = [...current].sort((a, b) => a - b)
+  const same = list.length === declared.size
+    && list.every((id) => declared.has(id))
+  return same ? { [SECTORS_RULED_FLAG]: false } : { final_sectors: list }
+}
+
+/** PATCH de una sola fila del dictamen: `{<lista>: [{question, …}]}`. */
+export function buildRulingPayload(typeName, questionId, fields) {
+  const spec = CP_TYPES[typeName]
+  if (!spec) return null
+  return { [spec.responses]: [{ question: Number(questionId), ...fields }] }
 }

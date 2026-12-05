@@ -11,6 +11,12 @@
  * - Revisión (dashboard, `review`): contenido de solo lectura; transiciona,
  *   comenta y ve adjuntos. La compuerta solo detiene a la IES (el motor no
  *   la aplica a la revisión), así que aquí no apaga nada: solo se informa.
+ *
+ * La dictaminación final no es una transición del grafo sino una acción de
+ * dominio del eje (`start-final-ruling/`, `revert-final-ruling/`): va al
+ * final del menú de estatus del eje, con motivo obligatorio. La inicia
+ * cualquier revisora; la revierte solo administración, con el eje aún en
+ * la fase. Los textos del inicio son los del status de la fase (catálogo).
  */
 import { useAuthStore } from '~/store/auth.js'
 import { useMainStore } from '~/store/index.js'
@@ -28,6 +34,9 @@ import FlowStatusActions from
 import FlowTransitionDialogs from
   '~/components/dashboard/flow/FlowTransitionDialogs.vue'
 import FlowComments from '~/components/dashboard/flow/FlowComments.vue'
+import ConfirmActionDialog from
+  '~/components/dashboard/common/dialog/ConfirmActionDialog.vue'
+import { useApiError } from '~/composables/useApiError.js'
 import CpObservablePanel from './CpObservablePanel.vue'
 import CpStatusCounts from './CpStatusCounts.vue'
 
@@ -193,6 +202,84 @@ async function refreshAxis() {
   }
 }
 
+// --- Dictaminación final ---------------------------------------------
+
+const { notifyApiError } = useApiError()
+const phaseStatus = computed(() => flowStore.rulingStatuses().phase)
+const axisInPhase = computed(
+  () => !!flowStore.getStatus(axis.value?.status)?.ruling_editable)
+
+const REVERT = {
+  title: '¿Revertir la dictaminación final del eje?',
+  text: 'Cada respuesta del eje regresará al estatus que tenía antes de '
+    + 'iniciar la fase, también las que ya se resolvieron dentro de ella. '
+    + 'Los valores finales capturados se conservan, pero la institución no '
+    + 'los verá. Si el eje vuelve a su turno, la institución recibirá un '
+    + 'correo con el motivo.',
+  prompt: 'Explica por qué se revierte la dictaminación final; el motivo '
+    + 'queda en el historial del eje.',
+}
+
+const phaseDialog = ref(false)
+const phaseMode = ref('start')
+const phaseComment = ref('')
+const phaseSending = ref(false)
+
+function openPhase(mode) {
+  phaseMode.value = mode
+  phaseComment.value = ''
+  phaseDialog.value = true
+}
+
+const phaseActions = computed(() => {
+  const phase = phaseStatus.value
+  if (!axis.value || !phase || !authStore.is_reviewer) return []
+  if (!axisInPhase.value)
+    return [{ key: 'start-final-ruling',
+      title: phase.action_name || phase.public_name,
+      subtitle: 'Fija el valor final de lo que siga sin resolver',
+      icon: phase.icon, color: phase.color,
+      onSelect: () => openPhase('start') }]
+  if (!authStore.is_admin) return []
+  return [{ key: 'revert-final-ruling',
+    title: 'Revertir dictaminación final',
+    subtitle: 'Solo administración',
+    icon: 'undo', color: 'grey-darken-1',
+    onSelect: () => openPhase('revert') }]
+})
+
+const phaseTexts = computed(() => (phaseMode.value === 'start'
+  ? { title: phaseStatus.value?.confirm_title
+        || '¿Iniciar la dictaminación final del eje?',
+      text: phaseStatus.value?.confirm_text || '',
+      prompt: phaseStatus.value?.comment_prompt
+        || 'Explica el motivo.',
+      confirm: phaseStatus.value?.action_name || 'Iniciar' }
+  : { ...REVERT, confirm: 'Revertir' }))
+
+async function runPhaseAction() {
+  if (phaseSending.value || !phaseComment.value.trim()) return
+  const path = phaseMode.value === 'start'
+    ? 'start-final-ruling' : 'revert-final-ruling'
+  phaseSending.value = true
+  try {
+    const { data } = await $api.post(
+      `/axis_value/${axis.value.id}/${path}/`,
+      { comment: phaseComment.value.trim() })
+    // Devuelve el eje completo ya movido, hijos incluidos.
+    Object.assign(axis.value, data)
+    phaseDialog.value = false
+    dashStore.showSnackbar(phaseMode.value === 'start'
+      ? 'Dictaminación final iniciada'
+      : 'Dictaminación final revertida')
+    await refreshAxis()
+  } catch (e) {
+    notifyApiError(e, 'No se pudo completar la acción')
+  } finally {
+    phaseSending.value = false
+  }
+}
+
 // --- Paso del eje -----------------------------------------------------
 
 const highlight = ref(false)
@@ -247,6 +334,7 @@ function offerAxisStep() {
             app-label="survey"
             model-name="axisvalue"
             :actions="axisActions"
+            :extra-actions="phaseActions"
             size="large"
           />
           <FlowStatusChip v-else :status="axis.status" size="large" />
@@ -349,6 +437,27 @@ function offerAxisStep() {
       </v-card-text>
 
       <FlowTransitionDialogs :actions="axisActions" />
+      <ConfirmActionDialog
+        v-model="phaseDialog"
+        v-model:comment="phaseComment"
+        :title="phaseTexts.title"
+        :confirm-label="phaseTexts.confirm"
+        :comment-prompt="phaseTexts.prompt"
+        comment-required
+        :loading="phaseSending"
+        @confirm="runPhaseAction"
+      >
+        <v-alert
+          v-if="phaseTexts.text"
+          type="warning"
+          variant="tonal"
+          density="comfortable"
+          class="mb-2"
+          data-testid="cp-final-ruling-warning"
+        >
+          {{ phaseTexts.text }}
+        </v-alert>
+      </ConfirmActionDialog>
     </v-card>
   </div>
 </template>

@@ -202,3 +202,47 @@ describe('getAdminRootBlock', () => {
     expect(reasons[0]).toMatch(/cerrado/)
   })
 })
+
+describe('getRootNotInTurn', () => {
+  const as = (user) => setupFlowStore({ user }).flow
+
+  it('IES with the root in review: the root in_review_message', () => {
+    const root = { status: 'cp_in_review', in_review_message: 'En revisión' }
+    expect(as(USERS.ies).getRootNotInTurn(root)).toEqual(['En revisión'])
+  })
+
+  it('IES with the root in review: generic text without the message', () => {
+    const reasons = as(USERS.ies).getRootNotInTurn({ status: 'cp_in_review' })
+    expect(reasons).toHaveLength(1)
+    expect(reasons[0]).toMatch(/turno de la revisión/)
+  })
+
+  it('reviewer with the root on the IES side: not_sent_message', () => {
+    const root = { status: 'cp_filling', not_sent_message: 'Sin enviar' }
+    expect(as(USERS.reviewer).getRootNotInTurn(root)).toEqual(['Sin enviar'])
+    const fallback = as(USERS.reviewer).getRootNotInTurn(
+      { status: 'cp_filling' })
+    expect(fallback[0]).toMatch(/no ha enviado/)
+  })
+
+  it('nobody holds a terminal root', () => {
+    for (const user of [USERS.ies, USERS.reviewer]) {
+      const reasons = as(user).getRootNotInTurn({ status: 'bp_finished' })
+      expect(reasons).toHaveLength(1)
+      expect(reasons[0]).toMatch(/cerrado/)
+    }
+  })
+
+  it('no reasons in the user turn', () => {
+    expect(as(USERS.ies).getRootNotInTurn({ status: 'cp_filling' }))
+      .toEqual([])
+    expect(as(USERS.reviewer).getRootNotInTurn({ status: 'cp_final_ruling' }))
+      .toEqual([])
+  })
+
+  it('a null or unknown root does not block: the POST decides', () => {
+    const flow = as(USERS.ies)
+    expect(flow.getRootNotInTurn(null)).toEqual([])
+    expect(flow.getRootNotInTurn({ status: 'unknown' })).toEqual([])
+  })
+})

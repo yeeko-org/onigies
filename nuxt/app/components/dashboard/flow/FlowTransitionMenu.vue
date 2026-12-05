@@ -30,5 +30,6 @@ const emit = defineEmits(['select'])
         </v-icon>
       </template>
     </v-list-item>
+    <slot name="append" />
   </v-list>
 </template>

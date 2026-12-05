@@ -26,16 +26,28 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
   const rootBlocked = () => options.root
     ? flowStore.getRootNotInTurn(toValue(options.root)) : []
 
+  // Lo que las entry_rules necesitan saber además del objeto: el modelo,
+  // la raíz (p. ej. el status del eje) y los hijos anidados.
+  const ruleContext = () => ({
+    modelName: toValue(modelName),
+    root: options.root ? toValue(options.root) : record.value,
+    children: flowStore.childrenOf(record.value, toValue(modelName)),
+  })
+  const entryRules = (t) => runEntryRules(
+    t.entry_rules, record.value, ruleContext())
+
   // Cada transición viaja con `blocked` (motivos de la raíz, entry_rules y
   // regla de hijos) para que el menú pre-deshabilite las que fallarán;
   // onSelect re-valida por si el estado cambió entre el render y el clic.
+  // Las que una regla declara ajenas a este objeto no se ofrecen.
   const transitions = computed(() => flowStore.getAvailableTransitions(
     record.value?.status, toValue(appLabel), toValue(modelName))
-    .map((t) => {
-      const { missing } = runEntryRules(t.entry_rules, record.value)
+    .map((t) => ({ t, rules: entryRules(t) }))
+    .filter(({ rules }) => !rules.hidden)
+    .map(({ t, rules }) => {
       const childMissing = flowStore.getChildrenNotReady(
         record.value, t, toValue(modelName))
-      const blocked = [...rootBlocked(), ...missing, ...childMissing]
+      const blocked = [...rootBlocked(), ...rules.missing, ...childMissing]
       return blocked.length ? { ...t, blocked } : t
     }))
   const hasActions = computed(() => transitions.value.length > 0)
@@ -72,7 +84,7 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
       block(`Aún no puedes pasar a "${verb}"`, rootMissing)
       return null
     }
-    const { ok, missing } = runEntryRules(t.entry_rules, record.value)
+    const { ok, missing } = entryRules(t)
     if (!ok) {
       block(`Aún no puedes pasar a "${verb}"`, missing)
       return null

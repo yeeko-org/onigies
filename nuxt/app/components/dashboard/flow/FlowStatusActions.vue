@@ -32,6 +32,10 @@ const props = defineProps({
   variant: { type: String, default: 'elevated' },
   // 'box' | 'tooltip': dónde va el hint del status.
   hint: { type: String, default: 'box' },
+  // Acciones de dominio que no son transiciones del grafo (p. ej. iniciar
+  // la dictaminación final del eje): van al final del mismo menú, tras un
+  // divisor. Cada una `{ key, title, subtitle, icon, color, onSelect }`.
+  extraActions: { type: Array, default: () => [] },
 })
 
 // Registro completo (con status y flow_events): única fuente del display, el
@@ -69,6 +73,8 @@ const describedBy = computed(() => (inTooltip.value ? hintId : undefined))
 const actions = props.actions || useFlowActions(
   record, () => props.appLabel, () => props.modelName)
 const { sending, transitions, hasActions, onSelect } = actions
+const hasMenu = computed(
+  () => hasActions.value || props.extraActions.length > 0)
 
 // La válvula de admin solo existe sobre descendientes: el kernel expone la
 // raíz que le dio el consumidor.
@@ -81,7 +87,7 @@ const adminSize = computed(
   <div v-if="st">
     <div class="d-inline-flex align-center ga-1">
       <!-- Con acciones: el chip es activador del menú de transiciones. -->
-      <v-menu v-if="hasActions" location="bottom start">
+      <v-menu v-if="hasMenu" location="bottom start">
         <template #activator="{ props: menuProps }">
           <FlowStatusChip
             v-bind="menuProps"
@@ -110,7 +116,25 @@ const adminSize = computed(
         <FlowTransitionMenu
           :transitions="transitions"
           @select="onSelect"
-        />
+        >
+          <template v-if="extraActions.length" #append>
+            <v-divider v-if="transitions.length" class="my-1" />
+            <v-list-item
+              v-for="item in extraActions"
+              :key="item.key"
+              :title="item.title"
+              :subtitle="item.subtitle"
+              :data-testid="`flow-extra-${item.key}`"
+              @click="item.onSelect()"
+            >
+              <template #prepend>
+                <v-icon :color="item.color || 'primary'">
+                  {{ item.icon || 'arrow_forward' }}
+                </v-icon>
+              </template>
+            </v-list-item>
+          </template>
+        </FlowTransitionMenu>
       </v-menu>
 
       <!-- Sin acciones: solo display, reusando el mismo chip. -->

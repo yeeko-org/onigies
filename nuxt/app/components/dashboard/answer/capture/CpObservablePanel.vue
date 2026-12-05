@@ -11,6 +11,12 @@
  * Con `review` (dashboard) la respuesta inicial y los grupos son de solo
  * lectura y el módulo de estatus se muestra aunque la compuerta de
  * respuesta esté cerrada: esa compuerta solo detiene a la IES.
+ *
+ * La respuesta inicial es `init_answer` (Sí / Parcialmente / No);
+ * «Parcialmente» sigue la rama del «Sí» (`value` derivado del servidor).
+ * En la dictaminación final el observable y sus grupos se resuelven aunque
+ * la IES no haya respondido la pregunta inicial: ahí no hay consulta
+ * previa.
  */
 import { useAuthStore } from '~/store/auth.js'
 import { useMainStore } from '~/store/index.js'
@@ -54,9 +60,26 @@ const { types_by_name } = useQuestionTypes()
 
 const instrument = computed(() => observable.value.observable_full || {})
 const groups = computed(() => observable.value.group_responses || [])
-const answered = computed(() => observable.value.value !== null
-  && observable.value.value !== undefined)
+// «Sí» o «Parcialmente»: el servidor deriva `value` y manda la rama.
 const answeredYes = computed(() => observable.value.value === true)
+// En la fase (status `ruling_editable`) los grupos se resuelven aunque no
+// haya respuesta inicial.
+const inPhase = computed(
+  () => !!flowStore.getStatus(observable.value.status)?.ruling_editable)
+const showGroups = computed(() => answeredYes.value || inPhase.value)
+// La revisión fija el dictamen junto a lo declarado: dos columnas más el
+// select no caben en la columna de captura.
+const wide = computed(() => groups.value.some((g) => {
+  const st = flowStore.getStatus(g.status)
+  return (authStore.is_reviewer && st?.ruling_editable)
+    || g.ruling?.has_rulings
+}))
+
+const INIT_OPTIONS = [
+  { value: 'yes', text: 'Sí' },
+  { value: 'partial', text: 'Parcialmente' },
+  { value: 'no', text: 'No' },
+]
 
 // Mismo ancho que el título del observable en el dashboard
 // (ObservableHeader): dos renglones y el resto en el tooltip.
@@ -66,13 +89,14 @@ const TITLE_WIDTH = 520
 // respuestas implican (Sin la medida / Por iniciar): el catálogo manda, así
 // el ícono y los chips cambian juntos si cambia la paleta.
 const INIT_ICONS = {
-  true: { icon: 'toggle_on', label: 'Sí' },
-  false: { icon: 'toggle_off', status: 'cp_not_present', label: 'No' },
+  yes: { icon: 'toggle_on', label: 'Sí' },
+  partial: { icon: 'contrast', label: 'Parcialmente' },
+  no: { icon: 'toggle_off', status: 'cp_not_present', label: 'No' },
   null: { icon: 'pending', status: 'cp_pre_start', label: 'Sin responder' },
 }
 const initIcon = computed(() => {
-  const item = INIT_ICONS[
-    answered.value ? String(observable.value.value) : 'null']
+  const item = INIT_ICONS[observable.value.init_answer || 'null']
+    || INIT_ICONS.null
   const color = item.status
     ? flowStore.getStatus(item.status)?.color || 'grey'
     : 'accent'
@@ -109,11 +133,11 @@ const initDisabled = computed(
 async function onInitChange(value) {
   // Volver a «sin responder» no se ofrece.
   if (value === null || value === undefined) return
-  if (value === observable.value.value) return
+  if (value === observable.value.init_answer) return
   savingInit.value = true
   try {
     const res = await mainStore.patchSimple(
-      ['observable_response', observable.value.id, { value }],
+      ['observable_response', observable.value.id, { init_answer: value }],
       'No se pudo guardar la respuesta')
     if (res.errors) return
     applyObservableState(observable.value, res.data)
@@ -198,15 +222,18 @@ const previewTypes = computed(() => groups.value.map((g) => ({
     </v-expansion-panel-title>
 
     <v-expansion-panel-text>
-      <div class="cp-column">
+      <div class="cp-column" :class="{ 'cp-column--wide': wide }">
         <div class="d-flex align-start flex-wrap ga-6 mb-4">
           <div class="cp-init">
             <YesNoRadio
-              :model-value="answered ? observable.value : null"
+              :model-value="observable.init_answer ?? null"
+              :options="INIT_OPTIONS"
+              :radios-width="300"
               :label="instrument.init_question"
               label-class="text-body-1 font-weight-medium"
               :readonly="!canAnswer"
               :disabled="initDisabled"
+              empty-text="Sin respuesta"
               @update:model-value="onInitChange"
             >
               <template #append>
@@ -228,7 +255,7 @@ const previewTypes = computed(() => groups.value.map((g) => ({
             </div>
           </div>
           <div
-            v-if="answeredYes"
+            v-if="showGroups"
             class="cp-status-slot"
             :class="{ 'cp-status-slot--offer': highlight }"
           >
@@ -245,7 +272,7 @@ const previewTypes = computed(() => groups.value.map((g) => ({
         </div>
 
         <v-card
-          v-if="!answeredYes"
+          v-if="!showGroups"
           variant="flat"
           border
           class="d-flex align-center flex-wrap ga-4 px-4 py-2 mb-4"
@@ -271,7 +298,7 @@ const previewTypes = computed(() => groups.value.map((g) => ({
           </v-btn>
         </v-card>
 
-        <template v-if="answeredYes || showPreview">
+        <template v-if="showGroups || showPreview">
           <CpGroupCard
             v-for="(group, index) in groups"
             :key="group.id"
@@ -282,7 +309,7 @@ const previewTypes = computed(() => groups.value.map((g) => ({
             :gen-denominators="genDenominators"
             :capture-open="captureOpen"
             :review="review"
-            :preview="!answeredYes"
+            :preview="!showGroups"
             @saved="onGroupSaved"
             @transitioned="onGroupTransitioned"
           />
@@ -299,6 +326,9 @@ const previewTypes = computed(() => groups.value.map((g) => ({
    la pregunta y sus radios quedarían a media pantalla de distancia. */
 .cp-column {
   max-width: 900px;
+}
+.cp-column--wide {
+  max-width: none;
 }
 .cp-init {
   flex: 1 1 0;

@@ -11,6 +11,10 @@
  *
  * `options` permite escalas propias con la misma forma (p. ej. las opciones
  * globales de A, cuyos valores son ids); llegan ya en el orden a pintar.
+ *
+ * `emptyText`: lo que se lee en lugar de los radios cuando la pregunta es de
+ * solo lectura y no tiene respuesta (no cuando está apagada: ahí todavía no
+ * se puede responder).
  */
 const props = defineProps({
   label: { type: String, default: '' },
@@ -26,9 +30,13 @@ const props = defineProps({
   labelClass: { type: String, default: 'text-body-2' },
   labelWidth: { type: Number, default: 560 },
   radiosWidth: { type: Number, default: 180 },
+  emptyText: { type: String, default: '' },
 })
 
 const value = defineModel({ type: [Boolean, Number, String], default: null })
+
+const showEmpty = computed(() => !!props.emptyText && props.readonly
+  && !props.disabled && (value.value === null || value.value === undefined))
 </script>
 
 <template>
@@ -40,7 +48,15 @@ const value = defineModel({ type: [Boolean, Number, String], default: null })
     >
       <slot name="label">{{ label }}</slot>
     </div>
+    <div
+      v-if="showEmpty"
+      class="yes-no__radios yes-no__empty text-body-2 text-grey-darken-2"
+      :style="{ flexBasis: `${radiosWidth}px`, width: `${radiosWidth}px` }"
+    >
+      {{ emptyText }}
+    </div>
     <v-radio-group
+      v-else
       v-model="value"
       :readonly="readonly"
       :disabled="disabled"

@@ -57,11 +57,17 @@ class BaseObjectPermission(BaseReadOnlyPermission):
 
 
 class IsFullEditorOrReadOnly(BaseReadOnlyPermission):
+    # The catalog UI shows `detail` as is.
+    message = 'Solo la revisión puede modificar este catálogo.'
+
     def has_write_permission(self, request, view):
         return request.user.is_reviewer
 
 
 class IsAdminOrReadOnly(BaseReadOnlyPermission):
+    message = ('Solo una cuenta de administración puede modificar este '
+               'catálogo.')
+
     def has_write_permission(self, request, view):
         return request.user.is_admin
 

@@ -250,39 +250,52 @@ describe('getRootNotInTurn', () => {
   })
 })
 
-describe('entry rules: axis_without_rulings', () => {
-  const ctxOf = (flow, root) => ({ modelName: 'groupresponse', root,
-    statusOf: flow.getStatus, children: [] })
-  const axisWith = (group) => ({ status: 'cp_voluntary_readjust',
-    observable_responses: [{ status: 'cp_voluntary_readjust',
+describe('entry rules: nothing_ruled_in_axis', () => {
+  const ctxOf = (root) => ({ modelName: 'groupresponse', root,
+    children: [] })
+  const axisWith = (group) => ({ status: 'cp_in_review',
+    observable_responses: [{ status: 'cp_completed',
       group_responses: [group] }] })
 
   it('lets an approved-only axis return to the institution', () => {
-    const { flow } = setupFlowStore({ user: USERS.reviewer })
+    setupFlowStore({ user: USERS.reviewer })
     const group = { status: 'cp_voluntary_readjust',
       ruling: { has_rulings: false } }
-    const res = runEntryRules(['axis_without_rulings'], group,
-      ctxOf(flow, axisWith(group)))
+    const res = runEntryRules(['nothing_ruled_in_axis'], group,
+      ctxOf(axisWith(group)))
     expect(res.ok).toBe(true)
   })
 
-  it('refuses when any group keeps a ruling', () => {
-    const { flow } = setupFlowStore({ user: USERS.reviewer })
-    const group = { status: 'cp_voluntary_readjust',
-      ruling: { has_rulings: true } }
-    const res = runEntryRules(['axis_without_rulings'], group,
-      ctxOf(flow, axisWith(group)))
-    expect(res.missing).toEqual([CP_RULE_MESSAGES.AXIS_HAS_RULINGS])
+  it('a ruling kept by a reverted phase does not block the return', () => {
+    setupFlowStore({ user: USERS.reviewer })
+    const group = { status: 'cp_completed', ruling: { has_rulings: true } }
+    const res = runEntryRules(['nothing_ruled_in_axis'], group,
+      ctxOf(axisWith(group)))
+    expect(res.ok).toBe(true)
   })
 
   it('refuses when anything in the axis is resolved by ruling', () => {
-    const { flow } = setupFlowStore({ user: USERS.reviewer })
+    setupFlowStore({ user: USERS.reviewer })
     const axis = axisWith({ status: 'cp_ruled' })
-    const res = runEntryRules(['axis_without_rulings'], axis,
-      { ...ctxOf(flow, axis), modelName: 'axisvalue' })
-    expect(res.ok).toBe(false)
+    const res = runEntryRules(['nothing_ruled_in_axis'], axis,
+      { ...ctxOf(axis), modelName: 'axisvalue' })
+    expect(res.missing).toEqual([CP_RULE_MESSAGES.AXIS_HAS_RULED])
   })
 })
+
+describe('entry rules: reopen_approved_group reads the axis from the store',
+  () => {
+    it('an approved group reopens only with the axis in adjustment', () => {
+      setupFlowStore({ user: USERS.ies })
+      const group = { status: 'cp_approved' }
+      const inRound = runEntryRules(['reopen_approved_group'], group,
+        { modelName: 'groupresponse', root: { status: 'cp_need_changes' } })
+      expect(inRound.ok).toBe(true)
+      const closed = runEntryRules(['reopen_approved_group'], group,
+        { modelName: 'groupresponse', root: { status: 'cp_approved' } })
+      expect(closed.missing).toEqual([CP_RULE_MESSAGES.REOPEN_AXIS_CLOSED])
+    })
+  })
 
 describe('entry rules: has_active_practice', () => {
   const ctx = (children) => ({ modelName: 'goodpracticepackage', children })
@@ -291,6 +304,11 @@ describe('entry rules: has_active_practice', () => {
     const res = runEntryRules(['has_active_practice'], {},
       ctx([{ status: 'bp_discarded' }]))
     expect(res.missing).toEqual([BP_RULE_MESSAGES.NO_ACTIVE_PRACTICE])
+  })
+
+  it('the resend carries the rule too', () => {
+    expect(seedCatalog().bp_resent.entry_rules)
+      .toContain('has_active_practice')
   })
 
   it('accepts one practice that is not discarded', () => {

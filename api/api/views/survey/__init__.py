@@ -61,7 +61,8 @@ class SurveyViewSet(BaseGenericViewSet):
         if user.is_anonymous:
             return qs.none()
         if self.action == 'retrieve':
-            qs = qs.select_related('general_package').prefetch_related(
+            qs = qs.select_related(
+                'general_package__status').prefetch_related(
                 group_responses_prefetch('general_package__'),
                 'general_package__flow_events__user',
                 'general_package__flow_events__attachments',
@@ -69,7 +70,8 @@ class SurveyViewSet(BaseGenericViewSet):
         elif self.action == 'list':
             # El renglón colapsado solo pinta status y avance: dos
             # queries fijas para toda la página, no una por survey.
-            qs = qs.select_related('general_package').prefetch_related(
+            qs = qs.select_related(
+                'general_package__status').prefetch_related(
                 brief_group_responses_prefetch('general_package__'))
         if user.is_reviewer:
             return qs
@@ -100,7 +102,7 @@ class GeneralPackageViewSet(BaseGenericViewSet):
     permission_classes = [
         IsAuthenticated, IsFlowInstitutionOwnerOrReviewer]
     queryset = GeneralPackage.objects.all().select_related(
-        'survey__institution', 'survey__period').prefetch_related(
+        'survey__institution', 'survey__period', 'status').prefetch_related(
             group_responses_prefetch(),
             'flow_events__user', 'flow_events__attachments')
     serializer_class = GeneralPackageFullSerializer

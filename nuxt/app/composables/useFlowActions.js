@@ -35,7 +35,6 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
     modelName: toValue(modelName),
     root: options.root ? toValue(options.root) : record.value,
     children: flowStore.childrenOf(record.value, toValue(modelName)),
-    statusOf: flowStore.getStatus,
   })
   const entryRules = (t) => runEntryRules(
     t.entry_rules, record.value, ruleContext())

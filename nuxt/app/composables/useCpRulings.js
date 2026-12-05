@@ -19,7 +19,8 @@ const NUMBER_DELAY_MS = 800
  *   y el eje en su turno (gemelo de `user_can_edit_rulings`).
  * - `mode` 'view': fuera de eso, cuando el grupo trae algún dictamen
  *   visible (`ruling.has_rulings`). A la IES el servidor se lo manda
- *   siempre que el grupo esté fuera de la fase (`rulings_visible`).
+ *   fuera de la fase y solo si el grupo llegó alguna vez a «Resuelto por
+ *   dictamen» (`rulings_visible`); si no, `ruling` llega nulo.
  * - null: la captura de siempre.
  *
  * Cada control guarda solo su fila (PATCH con una fila y solo el campo

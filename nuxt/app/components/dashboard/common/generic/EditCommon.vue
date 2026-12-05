@@ -11,8 +11,16 @@ import AlertInfo from "~/components/dashboard/common/utils/AlertInfo.vue";
 const mainStore = useMainStore()
 const dashboardStore = useDashboardStore()
 import { saveElement, deleteElement } from "~/composables/save_elements.js";
+import { useApiError } from "~/composables/useApiError.js";
 const { schemas } = storeToRefs(mainStore)
 const { showSnackbar } = dashboardStore
+const { extractMessage } = useApiError()
+
+// Un rechazo con `detail` (un 403 de permisos, la compuerta del
+// cuestionario) se lee como frase; los errores por campo siguen como
+// llegan, con el nombre de cada campo.
+const errorText = (data) => (data?.detail !== undefined
+  ? extractMessage({ response: { data } }) : data)
 
 const props = defineProps({
   collection_data: {
@@ -62,7 +70,7 @@ async function saveRecord() {
   saving.value = true
   saveElement(final_collection_data.value, full_main.value).then((res) => {
     if (res.errors) {
-      errors.value = res.errors
+      errors.value = errorText(res.errors)
       saving.value = false
       return
     }
@@ -95,9 +103,9 @@ function deleteRecord() {
         // const error_msg = "No se pudo eliminar el registro si tiene datos relacionados"
         // errors.value = `${error_msg}: \n${
         //   JSON.stringify(res.errors.report_data)}`
-        let error_msg = "No se pudo eliminar el registro:\n"
-        error_msg += JSON.stringify(res.errors)
-        errors.value = error_msg
+        const detail = errorText(res.errors)
+        errors.value = "No se pudo eliminar el registro:\n" + (
+          typeof detail === 'string' ? detail : JSON.stringify(detail))
         deleting.value = false
         dialog_delete.value = false
         return

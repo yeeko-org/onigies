@@ -13,12 +13,13 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from answer.final_ruling import start_final_ruling
-from answer.flow_rules import AXIS_HAS_RULINGS
+from answer.final_ruling import revert_final_ruling, start_final_ruling
+from answer.flow_rules import AXIS_HAS_RULED
 from answer.models import (
     AResponse, GroupResponse, ObservableResponse, SpecialResponse)
 from answer.services import (
-    CLOSED_AXIS_MESSAGE, InitValueError, set_init_value)
+    CLOSED_AXIS_MESSAGE, OBSERVABLE_REVIEWED_MESSAGE, InitValueError,
+    set_init_value)
 from flow.models import Status
 from flow.permissions import user_can_edit_flow_content
 from flow.seed import seed_flow
@@ -74,6 +75,8 @@ class DeadEndTestCase(APITestCase):
             'ies', password='x', institution=institution)
         cls.reviewer = User.objects.create_user(
             'rev', password='x', reviewer=True)
+        cls.admin = User.objects.create_user(
+            'adm', password='x', is_staff=True)
 
     def setUp(self):
         self.axis = AxisValue.objects.get(survey=self.survey)
@@ -179,7 +182,7 @@ class AuditDeadEndTests(DeadEndTestCase):
         self.go(self.ies, self.gs, 'cp_voluntary_readjust', 'Corregir.')
         self.assertEqual(
             self.errors(self.reviewer, self.gs, 'cp_need_changes'),
-            [AXIS_HAS_RULINGS])
+            [AXIS_HAS_RULED])
         self.go(self.reviewer, self.gs, 'cp_approved')
         self.go(self.reviewer, self.o1, 'cp_ruled', 'Se mantiene.')
         self.go(self.reviewer, self.axis, 'cp_ruled', 'Se mantiene.')
@@ -252,3 +255,138 @@ class SaveStatusTests(DeadEndTestCase):
         self.assertEqual(data['observable_status'], 'cp_filling')
         self.assertEqual(data['axis_status'], 'cp_filling')
         self.assertEqual(self.gs.status_id, 'cp_completed')
+
+
+class AuditRun2Tests(DeadEndTestCase):
+    """Segunda corrida de la auditoría (2026-12-05), con las
+    reproducciones del motor real de `api/.claude/seed-audit/test_repro2.py`:
+    la revisión preliminar solo del observable, el dictamen suelto que
+    deja una reversión y el «No» con el observable ya revisado."""
+
+    def patch_a(self, group, question, option) -> dict:
+        self.client.force_authenticate(self.ies)
+        url = reverse('group_response-detail', args=[group.pk])
+        response = self.client.patch(url, {'a_responses': [
+            {'question': question.pk, 'selected_option': option.pk}]},
+            format='json')
+        self.client.force_authenticate(None)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.fresh()
+        return response.json()
+
+    def preliminary_o1(self):
+        """O1 pide revisión preliminar con el bloque A completado y el
+        especial pospuesto; O2 «No»."""
+        set_init_value(self.ies, self.o1, 'yes')
+        set_init_value(self.ies, self.o2, 'no')
+        self.fill(special=False)
+        self.go(self.ies, self.ga, 'cp_completed')
+        self.go(self.ies, self.gs, 'cp_postponed')
+        self.go(self.ies, self.o1, 'cp_partial', 'Lo demás después.')
+
+    def test_preliminary_is_only_for_the_observable(self):
+        """N1: un bloque ya no entra a la revisión preliminar, y editar
+        un bloque de un observable que la pidió cancela la solicitud, así
+        que el eje no viaja con un bloque en captura."""
+        self.preliminary_o1()
+        self.assertTrue(self.errors(self.ies, self.ga, 'cp_partial'))
+        self.patch_a(self.ga, self.aq1, self.no)
+        self.assertEqual((self.o1.status_id, self.ga.status_id),
+                         ('cp_filling', 'cp_filling'))
+        self.assertTrue(self.errors(self.ies, self.axis, 'cp_sent'))
+
+    def test_preliminary_review_has_its_exits(self):
+        """N1, del lado de la revisión: con el eje enviado, aprueba lo
+        entregado (lo pospuesto sigue pendiente) y devuelve el eje."""
+        self.preliminary_o1()
+        self.go(self.ies, self.axis, 'cp_sent')
+        self.go(self.reviewer, self.axis, 'cp_in_review')
+        self.go(self.reviewer, self.ga, 'cp_approved')
+        self.go(self.reviewer, self.o1, 'cp_partial_approved')
+        self.assertEqual(
+            self.errors(self.reviewer, self.axis, 'cp_need_changes'), [])
+
+    def revert_with_a_stray_ruling(self, group):
+        start_final_ruling(self.reviewer, self.axis, 'Probamos.')
+        AResponse.objects.filter(group_response=group).update(
+            final_option=self.no)
+        revert_final_ruling(self.admin, self.axis, 'Fue un error.')
+        self.fresh()
+
+    def test_stray_ruling_does_not_block_the_return(self):
+        """N2a: el dictamen que conserva una reversión no resolvió nada;
+        con el eje enviado otra vez, la revisión devuelve a la IES."""
+        set_init_value(self.ies, self.o1, 'no')
+        set_init_value(self.ies, self.o2, 'yes')
+        self.patch_a(self.g2, self.aq2, self.yes)
+        self.revert_with_a_stray_ruling(self.g2)
+        self.go(self.ies, self.g2, 'cp_completed')
+        self.go(self.ies, self.o2, 'cp_completed')
+        self.go(self.ies, self.axis, 'cp_sent')
+        self.go(self.reviewer, self.axis, 'cp_in_review')
+        for obj in (self.g2, self.o2, self.axis):
+            self.assertEqual(
+                self.errors(self.reviewer, obj, 'cp_need_changes'), [])
+            self.go(self.reviewer, obj, 'cp_need_changes', 'Corrige.')
+
+    def test_stray_ruling_does_not_block_a_readjust(self):
+        """N2b: un reajuste que la revisión devolvía, interrumpido por una
+        dictaminación revertida, se sigue devolviendo."""
+        set_init_value(self.ies, self.o1, 'no')
+        set_init_value(self.ies, self.o2, 'yes')
+        self.patch_a(self.g2, self.aq2, self.yes)
+        self.go(self.ies, self.g2, 'cp_completed')
+        self.go(self.ies, self.o2, 'cp_completed')
+        self.go(self.ies, self.axis, 'cp_sent')
+        self.go(self.reviewer, self.axis, 'cp_in_review')
+        for obj in (self.g2, self.o2, self.axis):
+            self.go(self.reviewer, obj, 'cp_approved')
+        self.go(self.ies, self.g2, 'cp_voluntary_readjust', 'Corregir.')
+        self.go(self.reviewer, self.g2, 'cp_need_changes', 'Corrige.')
+        self.revert_with_a_stray_ruling(self.g2)
+        self.assertEqual(self.o2.status_id, 'cp_voluntary_readjust')
+        self.go(self.reviewer, self.o2, 'cp_need_changes', 'Corrige.')
+        self.go(self.reviewer, self.axis, 'cp_need_changes', 'Corrige.')
+        self.assertEqual(self.axis.status_id, 'cp_need_changes')
+
+    def test_no_refused_by_the_observable_own_review(self):
+        """Residual del «No»: el observable ya revisado («Preliminar
+        aprobado») con su bloque marcado otra vez «Completado» —el estado
+        que dejaron los bloques en revisión preliminar— ya no se niega."""
+        set_init_value(self.ies, self.o1, 'no')
+        set_init_value(self.ies, self.o2, 'yes')
+        self.patch_a(self.g2, self.aq2, self.yes)
+        self.go(self.ies, self.g2, 'cp_completed')
+        self.go(self.ies, self.o2, 'cp_partial', 'Revisen esto.')
+        self.go(self.ies, self.axis, 'cp_sent')
+        self.go(self.reviewer, self.axis, 'cp_in_review')
+        self.go(self.reviewer, self.g2, 'cp_approved')
+        self.go(self.reviewer, self.o2, 'cp_partial_approved')
+        self.go(self.reviewer, self.axis, 'cp_need_changes', 'Sigue.')
+        GroupResponse.objects.filter(pk=self.g2.pk).update(
+            status_id='cp_completed')
+        with self.assertRaises(InitValueError) as ctx:
+            set_init_value(self.ies, self.o2, 'no')
+        self.assertEqual(ctx.exception.args[0], [OBSERVABLE_REVIEWED_MESSAGE])
+        self.o2.refresh_from_db()
+        self.assertEqual(self.o2.status_id, 'cp_partial_approved')
+
+    def test_ruled_group_shows_its_rulings_after_a_readjust(self):
+        """Punto 4: lo formalizado sigue visible para la IES fuera de la
+        fase (el grupo llegó a «Resuelto por dictamen»)."""
+        set_init_value(self.ies, self.o1, 'no')
+        set_init_value(self.ies, self.o2, 'yes')
+        self.patch_a(self.g2, self.aq2, self.yes)
+        start_final_ruling(self.reviewer, self.axis, 'Cerramos.')
+        AResponse.objects.filter(group_response=self.g2).update(
+            final_option=self.no)
+        self.go(self.reviewer, self.g2, 'cp_ruled', 'Valor final.')
+        self.go(self.reviewer, self.o2, 'cp_ruled', 'Dictamen.')
+        self.go(self.reviewer, self.axis, 'cp_ruled', 'Dictamen.')
+        self.go(self.ies, self.g2, 'cp_voluntary_readjust', 'Corregir.')
+        self.client.force_authenticate(self.ies)
+        data = self.client.get(
+            reverse('group_response-detail', args=[self.g2.pk])).json()
+        self.assertEqual(data['a_responses'][0]['final_option'],
+                         self.no.pk)
+        self.assertTrue(data['ruling']['has_rulings'])

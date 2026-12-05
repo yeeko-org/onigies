@@ -27,6 +27,6 @@ class InstitutionSchema(CatalogSchema):
 class PeriodSchema(CatalogSchema):
     model = Period
     level = "category_subtype"      # name/plural via Meta.verbose_name
-    # Lo edita la revisión desde el dashboard (el default es admin).
-    permission = "editor"
+    # Solo administración (el default): sus fechas abren y cierran la
+    # captura de todas las IES.
     filter_group_key = "periods"

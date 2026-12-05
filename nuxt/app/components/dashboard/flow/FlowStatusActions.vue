@@ -48,15 +48,23 @@ const st = computed(() => flowStore.getStatus(record.value?.status))
 
 // Presentación del hint según a quién le habla: 'mine' = es tu turno
 // (hint, énfasis accent), 'theirs' = espera al otro rol (hint_wait, gris),
-// 'terminal' = cerrado (hint neutro, tenue). Null = sin hint que mostrar.
+// 'terminal' = cerrado (hint neutro, tenue). Un status público también es
+// un cierre (aprobado, resuelto por dictamen): aunque tenga rol para pedir
+// un reajuste, no es trabajo pendiente y no lleva «Te toca»; su texto
+// sigue siendo el del rol de quien lo ve. Null = sin hint que mostrar.
+const isMine = computed(() => !!st.value?.role
+  && st.value.role === authStore.flow_role)
+const hintText = computed(() => {
+  if (!st.value) return null
+  if (!st.value.role || isMine.value) return st.value.hint
+  return st.value.hint_wait || st.value.hint
+})
 const hintMode = computed(() => {
   if (!st.value) return null
-  if (!st.value.role) return st.value.hint ? 'terminal' : null
-  return st.value.role === authStore.flow_role ? 'mine' : 'theirs'
+  if (!st.value.role || st.value.is_public)
+    return hintText.value ? 'terminal' : null
+  return isMine.value ? 'mine' : 'theirs'
 })
-const hintText = computed(() => hintMode.value === 'theirs'
-  ? (st.value.hint_wait || st.value.hint)
-  : st.value?.hint)
 const hintWho = computed(() => {
   if (hintMode.value === 'mine') return 'Te toca'
   return st.value?.role === 'reviewer'

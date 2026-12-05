@@ -363,8 +363,9 @@ function offerAxisStep() {
           data-testid="cp-review-queue"
         >
           <v-icon size="18" start>schedule</v-icon>
-          {{ reviewQueue.observables }} completados por la institución, eje
-          sin enviar
+          {{ reviewQueue.observables }}
+          {{ reviewQueue.observables === 1 ? 'completado' : 'completados' }}
+          por la institución, eje sin enviar
         </span>
         <span
           v-else-if="review"
@@ -381,7 +382,8 @@ function offerAxisStep() {
           {{ reviewQueue.groups === 1 ? 'grupo' : 'grupos' }}
         </span>
         <span v-else class="text-body-2 text-grey-darken-1 mr-2">
-          {{ progress.resolved }}/{{ progress.total }} observables sin
+          {{ progress.resolved }}/{{ progress.total }}
+          {{ progress.total === 1 ? 'observable' : 'observables' }} sin
           captura pendiente
         </span>
         <CpStatusCounts :counts="byStatus" />

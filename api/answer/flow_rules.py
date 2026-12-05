@@ -16,10 +16,9 @@ Gemelas en `nuxt/app/composables/flowRules.js`, con los mismos nombres y
 textos.
 """
 from answer.rulings import (
-    NO_RULING_MESSAGE, axis_has_rulings, group_has_ruling, ruling_errors)
+    NO_RULING_MESSAGE, RULED, group_has_ruling, ruling_errors)
 
 APPROVED = 'cp_approved'
-RULED = 'cp_ruled'
 
 READJUST_GROUP_ONLY = (
     'El reajuste se solicita sobre cada bloque de preguntas; el '
@@ -38,10 +37,10 @@ REOPEN_AXIS_CLOSED = (
 NO_RULED_CHILD = (
     'Para resolver por dictamen hace falta al menos un elemento resuelto '
     'por dictamen; si todo se aprobó, usa «Aprobar».')
-AXIS_HAS_RULINGS = (
-    'Este eje tiene respuestas resueltas por dictamen o con un valor '
-    'final fijado: ya no se devuelve a la institución. Mantén el cierre '
-    'o inicia de nuevo la dictaminación final para corregirlo.')
+AXIS_HAS_RULED = (
+    'Este eje tiene respuestas resueltas por dictamen: ya no se devuelve '
+    'a la institución. Mantén el cierre o inicia de nuevo la '
+    'dictaminación final para corregirlo.')
 
 
 def _is_group(obj) -> bool:
@@ -90,11 +89,12 @@ def reopen_approved_group(obj) -> list[str]:
     return []
 
 
-def axis_without_rulings(obj) -> list[str]:
+def nothing_ruled_in_axis(obj) -> list[str]:
     """`cp_need_changes`: tras un cierre por dictamen nada vuelve a la
-    IES. Se rechaza en eje, observable y grupo cuando el eje tiene algo
-    resuelto por dictamen o algún grupo con dictamen guardado; un eje
-    cerrado como «Aprobado» sin dictámenes conserva su reajuste."""
+    IES. Se rechaza en eje, observable y grupo cuando algo del eje está
+    resuelto por dictamen. Cuenta solo lo resuelto: el dictamen guardado
+    en un grupo que nunca llegó a resolverse (lo que deja una reversión
+    de la fase) no lo es, y con él la revisión sí devuelve a la IES."""
     from answer.models import GroupResponse, ObservableResponse
 
     axis = _axis(obj)
@@ -103,9 +103,8 @@ def axis_without_rulings(obj) -> list[str]:
                 axis_value=axis, status_id=RULED).exists()
             or GroupResponse.objects.filter(
                 observable_response__axis_value=axis,
-                status_id=RULED).exists()
-            or axis_has_rulings(axis)):
-        return [AXIS_HAS_RULINGS]
+                status_id=RULED).exists()):
+        return [AXIS_HAS_RULED]
     return []
 
 

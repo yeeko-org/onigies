@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.core.mail import get_connection, EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -20,7 +21,15 @@ def get_default_profile():
 
 
 def build_connection(profile: EmailProfile):
-    """Build a Django SMTP connection from an EmailProfile."""
+    """Build a Django SMTP connection from an EmailProfile.
+
+    With `settings.EMAIL_SEND_REAL` off (any environment but production,
+    unless it is turned on) the profile is ignored and the connection is
+    `settings.EMAIL_BACKEND`'s: the console outside tests, `locmem`
+    inside them.
+    """
+    if not settings.EMAIL_SEND_REAL:
+        return get_connection()
     return get_connection(
         backend='django.core.mail.backends.smtp.EmailBackend',
         host=profile.get_host(),

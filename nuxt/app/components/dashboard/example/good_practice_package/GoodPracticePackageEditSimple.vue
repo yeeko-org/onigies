@@ -138,7 +138,9 @@ async function refetchPackage() {
         :color="ruledCount === practices.length ? 'success' : 'warning'"
         prepend-icon="gavel"
       >
-        {{ ruledCount }}/{{ practices.length }} prácticas dictaminadas
+        {{ ruledCount }}/{{ practices.length }}
+        {{ practices.length === 1
+          ? 'práctica dictaminada' : 'prácticas dictaminadas' }}
       </v-chip>
     </v-card-text>
 
@@ -148,7 +150,8 @@ async function refetchPackage() {
     <v-card-text>
       <div class="text-subtitle-1 mb-3">
         {{ practices.length
-          ? `${practices.length} buenas prácticas`
+          ? `${practices.length} ${practices.length === 1
+            ? 'buena práctica' : 'buenas prácticas'}`
           : 'Este envío no tiene buenas prácticas registradas' }}
       </div>
       <v-row v-if="practices.length">

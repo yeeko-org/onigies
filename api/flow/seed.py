@@ -72,7 +72,7 @@ S = StatusDef
 # gris azulado = cerrado neutro.
 STATUSES = {
     "bp": [
-        S("bp_draft", "Borrador", "Reabrir participación",
+        S("bp_draft", "Borrador", "Reabrir",
           "En captura. La IES edita libremente y marca cada práctica "
           "como completada antes de enviar el paquete.",
           role="ies", flags={"default", "down", "edit"},
@@ -81,10 +81,10 @@ STATUSES = {
                "completada y envía el paquete a revisión.",
           hint_wait="La institución está capturando sus buenas "
                     "prácticas; aún no envía el paquete.",
-          confirm=("¿Quieres reabrir tu participación en buenas "
-                   "prácticas?",
-                   "Podrás volver a capturar y enviar buenas "
-                   "prácticas mientras el periodo siga abierto.")),
+          confirm=("¿Reabrir lo descartado?",
+                   "Vuelve a «Borrador»: podrás editarlo y enviarlo a "
+                   "revisión con el paquete mientras el periodo siga "
+                   "abierto.")),
         S("bp_completed", "Completada", "Marcar como completada",
           "La IES dio por terminada esta práctica; entrará a revisión "
           "cuando se envíe el paquete.",
@@ -129,6 +129,7 @@ STATUSES = {
           applies=[P], color="indigo", icon="forward_to_inbox",
           priority=78,
           hint="Paquete reenviado con ajustes. Continúa la revisión.",
+          entry_rules=["has_active_practice"],
           hint_wait="Reenviaste el paquete con tus ajustes; la "
                     "revisión está en curso.",
           confirm=("¿Reenviar el paquete a revisión?",
@@ -154,7 +155,7 @@ STATUSES = {
         S("bp_need_changes", "Requiere ajustes", "Solicitar ajustes",
           "La revisión solicitó correcciones para que la IES las "
           "atienda.",
-          role="ies", flags={"comment", "edit"},
+          role="ies", flags={"comment", "edit", "reviewed"},
           applies=[P, GP], color="orange", icon="new_releases",
           priority=90,
           hint="La revisión solicitó correcciones. Ajusta las "
@@ -185,11 +186,12 @@ STATUSES = {
                "siga abierto, puedes reabrirlo para cambiar tu respuesta.",
           hint_wait="La institución lo descartó; no entra a la "
                     "revisión.",
-          confirm=("¿Confirmas que no deseas reportar buenas "
-                   "prácticas?",
-                   "Tu participación quedará cerrada. Mientras el "
-                   "periodo siga abierto, podrás reabrirla y cambiar "
-                   "tu respuesta.")),
+          confirm=("¿Confirmas el descarte?",
+                   "Lo descartado no entra a la revisión: si es el "
+                   "paquete completo, tu institución no reportará buenas "
+                   "prácticas; si es una práctica, el paquete se envía "
+                   "sin ella. Mientras el periodo siga abierto, podrás "
+                   "reabrirlo.")),
     ],
     "cp": [
         S("cp_pre_start", "Por iniciar", None,
@@ -216,8 +218,9 @@ STATUSES = {
           "cuando se envíe el eje.",
           role="reviewer", flags={"edit"},
           applies=[O, G], color="cyan", icon="task_alt", priority=60,
-          hint="Respuesta completada por la IES. Apruébala o "
-               "solicita ajustes cuando el eje esté en revisión.",
+          hint="Respuesta completada por la institución: apruébala "
+               "o solicita ajustes. Si el eje aún no se envía, podrás "
+               "hacerlo cuando la institución lo envíe.",
           hint_wait="Marcaste esta respuesta como completada. Se "
                     "revisará cuando envíes el eje; si la modificas, "
                     "vuelve a «En llenado».",
@@ -252,7 +255,7 @@ STATUSES = {
                "señalamientos y reenvía el eje.",
           hint_wait="En espera de que la institución atienda las "
                     "correcciones solicitadas.",
-          entry_rules=["axis_without_rulings"],
+          entry_rules=["nothing_ruled_in_axis"],
           on_save="cp_in_adjustment"),
         S("cp_in_adjustment", "En ajustes", "Iniciar ajustes",
           "La IES está capturando las correcciones solicitadas.",
@@ -302,47 +305,56 @@ STATUSES = {
         S("cp_voluntary_readjust", "Reajuste solicitado",
           "Solicitar reajuste",
           "La IES pidió reabrir una respuesta ya cerrada (aprobada o "
-          "resuelta por dictamen); la revisión debe autorizarlo.",
+          "resuelta por dictamen); la revisión decide si la devuelve para "
+          "ajustes, mantiene el cierre o corrige el valor final.",
           role="reviewer", flags={"comment", "up", "reviewed"},
           applies=[A, O, G], color="pink", icon="lock_open",
           priority=85,
-          hint="La IES pidió reabrir esta respuesta. Autoriza el "
-               "reajuste solicitando los cambios (bloque, observable y "
-               "eje, en ese orden) o mantén el cierre anterior; si el "
-               "eje tiene algo resuelto por dictamen, no se devuelve: "
-               "mantén el cierre o inicia de nuevo la dictaminación "
-               "final para corregirlo.",
-          hint_wait="Pediste reabrir esta respuesta; la revisión "
-                    "debe autorizar el reajuste.",
+          hint="La IES pidió reabrir esta respuesta. Devuélvela "
+               "solicitando ajustes (bloque, observable y eje, en ese "
+               "orden) o mantén el cierre anterior; si el eje tiene algo "
+               "resuelto por dictamen, no se devuelve: mantén el cierre o "
+               "inicia de nuevo la dictaminación final para corregirlo.",
+          hint_wait="Pediste reabrir esta respuesta. La revisión decidirá "
+                    "si te la devuelve para ajustes, mantiene el cierre o "
+                    "corrige el valor final en una nueva dictaminación.",
           comment_prompt="Explica qué necesitas corregir y por qué "
                          "pides reabrir la respuesta.",
           entry_rules=["readjust_closed_axis"]),
+        # Solo del observable: va a revisión con unos bloques
+        # completados y otros pospuestos, y se revisa con el eje enviado,
+        # como todo lo demás. Modificar uno de sus bloques cancela la
+        # solicitud (`on_save`).
         S("cp_partial", "En revisión preliminar",
           "Pedir revisión preliminar",
-          "La institución pidió que la revisión corrobore las "
-          "respuestas que ya tiene listas mientras termina de capturar "
-          "las demás.",
+          "La institución manda este observable a revisión con unos "
+          "bloques de preguntas completados y otros pospuestos; se "
+          "revisa cuando se envíe el eje.",
           role="reviewer", flags={"comment", "reviewed"},
-          applies=[O, G], color="lime-darken-2", icon="rule",
+          applies=[O], color="lime-darken-2", icon="rule",
           priority=65,
-          hint="La institución pidió una revisión preliminar. "
-               "Corrobora las respuestas listas o solicita ajustes.",
-          hint_wait="Pediste una revisión preliminar; la revisión "
-                    "corroborará las respuestas que señalaste como "
-                    "listas.",
-          comment_prompt="Describe qué respuestas están listas para "
-                         "corroborar y cuáles siguen en captura."),
+          hint="Observable con bloques completados y otros pospuestos. "
+               "Con el eje en revisión, revisa los bloques completados; "
+               "luego aprueba lo entregado o solicita ajustes.",
+          hint_wait="Pediste la revisión preliminar de este observable: "
+                    "sus bloques completados se revisarán cuando envíes "
+                    "el eje. Si modificas uno de sus bloques, la solicitud "
+                    "se cancela y el observable vuelve a «En llenado».",
+          comment_prompt="Explica qué bloques de preguntas están listos y "
+                         "por qué pospones los demás.",
+          on_save="cp_filling"),
         S("cp_partial_approved", "Preliminar aprobado",
           "Aprobar respuestas preliminares",
-          "La revisión aprobó las respuestas preliminares; las demás "
-          "siguen en captura de la institución.",
+          "La revisión aprobó los bloques completados de este observable; "
+          "los pospuestos siguen pendientes de la institución.",
           role="ies", flags={"edit", "reviewed"},
-          applies=[O, G], color="light-green",
+          applies=[O], color="light-green",
           icon="incomplete_circle", priority=55,
-          hint="La revisión aprobó tus respuestas preliminares. "
-               "Completa las que siguen pendientes y envíalas.",
-          hint_wait="En espera de que la institución complete las "
-                    "respuestas pendientes."),
+          hint="La revisión aprobó los bloques completados de este "
+               "observable. Completa los pospuestos y marca el observable "
+               "como completado antes de reenviar el eje.",
+          hint_wait="En espera de que la institución complete los bloques "
+                    "pospuestos de este observable."),
         # Fase extraordinaria por eje (adr-0031). Ninguna arista llega
         # aquí: se entra solo por la acción de dominio
         # (`answer.final_ruling`), que mueve también a los hijos no
@@ -393,7 +405,9 @@ STATUSES = {
                "cerró: nosotras terminamos de resolverlo para que "
                "pueda publicarse la información. Si necesitan modificar "
                "un bloque de preguntas, pueden solicitar su reajuste "
-               "desde el bloque.",
+               "desde el bloque; no se les devolverá para capturarlo de "
+               "nuevo: la revisión mantendrá el cierre o corregirá el "
+               "valor final en una nueva dictaminación.",
           hint_wait="Resuelto por dictamen. La institución puede "
                     "solicitar el reajuste de un bloque de preguntas si "
                     "lo necesita.",
@@ -461,7 +475,7 @@ STATUSES = {
         S("gen_need_changes", "Requiere ajustes", "Solicitar ajustes",
           "La revisión solicitó correcciones para que la IES las "
           "atienda.",
-          role="ies", flags={"comment", "edit"},
+          role="ies", flags={"comment", "edit", "reviewed"},
           applies=[GPK, GEN], color="orange", icon="new_releases",
           priority=90,
           hint="La revisión solicitó correcciones. Ajusta y reenvía "
@@ -534,13 +548,14 @@ NEXT_STATUSES = {
     "cp_filling": ["cp_completed",      # O y G
                    "cp_sent",           # A
                    "cp_postponed",      # O y G
-                   "cp_partial"],       # O y G
+                   "cp_partial"],       # O
     "cp_completed": ["cp_approved", "cp_need_changes"],
     "cp_sent": ["cp_in_review"],
     "cp_in_review": ["cp_approved", "cp_need_changes"],
     "cp_adjusted": ["cp_approved", "cp_need_changes"],
     "cp_resent": ["cp_in_review"],
-    "cp_postponed": ["cp_completed", "cp_partial"],
+    "cp_postponed": ["cp_completed",    # O y G
+                     "cp_partial"],     # O
     # Con el eje cerrado, la IES pide reajuste; con el eje abierto de su
     # lado retoma el grupo sin autorización (entry_rules de cada destino).
     "cp_approved": ["cp_voluntary_readjust",
@@ -587,7 +602,7 @@ VALID_CHILD_STATUSES = {
     # cp_ruled solo vale en el cierre por dictamen: un padre con un hijo
     # resuelto por dictamen no puede quedar «Aprobado» (adr-0031), y un
     # eje con algo resuelto por dictamen ya no vuelve a la IES
-    # (`axis_without_rulings` en cp_need_changes), así que ninguna regla
+    # (`nothing_ruled_in_axis` en cp_need_changes), así que ninguna regla
     # de ronda —las que mueve la IES o la revisión con el eje abierto—
     # llega a ver un hijo así.
     "cp_approved": ["cp_approved", "cp_not_present"],
@@ -597,6 +612,9 @@ VALID_CHILD_STATUSES = {
     # observable: se retoma en otra ronda.
     "cp_adjusted": ["cp_adjusted", "cp_completed", "cp_approved",
                     "cp_postponed", "cp_not_present"],
+    # cp_partial y cp_partial_approved son solo del observable: en las
+    # reglas que comparten eje y observable valen para los observables
+    # del eje, nunca para los bloques.
     "cp_sent": ["cp_completed", "cp_postponed", "cp_partial",
                 "cp_not_present"],
     "cp_resent": ["cp_completed", "cp_adjusted", "cp_approved",
@@ -605,16 +623,16 @@ VALID_CHILD_STATUSES = {
     # hacia arriba (bloque, observable, eje).
     "cp_need_changes": ["cp_need_changes", "cp_approved", "cp_postponed",
                         "cp_partial_approved", "cp_not_present"],
-    "cp_partial": ["cp_partial", "cp_completed", "cp_postponed",
-                   "cp_approved", "cp_not_present"],
+    "cp_partial": ["cp_completed", "cp_postponed", "cp_approved",
+                   "cp_not_present"],
     # Sin esta regla un observable pospuesto podía viajar en cp_sent con
     # grupos que nadie tocó (cp_pre_start / cp_filling): posponer el
     # observable exige que cada grupo esté resuelto o pospuesto a su vez.
-    "cp_postponed": ["cp_completed", "cp_postponed", "cp_partial",
-                     "cp_approved", "cp_not_present"],
-    # Un grupo «no cuenta con la medida» no forma parte de la revisión
-    # preliminar: no puede frenar la aprobación de lo que se entregó.
-    "cp_partial_approved": ["cp_partial_approved", "cp_approved",
+    "cp_postponed": ["cp_completed", "cp_postponed", "cp_approved",
+                     "cp_not_present"],
+    # Lo entregado queda aprobado y lo pospuesto sigue pendiente; un
+    # bloque «no cuenta con la medida» no forma parte de la revisión.
+    "cp_partial_approved": ["cp_approved", "cp_postponed",
                             "cp_not_present"],
     # Generales (espejo de bp)
     "gen_sent": ["gen_completed"],

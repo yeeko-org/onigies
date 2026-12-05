@@ -6,6 +6,8 @@ cuando los valores escalares salieron de las columnas del Survey
 precarga de la forma de gobierno.
 """
 from django.test import TestCase
+from django.urls import reverse
+from rest_framework.test import APIClient
 
 from api.views.survey.serializers import SurveySerializer
 from flow.models import Status
@@ -222,3 +224,76 @@ class NoCentralizedPreloadTests(GeneralQuestionTestCase):
         institution.save()
         self.assertFalse(GeneralQuestionResponse.objects.filter(
             survey__institution=institution).exists())
+
+
+class GeneralContentTurnLockTests(GeneralQuestionTestCase):
+    """El PATCH del Survey que escribe la información base sigue el turno
+    del paquete, como cp: con el envío del lado de la revisión, 403
+    `not_editable` sin cambios ni status movido (antes el guardado
+    devolvía a «Borrador» un grupo completado bajo «Enviado a revisión»);
+    un grupo ya aprobado no se modifica ni con el paquete devuelto; la
+    administración no pasa por el candado."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.ies = User.objects.create_user(
+            'ies', password='x', institution=cls.institution)
+        cls.admin = User.objects.create_user(
+            'adm', password='x', is_superuser=True, is_staff=True)
+
+    def setUp(self):
+        self.client = APIClient()
+        GeneralQuestionResponse.objects.create(
+            survey=self.survey, general_question=self.q_instances,
+            value_integer=3)
+        self.group = self.responses[self.group_structures.pk]
+
+    def set_statuses(self, package: str, group: str) -> None:
+        package_model = type(self.survey.general_package)
+        package_model.objects.filter(
+            pk=self.survey.general_package.pk).update(status_id=package)
+        type(self.group).objects.filter(pk=self.group.pk).update(
+            status_id=group)
+
+    def patch(self, user, value: int):
+        self.client.force_authenticate(user)
+        return self.client.patch(
+            reverse('survey-detail', args=[self.survey.pk]),
+            {'question_responses': [{
+                'general_question': self.q_instances.pk,
+                'value_integer': value}]}, format='json')
+
+    def value(self) -> int:
+        return GeneralQuestionResponse.objects.get(
+            survey=self.survey,
+            general_question=self.q_instances).value_integer
+
+    def test_ies_cannot_write_with_the_package_in_review(self):
+        self.set_statuses('gen_sent', 'gen_completed')
+        response = self.patch(self.ies, 4)
+        self.assertEqual(response.status_code, 403, response.content)
+        self.assertEqual(response.json()['code'], 'not_editable')
+        self.group.refresh_from_db()
+        self.assertEqual(
+            (self.value(), self.group.status_id), (3, 'gen_completed'))
+
+    def test_approved_group_stays_closed_in_a_return(self):
+        self.set_statuses('gen_need_changes', 'gen_approved')
+        response = self.patch(self.ies, 4)
+        self.assertEqual(response.status_code, 403, response.content)
+        self.assertEqual(self.value(), 3)
+
+    def test_ies_writes_on_its_turn(self):
+        self.set_statuses('gen_need_changes', 'gen_need_changes')
+        response = self.patch(self.ies, 4)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.group.refresh_from_db()
+        self.assertEqual(
+            (self.value(), self.group.status_id), (4, 'gen_need_changes'))
+
+    def test_admin_path_is_untouched(self):
+        self.set_statuses('gen_sent', 'gen_completed')
+        response = self.patch(self.admin, 4)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(self.value(), 4)

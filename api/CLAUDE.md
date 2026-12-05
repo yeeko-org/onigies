@@ -30,11 +30,11 @@ FRONTEND_SITE_URL=https://localhost:3018
 | `indicator` | Axis → Component → Observable hierarchy; Sector, GeneralGroup |
 | `question` | Question definitions by type; `QuestionType` catalog and the observable↔type bridge with weights |
 | `survey` | Survey per Institution-Period; AxisValue, ComponentValue, PopulationQuantity |
-| `answer` | cp capture: ObservableResponse → GroupResponse (eager, one per bridge row) → typed responses (lazy). Domain rules in `answer/services.py` (init «No» → `cp_not_present` tree, reviewer waits for the axis), completion rules in `answer/group_validation.py`, response gate in `survey/cp_gate.py` |
+| `answer` | cp capture: ObservableResponse → GroupResponse (eager, one per bridge row) → typed responses (lazy). Initial answer in `answer/services.py` (init «No» → `cp_not_present` tree), completion rules in `answer/group_validation.py`, the reviewer's rulings in `answer/rulings.py`, the final-ruling phase in `answer/final_ruling.py`, cp entry rules in `answer/flow_rules.py`, answer history (`django-reversion`, one revision per status change) in `answer/history.py`, response gate in `survey/cp_gate.py` |
 | `example` | Good practices: GoodPracticePackage → GoodPractice → Feature → FeatureGoodPractice |
 | `ps_schema` | Schema/collection metadata for dynamic catalog and filter configuration |
 | `email_send` | EmailProfile, TemplateBase, EmailRecord. Services: `send_named_template_email` (what the API's flows use), `send_template_email`, `send_simple_email` |
-| `flow` | Validation-flow engine: Status catalog (groups `bp`/`cp`/`gen`), FlowEvent timeline, generic Attachment. Hierarchy registry in `flow/registry.py`. `ComponentValue` does NOT participate in the flow. The only status system |
+| `flow` | Validation-flow engine: Status catalog (groups `bp`/`cp`/`gen`), FlowEvent timeline, generic Attachment. Hierarchy registry in `flow/registry.py`. `ComponentValue` does NOT participate in the flow. The only status system. No status name is written in `flow/`; domain conditions go through catalog flags, child rules and named entry rules |
 
 Settings in `core/settings/__init__.py`; root URLs in `core/urls.py`; API routes in `api/urls.py`.
 

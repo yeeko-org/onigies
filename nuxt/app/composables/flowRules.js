@@ -2,6 +2,7 @@ import {
   getMissingFields, getUnratedFeatures,
 } from '~/composables/good_practice_validation.js'
 import { useMainStore } from '~/store/index.js'
+import { useFlowStore } from '~/store/flow.js'
 import { devWarn } from '~/utils/log.js'
 
 /**
@@ -12,10 +13,10 @@ import { devWarn } from '~/utils/log.js'
  * los mismos nombres y textos. La regla de hijos (valid_child_statuses) NO
  * vive aquí: es un built-in del motor (useFlowStore.getChildrenNotReady).
  *
- * `ctx` = `{ modelName, root, children, statusOf }`: el modelo del objeto (el
- * backend lo sabe por `isinstance`), la raíz del flujo, los hijos anidados y
- * el lector del catálogo (`flowStore.getStatus`), para decidir por banderas
- * y no por nombres.
+ * `ctx` = `{ modelName, root, children }`: el modelo del objeto (el backend
+ * lo sabe por `isinstance`), la raíz del flujo y los hijos anidados. El
+ * status de la raíz se resuelve en el catálogo (`useFlowStore`), para
+ * decidir por banderas y no por nombres.
  *
  * Una regla puede declararse como `{ applies, check }`: `applies(obj, ctx)`
  * en falso significa que la transición no tiene sentido para ese objeto
@@ -46,17 +47,16 @@ const NO_RULED_CHILD = 'Para resolver por dictamen hace falta al menos un '
 const NO_RULING_MESSAGE = 'Para resolver por dictamen hace falta al menos '
   + 'un valor final distinto a lo declarado; si todo está bien, usa '
   + '«Aprobar».'
-const AXIS_HAS_RULINGS = 'Este eje tiene respuestas resueltas por dictamen '
-  + 'o con un valor final fijado: ya no se devuelve a la institución. '
-  + 'Mantén el cierre o inicia de nuevo la dictaminación final para '
-  + 'corregirlo.'
+const AXIS_HAS_RULED = 'Este eje tiene respuestas resueltas por dictamen: '
+  + 'ya no se devuelve a la institución. Mantén el cierre o inicia de nuevo '
+  + 'la dictaminación final para corregirlo.'
 const NO_ACTIVE_PRACTICE = 'Para enviar a revisión hace falta al menos una '
   + 'buena práctica sin descartar. Si no tienes buenas prácticas que '
   + 'reportar, responde «No / No deseo responder».'
 
 const isGroup = (ctx) => ctx?.modelName === GROUP_MODEL
-// El status del eje resuelto del catálogo; sin lector, nulo (no bloquea).
-const axisStatus = (ctx) => ctx?.statusOf?.(ctx?.root?.status) ?? null
+// El status del eje resuelto del catálogo; sin raíz, nulo (no bloquea).
+const axisStatus = (ctx) => useFlowStore().getStatus(ctx?.root?.status)
 
 // Gemelas de `axis_is_closed` y `axis_in_adjustment`: cerrado = público;
 // en ajustes = turno de la IES, no público y ya pasado por la revisión.
@@ -66,7 +66,7 @@ const axisInAdjustment = (st) => st?.role === 'ies' && !st.is_public
 
 export const CP_RULE_MESSAGES = {
   READJUST_GROUP_ONLY, READJUST_AXIS_OPEN, REOPEN_GROUP_ONLY,
-  REOPEN_AXIS_CLOSED, NO_RULED_CHILD, NO_RULING_MESSAGE, AXIS_HAS_RULINGS,
+  REOPEN_AXIS_CLOSED, NO_RULED_CHILD, NO_RULING_MESSAGE, AXIS_HAS_RULED,
 }
 export const BP_RULE_MESSAGES = { NO_ACTIVE_PRACTICE }
 
@@ -103,18 +103,16 @@ function hasRuledChild(obj, ctx) {
   return children.some((c) => c.status === CP_RULED) ? [] : [NO_RULED_CHILD]
 }
 
-// Lee el eje anidado (observables → grupos); quien actúa es la revisión,
-// que siempre recibe `ruling`. Con un eje sin anidar no bloquea: el POST
-// decide.
-function axisWithoutRulings(obj, ctx) {
+// Lee el eje anidado (observables → grupos). Cuenta solo lo resuelto por
+// dictamen, no el dictamen guardado en un grupo que nunca se resolvió. Con
+// un eje sin anidar no bloquea: el POST decide.
+function nothingRuledInAxis(obj, ctx) {
   const axis = ctx?.root || obj
   const ruled = (node) => node?.status === CP_RULED
-  const groups = (axis?.observable_responses || [])
-    .flatMap((o) => o.group_responses || [])
-  const hasRulings = ruled(axis)
-    || (axis?.observable_responses || []).some(ruled)
-    || groups.some((g) => ruled(g) || g.ruling?.has_rulings)
-  return hasRulings ? [AXIS_HAS_RULINGS] : []
+  const observables = axis?.observable_responses || []
+  const anyRuled = ruled(axis) || observables.some(ruled)
+    || observables.some((o) => (o.group_responses || []).some(ruled))
+  return anyRuled ? [AXIS_HAS_RULED] : []
 }
 
 // Gemela de `active_practice_errors`: el envío lleva al menos una práctica
@@ -135,19 +133,9 @@ const RULES = {
   has_active_practice: hasActivePractice,
   readjust_closed_axis: readjustClosedAxis,
   reopen_approved_group: reopenApprovedGroup,
-  axis_without_rulings: axisWithoutRulings,
+  nothing_ruled_in_axis: nothingRuledInAxis,
   group_ruling_ready: groupRulingReady,
   has_ruled_child: hasRuledChild,
-}
-
-/**
- * Rol de una persona usuaria en el motor de flujo. Replica `User.is_reviewer`
- * del backend (is_superuser OR is_staff OR reviewer).
- */
-export function flowRoleOf(user) {
-  if (!user) return null
-  return (user.is_superuser || user.is_staff || user.reviewer)
-    ? 'reviewer' : 'ies'
 }
 
 /**

@@ -244,7 +244,9 @@ class PackageFilter(FilterSet):
 class GoodPracticePackageViewSet(BaseGenericViewSet):
     permission_classes = [
         IsAuthenticated, IsFlowInstitutionOwnerOrReviewer]
-    queryset = GoodPracticePackage.objects.all().prefetch_related(
+    # `status`: el motivo de espera del paquete lee sus banderas.
+    queryset = GoodPracticePackage.objects.all().select_related(
+        'status').prefetch_related(
         'good_practices',
         'flow_events__user', 'flow_events__attachments',
         'good_practices__flow_events__user',

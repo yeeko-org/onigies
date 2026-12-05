@@ -11,8 +11,10 @@ import { statusRows } from '~/utils/cp_capture.js'
 const props = defineProps({
   // `{status: n}`, p. ej. `observables_by_status`.
   counts: { type: Object, default: () => ({}) },
-  // Sustantivo del tooltip: «3 observables · En llenado».
-  noun: { type: String, default: 'observables' },
+  // Sustantivo del tooltip, en singular y plural: «1 observable · En
+  // llenado», «3 observables · En llenado».
+  noun: { type: String, default: 'observable' },
+  nounPlural: { type: String, default: 'observables' },
 })
 
 const flowStore = useFlowStore()
@@ -32,7 +34,8 @@ const rows = computed(() => statusRows(props.counts, flowStore.getStatus))
       <v-icon start>{{ row.st.icon }}</v-icon>
       {{ row.count }}
       <v-tooltip activator="parent" location="top">
-        {{ row.count }} {{ noun }} · {{ row.st.public_name }}
+        {{ row.count }} {{ row.count === 1 ? noun : nounPlural }}
+        · {{ row.st.public_name }}
       </v-tooltip>
     </v-chip>
   </span>

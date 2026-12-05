@@ -64,6 +64,12 @@ AXIS_NOT_SENT_MESSAGE = (
 AXIS_RETURNED_MESSAGE = (
     'El eje está en ajustes de la institución; la revisión podrá actuar '
     'sobre esta respuesta cuando la institución lo reenvíe.')
+GEN_NOT_SENT_MESSAGE = (
+    'La información base aún no se ha enviado a revisión; la revisión '
+    'podrá actuar sobre este grupo cuando la institución la envíe.')
+GEN_RETURNED_MESSAGE = (
+    'La información base está en ajustes de la institución; la revisión '
+    'podrá actuar sobre este grupo cuando la institución la reenvíe.')
 AXIS_CLOSED_MESSAGE = (
     'El eje está cerrado (aprobado o resuelto por dictamen); la revisión '
     'vuelve a actuar sobre esta respuesta solo si la institución '
@@ -227,10 +233,18 @@ class GeneralPackage(FlowParticipant, models.Model):
 
     1:1 con Survey; agrupa los GeneralGroupResponse. Guarda el status de envío
     """
-    # Motivos de `flow.permissions.root_turn_errors` para sus grupos.
-    root_not_sent_message = (
-        'La información base aún no se ha enviado a revisión; la revisión '
-        'podrá actuar sobre este grupo cuando la institución la envíe.')
+    @property
+    def root_not_sent_message(self) -> str:
+        """Por qué la revisión espera con el paquete del lado de la IES:
+        devuelto con ajustes o aún sin enviar (bandera `review_started`
+        del catálogo). Cerrado no puede estarlo: los cierres de gen son
+        terminales y el motor los nombra solo. Motivo de
+        `flow.permissions.root_turn_errors` para sus grupos."""
+        if self.status.review_started:
+            return GEN_RETURNED_MESSAGE
+        return GEN_NOT_SENT_MESSAGE
+
+    # Motivo de `flow.permissions.root_turn_errors` para sus grupos.
     root_in_review_message = (
         'La información base está en turno de la revisión; podrás actuar '
         'sobre este grupo cuando la revisión te la devuelva.')

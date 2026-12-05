@@ -55,7 +55,7 @@ def _resolve_permission(perm):
     """
     if isinstance(perm, type):
         return perm
-    key = perm or _ps_setting("DEFAULT_CATALOG_PERMISSION", "editor")
+    key = perm or _ps_setting("DEFAULT_CATALOG_PERMISSION", "admin")
     return import_string(_ps_setting("PERMISSIONS", {})[key])
 
 

@@ -4,6 +4,7 @@
 
 import { storeToRefs } from "pinia";
 import { useMainStore } from "~/store/index.js";
+import { useAuthStore } from "~/store/auth";
 import { useDashboardStore } from "~/store/dash.js";
 import { saveElement } from "~/composables/save_elements.js";
 import ConfirmActionDialog from
@@ -23,6 +24,7 @@ const CLOSE_ERROR = 'No se pudo cerrar el cuestionario.'
 
 const { cats, schemas } = storeToRefs(useMainStore())
 const { showSnackbar } = useDashboardStore()
+const authStore = useAuthStore()
 const config = useRuntimeConfig()
 
 const dialog = ref(false)
@@ -68,9 +70,11 @@ async function closeQuestionnaire() {
         {{ is_open ? 'lock_open' : 'lock' }}
       </v-icon>
       <!-- Cerrar es de ida: con el cuestionario cerrado la barra queda
-           como texto, sin control que insinúe que se puede reabrir. -->
+           como texto, sin control que insinúe que se puede reabrir. El
+           catálogo de ajustes es solo de administración: a la revisión
+           el estado le llega como texto. -->
       <v-switch
-        v-if="is_open"
+        v-if="is_open && authStore.is_admin"
         :model-value="true"
         :label="OPEN_LABEL"
         color="accent"
@@ -80,7 +84,7 @@ async function closeQuestionnaire() {
         @update:model-value="dialog = true"
       />
       <div v-else class="font-weight-bold">
-        {{ CLOSED_LABEL }}
+        {{ is_open ? OPEN_LABEL : CLOSED_LABEL }}
       </div>
       <v-spacer></v-spacer>
       <div v-if="seeded_label" class="text-caption text-medium-emphasis">

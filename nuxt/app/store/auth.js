@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { useIesStore } from '~/store/ies'
 import { devWarn } from "~/utils/log.js";
-import { flowRoleOf } from "~/composables/flowRules.js";
+import { flowRoleOf } from "~/utils/flow_role.js";
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({

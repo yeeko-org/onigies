@@ -180,6 +180,15 @@ USE_I18N = True
 USE_TZ = True
 
 
+# Correo: el envío real solo en producción (DEBUG apagado). Fuera de ella
+# los correos salen a la consola, para que probar el flujo contra una base
+# restaurada de producción no escriba a las IES reales;
+# EMAIL_SEND_REAL=1 lo enciende cuando lo que se prueba es el envío mismo.
+EMAIL_SEND_REAL = getenv_bool("EMAIL_SEND_REAL", not DEBUG)
+if not EMAIL_SEND_REAL:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

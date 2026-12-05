@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useAuthStore } from '~/store/auth'
 import { useMainStore } from '~/store/index.js'
-import { flowRoleOf } from '~/composables/flowRules.js'
+import { flowRoleOf } from '~/utils/flow_role.js'
 import { devWarn } from '~/utils/log.js'
 
 /**

@@ -256,3 +256,7 @@ nuxt/playwright/.cache/
 
 # Claude throwaway workspace
 .claude/scratch/
+
+# Salidas regenerables de la auditoría del seed
+api/.claude/seed-audit/out/
+api/.claude/seed-audit/run1/

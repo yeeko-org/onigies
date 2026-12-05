@@ -1,5 +1,5 @@
 <script setup>
-import {computed, onMounted, ref, watch} from 'vue'
+import {computed, ref, watch} from 'vue'
 
 const menu_drawer = ref(false)
 import {useMainStore} from "~/store/index.js";
@@ -81,17 +81,11 @@ const current_year = computed({
   }
 })
 
-onMounted(() => {
-  console.log("router", router)
-  console.log("route", route)
-})
-
 const current_page = computed(() => {
   // const fullPath = `respuestas/${route.fullPath}`
   const item = main_items.find(i =>
     route.fullPath === `/respuestas/${i.snake_name}`
   )
-  console.log("current_page", item)
   return item || {plural_name: 'Respuestas', icon: 'ballot'}
 })
 

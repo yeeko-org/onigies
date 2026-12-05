@@ -2,8 +2,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from example.models import (
-    Feature, FeatureGoodPractice, FeatureOption, GoodPractice,
-    GoodPracticePackage)
+    PACKAGE_NOT_SENT_MESSAGE, Feature, FeatureGoodPractice, FeatureOption,
+    GoodPractice, GoodPracticePackage)
 from flow.models import Status
 from flow.services import validate_transition
 from flow.tests.base import FlowSecurityTestCase
@@ -24,8 +24,7 @@ class PracticeReviewTurnTests(FlowSecurityTestCase):
             status_id='bp_draft')
         practice.refresh_from_db()
         errors = validate_transition(self.reviewer, practice, for_ruling)
-        self.assertEqual(
-            errors, [GoodPracticePackage.root_not_sent_message])
+        self.assertEqual(errors, [PACKAGE_NOT_SENT_MESSAGE])
         GoodPracticePackage.objects.filter(pk=self.package_a.pk).update(
             status_id='bp_sent')
         practice.refresh_from_db()

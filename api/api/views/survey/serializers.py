@@ -10,6 +10,7 @@ Los `GeneralGroupResponse` solo llevan flujo (ver `general_serializers`).
 """
 from django.db import transaction
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from survey.models import (
     Survey, PopulationQuantity, GeneralQuestionResponse)
@@ -85,6 +86,24 @@ class GeneralQuestionResponseSerializer(KeyedUpsertChildMixin,
         return super().to_internal_value(data)
 
 
+GEN_GROUP_NOT_WRITABLE = (
+    'No puedes modificar este grupo de información base en su estado '
+    'actual.')
+
+
+def gen_turn_errors(user, survey: Survey) -> list[str]:
+    """Por qué la IES no escribe hoy la información base: el paquete
+    (la raíz del flujo gen) no está en su turno. Lista vacía = puede."""
+    from flow.permissions import ROOT_CLOSED_MESSAGE, user_holds_root_turn
+
+    package = survey.general_package
+    if user_holds_root_turn(user, package):
+        return []
+    if package.status.role == 'reviewer':
+        return [package.root_in_review_message]
+    return [ROOT_CLOSED_MESSAGE]
+
+
 class SurveySerializer(serializers.ModelSerializer):
     """Escritura y lectura del contenido de las generales.
 
@@ -92,6 +111,12 @@ class SurveySerializer(serializers.ModelSerializer):
     upsert: las filas que llegan se crean o actualizan y las ausentes se
     quedan como están — una fila contestada sin conteos debe sobrevivir
     (adr-0012).
+
+    La IES escribe solo con el paquete en su turno, y cada grupo cuyo
+    contenido cambia debe ser editable para ella
+    (`user_can_edit_flow_content`, la misma regla que cp); si no, 403
+    `not_editable` y no se guarda nada. La administración y la revisión
+    no pasan por aquí (la revisión no es dueña del survey).
     """
     population_quantities = PopulationQuantitySerializer(
         many=True, required=False)
@@ -121,6 +146,11 @@ class SurveySerializer(serializers.ModelSerializer):
 
         user = self._request_user()
         tracks = user is not None and not user.is_reviewer
+        if tracks:
+            errors = gen_turn_errors(user, instance)
+            if errors:
+                raise PermissionDenied(
+                    {'detail': errors[0], 'code': 'not_editable'})
         before = group_contents(instance.pk) if tracks else {}
         nested = {key: validated_data.pop(key, None) for key in self.NESTED}
         survey = super().update(instance, validated_data)
@@ -136,6 +166,10 @@ class SurveySerializer(serializers.ModelSerializer):
 
     @staticmethod
     def _content_saved(user, survey: Survey, before: dict) -> None:
+        """Por cada grupo cuyo contenido cambió: exige que la IES pueda
+        editarlo (un grupo ya aprobado no se toca; la excepción revierte
+        el guardado entero) y aplica su `on_save`."""
+        from flow.permissions import user_can_edit_flow_content
         from flow.services import assign_auto_status
         from survey.general_validation import group_contents
         from survey.models import GeneralGroupResponse
@@ -143,8 +177,13 @@ class SurveySerializer(serializers.ModelSerializer):
         after = group_contents(survey.pk)
         changed = [pk for pk, content in after.items()
                    if before.get(pk) != content]
-        for group_response in GeneralGroupResponse.objects.filter(
-                pk__in=changed).select_related('status'):
+        groups = list(GeneralGroupResponse.objects.filter(
+            pk__in=changed).select_related('status'))
+        if not all(user_can_edit_flow_content(user, group)
+                   for group in groups):
+            raise PermissionDenied(
+                {'detail': GEN_GROUP_NOT_WRITABLE, 'code': 'not_editable'})
+        for group_response in groups:
             assign_auto_status(user, group_response)
 
     def to_representation(self, instance: Survey) -> dict:

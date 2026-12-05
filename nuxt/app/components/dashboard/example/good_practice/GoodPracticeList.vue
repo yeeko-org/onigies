@@ -297,7 +297,8 @@ function reopenPackage() {
     <v-card-title class="d-flex my-3 align-center">
       <span class="mr-6">
         {{ goodPractices.length
-          ? `${goodPractices.length} buenas prácticas`
+          ? `${goodPractices.length} ${goodPractices.length === 1
+            ? 'buena práctica' : 'buenas prácticas'}`
           : 'No hay buenas prácticas registradas'
         }}
       </span>

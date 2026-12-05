@@ -19,8 +19,6 @@ declarado. Reglas de este módulo, las únicas:
 """
 from decimal import Decimal
 
-from django.db.models import Q
-
 from answer.group_validation import (
     B_DENOMINATORS, PLAN_LEVELS, short_text, survey_gen_values)
 
@@ -30,6 +28,9 @@ ZERO = Decimal('0')
 
 # Lo que se lee en un dictamen vacío (historial).
 LABEL_ACCEPTED = 'Se acepta'
+
+# «Resuelto por dictamen»: lo que formaliza un dictamen.
+RULED = 'cp_ruled'
 
 NO_RULING_MESSAGE = (
     'Para resolver por dictamen hace falta al menos un valor final '
@@ -175,34 +176,26 @@ def _final_attname(model, field: str) -> str:
     return model._meta.get_field(model.RULINGS[field]).attname
 
 
-def axis_has_rulings(axis_value) -> bool:
-    """True si algún grupo del eje guarda un dictamen (un valor final
-    distinto a lo declarado), esté o no resuelto por dictamen."""
-    from answer.models import TYPED_RESPONSE_MODELS
-
-    lookup = 'group_response__observable_response__axis_value'
-    for _, model in TYPED_RESPONSE_MODELS.values():
-        ruled = Q()
-        for field in model.RULINGS:
-            if field in M2M_RULINGS:
-                ruled |= Q(**{M2M_RULINGS[field][1]: True})
-            else:
-                ruled |= Q(**{f'{_final_attname(model, field)}__isnull':
-                              False})
-        if model.objects.filter(ruled, **{lookup: axis_value}).exists():
-            return True
-    return False
+def group_was_ruled(group) -> bool:
+    """True si el grupo llegó alguna vez a «Resuelto por dictamen»: un
+    evento de su historial hacia ese status. Lee `flow_events` del
+    prefetch cuando lo hay (la lectura del eje), así que no consulta por
+    grupo."""
+    return any(event.to_status_id == RULED
+               for event in group.flow_events.all())
 
 
 def rulings_visible(user, group) -> bool:
-    """La revisión ve siempre el dictamen; la IES, siempre que el grupo
-    esté fuera de la fase de dictaminación (status sin
-    `ruling_editable`): resuelto por dictamen, en un reajuste o tras una
-    reversión. Durante la fase el dictamen sigue en construcción y le
-    queda oculto."""
+    """La revisión ve siempre el dictamen. La IES lo ve fuera de la fase
+    de dictaminación (status sin `ruling_editable`) y solo si el grupo
+    llegó alguna vez a «Resuelto por dictamen»: lo que la revisión
+    escribió en una fase que se revirtió sin resolver el grupo nunca se
+    formalizó, y queda oculto."""
     if user is not None and getattr(user, 'is_reviewer', False):
         return True
-    return not group.status.ruling_editable
+    if group.status.ruling_editable:
+        return False
+    return group_was_ruled(group)
 
 
 def ruling_errors(group, gen: dict | None = None) -> list[str]:

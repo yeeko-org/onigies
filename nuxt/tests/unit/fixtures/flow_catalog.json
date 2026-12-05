@@ -3,7 +3,7 @@
     "name": "bp_draft",
     "group": "bp",
     "public_name": "Borrador",
-    "action_name": "Reabrir participación",
+    "action_name": "Reabrir",
     "description": "En captura. La IES edita libremente y marca cada práctica como completada antes de enviar el paquete.",
     "role": "ies",
     "order": 1,
@@ -15,8 +15,8 @@
     "comment_type": "none",
     "comment_prompt": null,
     "requires_confirmation": true,
-    "confirm_title": "¿Quieres reabrir tu participación en buenas prácticas?",
-    "confirm_text": "Podrás volver a capturar y enviar buenas prácticas mientras el periodo siga abierto.",
+    "confirm_title": "¿Reabrir lo descartado?",
+    "confirm_text": "Vuelve a «Borrador»: podrás editarlo y enviarlo a revisión con el paquete mientras el periodo siga abierto.",
     "propagates_up": false,
     "propagates_down": true,
     "review_started": false,
@@ -206,7 +206,9 @@
     "comment_protected": false,
     "hint": "Paquete reenviado con ajustes. Continúa la revisión.",
     "hint_wait": "Reenviaste el paquete con tus ajustes; la revisión está en curso.",
-    "entry_rules": [],
+    "entry_rules": [
+      "has_active_practice"
+    ],
     "on_save": null,
     "applicable_models": [
       [
@@ -328,7 +330,7 @@
     "confirm_text": null,
     "propagates_up": false,
     "propagates_down": false,
-    "review_started": false,
+    "review_started": true,
     "clears_rulings": false,
     "content_editable": true,
     "ruling_editable": false,
@@ -408,8 +410,8 @@
     "comment_type": "none",
     "comment_prompt": null,
     "requires_confirmation": true,
-    "confirm_title": "¿Confirmas que no deseas reportar buenas prácticas?",
-    "confirm_text": "Tu participación quedará cerrada. Mientras el periodo siga abierto, podrás reabrirla y cambiar tu respuesta.",
+    "confirm_title": "¿Confirmas el descarte?",
+    "confirm_text": "Lo descartado no entra a la revisión: si es el paquete completo, tu institución no reportará buenas prácticas; si es una práctica, el paquete se envía sin ella. Mientras el periodo siga abierto, podrás reabrirlo.",
     "propagates_up": false,
     "propagates_down": true,
     "review_started": false,
@@ -564,7 +566,7 @@
     "content_editable": true,
     "ruling_editable": false,
     "comment_protected": false,
-    "hint": "Respuesta completada por la IES. Apruébala o solicita ajustes cuando el eje esté en revisión.",
+    "hint": "Respuesta completada por la institución: apruébala o solicita ajustes. Si el eje aún no se envía, podrás hacerlo cuando la institución lo envíe.",
     "hint_wait": "Marcaste esta respuesta como completada. Se revisará cuando envíes el eje; si la modificas, vuelve a «En llenado».",
     "entry_rules": [],
     "on_save": "cp_filling",
@@ -702,7 +704,7 @@
     "hint": "La revisión solicitó correcciones. Atiende los señalamientos y reenvía el eje.",
     "hint_wait": "En espera de que la institución atienda las correcciones solicitadas.",
     "entry_rules": [
-      "axis_without_rulings"
+      "nothing_ruled_in_axis"
     ],
     "on_save": "cp_in_adjustment",
     "applicable_models": [
@@ -926,7 +928,6 @@
     "valid_child_statuses": [
       "cp_completed",
       "cp_postponed",
-      "cp_partial",
       "cp_approved",
       "cp_not_present"
     ]
@@ -936,7 +937,7 @@
     "group": "cp",
     "public_name": "Reajuste solicitado",
     "action_name": "Solicitar reajuste",
-    "description": "La IES pidió reabrir una respuesta ya cerrada (aprobada o resuelta por dictamen); la revisión debe autorizarlo.",
+    "description": "La IES pidió reabrir una respuesta ya cerrada (aprobada o resuelta por dictamen); la revisión decide si la devuelve para ajustes, mantiene el cierre o corrige el valor final.",
     "role": "reviewer",
     "order": 11,
     "priority": 85,
@@ -956,8 +957,8 @@
     "content_editable": false,
     "ruling_editable": false,
     "comment_protected": false,
-    "hint": "La IES pidió reabrir esta respuesta. Autoriza el reajuste solicitando los cambios (bloque, observable y eje, en ese orden) o mantén el cierre anterior; si el eje tiene algo resuelto por dictamen, no se devuelve: mantén el cierre o inicia de nuevo la dictaminación final para corregirlo.",
-    "hint_wait": "Pediste reabrir esta respuesta; la revisión debe autorizar el reajuste.",
+    "hint": "La IES pidió reabrir esta respuesta. Devuélvela solicitando ajustes (bloque, observable y eje, en ese orden) o mantén el cierre anterior; si el eje tiene algo resuelto por dictamen, no se devuelve: mantén el cierre o inicia de nuevo la dictaminación final para corregirlo.",
+    "hint_wait": "Pediste reabrir esta respuesta. La revisión decidirá si te la devuelve para ajustes, mantiene el cierre o corrige el valor final en una nueva dictaminación.",
     "entry_rules": [
       "readjust_closed_axis"
     ],
@@ -988,7 +989,7 @@
     "group": "cp",
     "public_name": "En revisión preliminar",
     "action_name": "Pedir revisión preliminar",
-    "description": "La institución pidió que la revisión corrobore las respuestas que ya tiene listas mientras termina de capturar las demás.",
+    "description": "La institución manda este observable a revisión con unos bloques de preguntas completados y otros pospuestos; se revisa cuando se envíe el eje.",
     "role": "reviewer",
     "order": 12,
     "priority": 65,
@@ -997,7 +998,7 @@
     "is_default": false,
     "is_public": false,
     "comment_type": "required",
-    "comment_prompt": "Describe qué respuestas están listas para corroborar y cuáles siguen en captura.",
+    "comment_prompt": "Explica qué bloques de preguntas están listos y por qué pospones los demás.",
     "requires_confirmation": false,
     "confirm_title": null,
     "confirm_text": null,
@@ -1008,15 +1009,11 @@
     "content_editable": false,
     "ruling_editable": false,
     "comment_protected": false,
-    "hint": "La institución pidió una revisión preliminar. Corrobora las respuestas listas o solicita ajustes.",
-    "hint_wait": "Pediste una revisión preliminar; la revisión corroborará las respuestas que señalaste como listas.",
+    "hint": "Observable con bloques completados y otros pospuestos. Con el eje en revisión, revisa los bloques completados; luego aprueba lo entregado o solicita ajustes.",
+    "hint_wait": "Pediste la revisión preliminar de este observable: sus bloques completados se revisarán cuando envíes el eje. Si modificas uno de sus bloques, la solicitud se cancela y el observable vuelve a «En llenado».",
     "entry_rules": [],
-    "on_save": null,
+    "on_save": "cp_filling",
     "applicable_models": [
-      [
-        "answer",
-        "groupresponse"
-      ],
       [
         "answer",
         "observableresponse"
@@ -1029,7 +1026,6 @@
     "valid_child_statuses": [
       "cp_completed",
       "cp_postponed",
-      "cp_partial",
       "cp_approved",
       "cp_not_present"
     ]
@@ -1039,7 +1035,7 @@
     "group": "cp",
     "public_name": "Preliminar aprobado",
     "action_name": "Aprobar respuestas preliminares",
-    "description": "La revisión aprobó las respuestas preliminares; las demás siguen en captura de la institución.",
+    "description": "La revisión aprobó los bloques completados de este observable; los pospuestos siguen pendientes de la institución.",
     "role": "ies",
     "order": 13,
     "priority": 55,
@@ -1059,15 +1055,11 @@
     "content_editable": true,
     "ruling_editable": false,
     "comment_protected": false,
-    "hint": "La revisión aprobó tus respuestas preliminares. Completa las que siguen pendientes y envíalas.",
-    "hint_wait": "En espera de que la institución complete las respuestas pendientes.",
+    "hint": "La revisión aprobó los bloques completados de este observable. Completa los pospuestos y marca el observable como completado antes de reenviar el eje.",
+    "hint_wait": "En espera de que la institución complete los bloques pospuestos de este observable.",
     "entry_rules": [],
     "on_save": null,
     "applicable_models": [
-      [
-        "answer",
-        "groupresponse"
-      ],
       [
         "answer",
         "observableresponse"
@@ -1078,7 +1070,7 @@
       "cp_partial"
     ],
     "valid_child_statuses": [
-      "cp_partial_approved",
+      "cp_postponed",
       "cp_approved",
       "cp_not_present"
     ]
@@ -1209,7 +1201,7 @@
     "content_editable": false,
     "ruling_editable": false,
     "comment_protected": true,
-    "hint": "Resuelto por dictamen. No se preocupen de que no se cerró: nosotras terminamos de resolverlo para que pueda publicarse la información. Si necesitan modificar un bloque de preguntas, pueden solicitar su reajuste desde el bloque.",
+    "hint": "Resuelto por dictamen. No se preocupen de que no se cerró: nosotras terminamos de resolverlo para que pueda publicarse la información. Si necesitan modificar un bloque de preguntas, pueden solicitar su reajuste desde el bloque; no se les devolverá para capturarlo de nuevo: la revisión mantendrá el cierre o corregirá el valor final en una nueva dictaminación.",
     "hint_wait": "Resuelto por dictamen. La institución puede solicitar el reajuste de un bloque de preguntas si lo necesita.",
     "entry_rules": [
       "group_ruling_ready",
@@ -1430,7 +1422,7 @@
     "confirm_text": null,
     "propagates_up": false,
     "propagates_down": false,
-    "review_started": false,
+    "review_started": true,
     "clears_rulings": false,
     "content_editable": true,
     "ruling_editable": false,

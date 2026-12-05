@@ -30,6 +30,13 @@ CLOSED_AXIS_MESSAGE = (
     'de preguntas, solicita su reajuste desde el bloque.')
 
 
+OBSERVABLE_REVIEWED_MESSAGE = (
+    'No puedes indicar que no cuentas con la medida: el observable ya pasó '
+    'por la revisión o la espera. Lo revisado se corrige bloque por '
+    'bloque: mientras el eje esté en ajustes, retoma el bloque; con el eje '
+    'cerrado, solicita su reajuste.')
+
+
 def review_active_message(count: int) -> str:
     """Por qué no se puede negar la medida con bloques ya revisados."""
     blocks = ('uno de sus bloques de preguntas ya pasó' if count == 1
@@ -70,6 +77,11 @@ def init_value_errors(user, observable_response,
             question_type__model_response__isnull=False).count()
         if count:
             return [review_active_message(count)]
+        # El status del observable también lleva la revisión: un bloque
+        # que pasó por ella y se volvió a marcar «Completado» ya no la
+        # muestra, pero su observable sí (p. ej. «Preliminar aprobado»).
+        if observable_response.status.review_started:
+            return [OBSERVABLE_REVIEWED_MESSAGE]
     return []
 
 

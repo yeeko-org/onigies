@@ -11,7 +11,7 @@
 import { useDates } from '~/composables/useDates.js'
 import { useFlowStore } from '~/store/flow.js'
 import { useMainStore } from '~/store/index.js'
-import { flowRoleOf } from '~/composables/flowRules.js'
+import { flowRoleOf } from '~/utils/flow_role.js'
 import FlowStatusChip from '~/components/dashboard/flow/FlowStatusChip.vue'
 
 const props = defineProps({

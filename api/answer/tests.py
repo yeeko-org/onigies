@@ -317,8 +317,7 @@ class InitValueTests(CpCatalogTestCase):
 
     def test_no_blocked_when_a_group_is_under_review(self):
         for name in ('cp_need_changes', 'cp_in_adjustment', 'cp_adjusted',
-                     'cp_approved', 'cp_partial', 'cp_partial_approved',
-                     'cp_voluntary_readjust'):
+                     'cp_approved', 'cp_voluntary_readjust'):
             force(self.group_b, name)
             with self.assertRaises(InitValueError) as ctx:
                 set_init_value(self.ies_a, self.obs_response, 'no')
@@ -389,11 +388,15 @@ class ObservableFlowRulesTests(CpCatalogTestCase):
         self.assertIsNone(status('cp_not_present').role)
 
     def test_partial_approval_accepts_not_present_groups(self):
+        """Lo entregado aprobado, lo pospuesto pendiente y lo que no
+        cuenta con la medida no frenan la aprobación preliminar; un
+        bloque en captura, sí."""
         force(self.axis_value, 'cp_in_review')
         force(self.obs_response, 'cp_partial')
         self.obs_response.init_answer = 'yes'
         self.obs_response.save()
-        self.obs_response.statuses.update(status_id='cp_partial_approved')
+        self.obs_response.statuses.update(status_id='cp_approved')
+        force(self.group_b, 'cp_postponed')
         force(self.group_reach, 'cp_not_present')
         self.assertEqual(validate_transition(
             self.reviewer, self.obs_response,

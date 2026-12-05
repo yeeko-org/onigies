@@ -1,6 +1,8 @@
 from unittest.mock import patch, MagicMock
 
-from django.test import TestCase
+from django.core import mail
+from django.core.mail.backends.smtp import EmailBackend as SmtpBackend
+from django.test import TestCase, override_settings
 
 from email_send.models import (
     EmailProfile, TemplateBase, EmailRecord,
@@ -337,7 +339,8 @@ class SendSimpleEmailTest(TestCase):
         self.assertIn('Timeout', record.errors['error'])
 
     def test_no_profile_creates_failed_record(self):
-        self.profile.delete()
+        # Todos: la migración 0003 siembra el perfil de producción.
+        EmailProfile.objects.all().delete()
 
         record = send_simple_email(
             recipient_email='user@example.com',
@@ -397,3 +400,37 @@ class EmailRecordModelTest(TestCase):
             subject='Check',
         )
         self.assertFalse(record.send_email)
+
+# ---------------------------------------------------------------------------
+# EMAIL_SEND_REAL: real sending only where it is on
+# ---------------------------------------------------------------------------
+
+class RealSendSwitchTest(TestCase):
+    """Fuera de producción el correo no sale por SMTP: el perfil se
+    ignora y el mensaje va al backend de `settings.EMAIL_BACKEND` (la
+    consola; `locmem` dentro de las pruebas). Con el interruptor
+    encendido, la conexión es la SMTP del perfil."""
+
+    def setUp(self):
+        self.profile = EmailProfile.objects.create(
+            name='Default', provider='outlook',
+            username='onigies@example.com', password_env_var='NO_VAR',
+            is_default=True, is_active=True)
+
+    @override_settings(EMAIL_SEND_REAL=False)
+    @patch('django.core.mail.backends.smtp.EmailBackend.send_messages')
+    def test_off_never_touches_smtp(self, smtp_send):
+        record = send_simple_email(
+            recipient_email='ies@example.com', subject='Aviso',
+            html_body='<p>Hola</p>')
+        smtp_send.assert_not_called()
+        self.assertEqual(record.status, 'sent')
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ['ies@example.com'])
+
+    @override_settings(EMAIL_SEND_REAL=True)
+    def test_on_uses_the_profile_smtp(self):
+        connection = build_connection(self.profile)
+        self.assertIsInstance(connection, SmtpBackend)
+        self.assertEqual(connection.host, self.profile.get_host())
+        self.assertEqual(connection.username, 'onigies@example.com')

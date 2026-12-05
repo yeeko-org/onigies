@@ -40,11 +40,31 @@ class FeatureOption(models.Model):
         verbose_name_plural = "Opciones de criterios"
 
 
+PACKAGE_NOT_SENT_MESSAGE = (
+    'Las buenas prácticas aún no se han enviado a revisión; la revisión '
+    'podrá actuar sobre esta práctica cuando la institución las envíe.')
+PACKAGE_RETURNED_MESSAGE = (
+    'Las buenas prácticas están en ajustes de la institución; la revisión '
+    'podrá actuar sobre esta práctica cuando la institución las reenvíe.')
+PACKAGE_DISCARDED_MESSAGE = (
+    'La institución descartó su participación en buenas prácticas; la '
+    'revisión vuelve a actuar sobre esta práctica solo si la institución '
+    'la reabre y envía el paquete.')
+
+
 class GoodPracticePackage(FlowParticipant, models.Model):
-    # Motivos de `flow.permissions.root_turn_errors` para sus prácticas.
-    root_not_sent_message = (
-        'Las buenas prácticas aún no se han enviado a revisión; la revisión '
-        'podrá actuar sobre esta práctica cuando la institución las envíe.')
+    @property
+    def root_not_sent_message(self) -> str:
+        """Por qué la revisión espera con el paquete del lado de la IES:
+        descartado, devuelto con ajustes o aún sin enviar (banderas del
+        catálogo). Motivo de `flow.permissions.root_turn_errors` para sus
+        prácticas."""
+        if not self.status.content_editable:
+            return PACKAGE_DISCARDED_MESSAGE
+        if self.status.review_started:
+            return PACKAGE_RETURNED_MESSAGE
+        return PACKAGE_NOT_SENT_MESSAGE
+
     root_in_review_message = (
         'Las buenas prácticas están en turno de la revisión; podrás actuar '
         'sobre esta práctica cuando la revisión te las devuelva.')

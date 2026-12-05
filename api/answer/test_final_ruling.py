@@ -299,14 +299,23 @@ class RevertFinalRulingTests(FinalRulingTestCase):
         self.assertEqual(self.group_reach.status_id, 'cp_pre_start')
         self.assertEqual(self.group_a.status_id, 'cp_approved')
         self.assertEqual(row.final_academic_instances_complying, 1)
-        # El turno volvió a la IES: correo; y, fuera de la fase, ve el
-        # dictamen que quedó guardado.
+        # El turno volvió a la IES: correo. El dictamen guardado nunca se
+        # formalizó (el grupo no llegó a «Resuelto por dictamen»): la IES
+        # no lo ve, ni en el grupo ni en su historial; la revisión, sí.
         self.assertEqual(send.call_count, 1)
         self.client.force_authenticate(self.ies_a)
         data = self.client.get(self.group_url(self.group_b)).json()
-        self.assertEqual(
-            data['b_responses'][0]['final_academic_instances_complying'], 1)
+        self.assertNotIn(
+            'final_academic_instances_complying', data['b_responses'][0])
+        self.assertIsNone(data['ruling'])
+        label = str(BResponse._meta.get_field(
+            'final_academic_instances_complying').verbose_name)
+        history_url = self.group_url(self.group_b) + 'history/'
+        self.assertNotIn(label, str(self.client.get(history_url).json()))
+        self.client.force_authenticate(self.reviewer)
+        data = self.client.get(self.group_url(self.group_b)).json()
         self.assertTrue(data['ruling']['has_rulings'])
+        self.assertIn(label, str(self.client.get(history_url).json()))
 
 
 class RulingHooksTests(FinalRulingTestCase):
@@ -439,7 +448,9 @@ class RulingWritesTests(FinalRulingTestCase):
         self.assertNotIn('final_academic_instances_complying',
                          group['b_responses'][0])
         self.assertIsNone(group['ruling'])
-        force(self.group_b, RULED)
+        # Por el motor: lo que la IES ve depende del evento de llegada.
+        execute_transition(self.reviewer, self.group_b, status(RULED),
+                           'Valor final.')
         group = ies_group()
         self.assertEqual(
             group['b_responses'][0]['final_academic_instances_complying'], 1)
@@ -680,7 +691,7 @@ class StuckAxisRegressionTests(FinalRulingTestCase):
         self.set_tree(self.obs_response, 'cp_partial')
         self.set_tree(self.plan_response, 'cp_completed')
         self.set_tree(self.special_response, 'cp_completed')
-        self.obs_response.statuses.update(status_id='cp_partial_approved')
+        self.obs_response.statuses.update(status_id='cp_approved')
         execute_transition(self.reviewer, self.obs_response,
                            status('cp_partial_approved'))
         for row in (self.plan_response, self.special_response):

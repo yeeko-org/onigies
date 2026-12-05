@@ -355,7 +355,7 @@ STATUSES = {
                "como completado antes de reenviar el eje.",
           hint_wait="En espera de que la institución complete los bloques "
                     "pospuestos de este observable."),
-        # Fase extraordinaria por eje (adr-0031). Ninguna arista llega
+        # Fase por eje (adr-0031). Ninguna arista llega
         # aquí: se entra solo por la acción de dominio
         # (`answer.final_ruling`), que mueve también a los hijos no
         # resueltos; `rule` abre los campos de dictamen.

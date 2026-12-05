@@ -23,6 +23,8 @@ Se separa de [[task-193]] (antes [[task-10]], absorbida) —que cubre el mismo a
 
 **Actualización (2026-08-09, cierre de [[task-93]]):** Ricardo decidió que el candado de adjuntos se cierra **junto con esta task**, no antes: al implementar el guard de periodo del PATCH del Survey, aplicar el mismo candado a la escritura de adjuntos de flow (`_check_write` en `api/flow/attachment_views.py` / `user_can_edit_flow_content`).
 
+**Actualización (2026-12-05, sesión de implementación de la dictaminación final):** cambió el punto de partida. Desde `2a01453` el PATCH del `Survey` ya revisa el turno y `content_editable` para la IES (`api/api/views/survey/serializers.py`, código `not_editable`, prueba `GeneralContentTurnLockTests` en `api/survey/tests.py`): con el paquete fuera de su turno, o un grupo ya aprobado, responde 403 y no guarda nada. Lo único que falta es la mitad del periodo —el 403 cuando `is_gen_submission_closed`— y el mismo candado en los adjuntos. El ejecutor lo dejó para esta task y lo devolvió como pregunta: Ricardo decide antes del deploy si se hace ya o se queda aquí ([[task-218]], punto 5).
+
 Es el respaldo técnico de [[adr-0007]]: si las IES pueden mover los datos base después de validados, cambian los denominadores de los indicadores.
 
 ## Criterios de aceptación

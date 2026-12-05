@@ -2,7 +2,7 @@
 type: task
 id: task-214
 title: Decisiones de Ricardo pendientes para implementar la dictaminación final
-state: open
+state: closed
 date: 2026-12-04
 owner: ricardo
 parent: "[[task-204]]"
@@ -28,9 +28,13 @@ Lo que la sesión de diseño del 2 al 4 de diciembre dejó abierto y espera la r
 
 ## Criterios de aceptación
 
-- [ ] Ricardo decidió la interfaz de la revisora en la fase de dictaminación final
-- [ ] Ricardo decidió si se renombra la entrega por partes, con la recomendación del crítico delante y P25 contestada
-- [ ] Ricardo decidió si «Parcialmente» para la IES sale antes que la fase, y en qué orden respecto a la clasificación
-- [ ] Ricardo decidió cuándo se le dice a Rubén lo del presupuesto
-- [ ] Se sabe cuántas revisoras tienen cuenta de administración
-- [ ] Ricardo mandó a Rubén el mensaje con el borrador del coordinador
+- [x] Ricardo decidió la interfaz de la revisora en la fase de dictaminación final — [[adr-0038]]
+- [x] Ricardo decidió si se renombra la entrega por partes, con la recomendación del crítico delante y P25 contestada — sí, con otro sentido: «En revisión preliminar» y «Preliminar aprobado», solo en el observable ([[adr-0040]]); P25 la contestó un hecho, una IES la usó para todo
+- [x] Ricardo decidió si «Parcialmente» para la IES sale antes que la fase, y en qué orden respecto a la clasificación — P3: la clasificación en la misma sesión y sin deploy en ella; después todo salió junto y la clasificación quedó sin uso ([[adr-0037]])
+- ~~Ricardo decidió cuándo se le dice a Rubén lo del presupuesto~~ — superado por el acuerdo que Ricardo relató: él hace lo necesario y lo asume si Rubén no consigue más presupuesto; «Olvida lo del presupuesto, es de otra sesión» ([[task-215]])
+- ~~Se sabe cuántas revisoras tienen cuenta de administración~~ — Ricardo, P8: «No, para qué la ocupas? No la veo necesaria»
+- ~~Ricardo mandó a Rubén el mensaje con el borrador del coordinador~~ — Ricardo habló con Rubén directamente y Rubén validó el diseño (P6: «él validará cuando tenga espacio para atenderme»; validación relatada a las 17:25 del 4 de diciembre)
+
+## Cierre (2026-12-05)
+
+Las decisiones se tomaron en la sesión de implementación ([[2026-12-04-sesion-implementacion-dictaminacion-final]]). Lo que quedó para Ricardo antes del deploy está en [[task-218]].

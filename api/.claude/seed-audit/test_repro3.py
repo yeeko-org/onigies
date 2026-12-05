@@ -4,7 +4,9 @@ model and differential found. Labels are mine:
      of the other bp level runs that status's entry rule on the wrong
      model (practice_complete on the package, has_active_practice on a
      practice) and the request dies with AttributeError (HTTP 500)
-     instead of the 400 «no aplica a este tipo de objeto».
+     instead of the 400 «no aplica a este tipo de objeto». FIXED in
+     33d29cc (each bp rule returns [] off its level): test_x1 now
+     asserts the 400.
   HPA «preliminar todo aprobado»: an observable in cp_partial whose
      blocks are all approved cannot be approved by the reviewer; the axis
      has to go back to the IES and come again.
@@ -69,8 +71,8 @@ class BpWrongLevelTests(APITestCase):
             print(f'    POST {model_name}:{obj.status_id} -> {target}: '
                   f'HTTP {codes[(model_name, target)]}')
         self.assertEqual(codes[('goodpracticepackage', 'bp_completed')],
-                         500)
-        self.assertEqual(codes[('goodpractice', 'bp_sent')], 500)
+                         400)
+        self.assertEqual(codes[('goodpractice', 'bp_sent')], 400)
 
 
 class PreliminaryAllApprovedTests(APITestCase):

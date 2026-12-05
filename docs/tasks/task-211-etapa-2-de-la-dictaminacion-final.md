@@ -2,7 +2,7 @@
 type: task
 id: task-211
 title: "Etapa 2 de la dictaminación final: dictamen en instancias, sectorial, planes de estudio y pregunta especial"
-state: open
+state: closed
 date: 2026-12-04
 owner: ai
 parent: "[[task-204]]"
@@ -26,6 +26,10 @@ Espera de Rubén ([[task-165]]): si en lo numérico la revisora puede subir o so
 
 ## Criterios de aceptación
 
-- [ ] Los cuatro tipos tienen sus campos de dictamen en la misma fila y entran a la función única de valor otorgado
-- [ ] Los límites de cada tipo están validados en el servidor, con lo que Rubén conteste sobre subir o solo bajar
-- [ ] La revisora dictamina cada tipo en la tarjeta con la fase abierta, y la IES ve «Valor acreditado» al resolverse el grupo
+- [x] Los cuatro tipos tienen sus campos de dictamen en la misma fila y entran a la función única de valor otorgado
+- [x] Los límites de cada tipo están validados en el servidor, con lo que Rubén conteste sobre subir o solo bajar — Rubén ya había contestado: sube o baja, y una medida sectorial puede quedar sin sectores (Ricardo, P7); los topes son los de la captura y bloquean «Dictaminar», no el guardado
+- [x] La revisora dictamina cada tipo en la tarjeta con la fase abierta, y la IES ve el dictamen al resolverse el grupo — la etiqueta es «Dictamen» ([[adr-0038]]); el dictamen de «Cubierto por la planeación general» no se alcanzó a ver en navegador ([[task-218]], punto 8)
+
+## Cierre (2026-12-05)
+
+Implementada junto con [[task-210]] como un solo trabajo, en la sesión [[2026-12-04-sesion-implementacion-dictaminacion-final]]. Ricardo, P7: «No entiendo por qué dices que no está decidido lo de la "Etapa 2", Rubén ya respondió: sí se puede "subir", no solo bajar; una medida sectorial **sí** puede quedar sin ningún sector acreditado». «Cubierto por la planeación general» también se dictamina (P18, «De acuerdo»). Diseño vigente: [[adr-0038]].

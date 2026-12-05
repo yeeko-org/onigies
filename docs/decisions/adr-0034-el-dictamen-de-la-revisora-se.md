@@ -2,12 +2,13 @@
 type: decision
 id: adr-0034
 title: El dictamen de la revisora se guarda en la misma fila que la respuesta, y vacío significa que se acepta lo declarado
-state: accepted
+state: superseded
 date: 2026-12-04
 origin: ricardo
 deliberation: dialogued
 rationale: recorded
 source: ["[[2026-12-04-sesion-diseno-dictaminacion-final]]", "[[2026-12-03-acta-revision-rapida-ruben]]"]
+superseded-by: "[[adr-0038]]"
 affects: ["api/answer/models.py", "api/answer/services.py", "api/api/views/answer/__init__.py"]
 related: ["[[task-204]]", "[[task-176]]", "[[adr-0029]]"]
 ---

@@ -18,6 +18,8 @@ Después de la reunión el alcance creció: «Parcialmente» para la IES y en la
 
 Estimación del analista, no medida: etapa 1 unas dos sesiones de implementación más una de revisión; etapa 2 una y media.
 
+**Actualización (2026-12-05).** La dictaminación final se implementó completa en una sola sesión ([[2026-12-04-sesion-implementacion-dictaminacion-final]]). Ricardo sacó el presupuesto de esa sesión, «Olvida lo del presupuesto, es de otra sesión», y relató el acuerdo que ya tenía con Rubén: «yo haré todo lo que haga falta para que la plataforma esté operando como debe ser y él intentará conseguir más presupuesto, si no le aprueban el presupuesto, el acuerdo es que yo lo asumo». El acuerdo quedó en la sección `## Budget` del `CLAUDE.md` raíz: el presupuesto nunca es motivo para recortar ni para preguntar antes de construir. Con eso, la premisa de avisar antes de implementar ya no aplica; lo que quede de esta task (si la dictaminación entra en la cotización y si Rubén lo sabe) es de esa otra sesión.
+
 ## Criterios de aceptación
 
 - [ ] Ricardo determinó si la dictaminación final está en la cotización entregada o es costo adicional

@@ -31,6 +31,15 @@ Propuestas por los ejecutores del 22 de septiembre; no se escriben hasta que Ric
 
 Además: el mock de `respuestas-tabs.test.ts` no cubre `/axis_value/{id}/` (hoy recibe el 501 del catch-all y sale un snackbar de error aunque el test pase).
 
+**Actualización (2026-12-05), antes de que Ricardo acuerde la lista.** La dictaminación final ([[2026-12-04-sesion-implementacion-dictaminacion-final]]) dejó viejo el punto de partida:
+
+- La pregunta inicial ya no es booleana: es `init_answer` con tres opciones (sí, parcialmente, no). El flujo 2 manda `{init_answer: 'yes'}` o `'partial'`, no `{value:true}`.
+- El catálogo de estatus cp tiene 17 estatus, no 14, y el de las pruebas del frontend ya no se escribe a mano: se genera desde el seed (`dump_flow_catalog`) y una prueba del backend falla si se desfasa.
+- El mock ya existe: `nuxt/e2e/mocks/cp.ts`, con `makeCpAxis()` en lugar del `makeAxisValue` propuesto.
+- Parte del flujo 2 ya la cubre `nuxt/e2e/cp-final-ruling.test.ts`: «Parcialmente» en la pregunta inicial manda `{init_answer: 'partial'}`, y la revisora dictamina una pregunta de institucionalización en la fase.
+
+Las e2e de la dictaminación final que quedaron propuestas están en [[task-218]], punto 8.
+
 ## Criterios de aceptación
 
 - [ ] Ricardo acordó la lista (recortada, ampliada o redirigida)

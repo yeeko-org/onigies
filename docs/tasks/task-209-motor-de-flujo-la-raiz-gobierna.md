@@ -2,7 +2,7 @@
 type: task
 id: task-209
 title: "Motor de flujo: la raíz gobierna las transiciones de los dos lados, y las entry_rules se exigen también en el servidor"
-state: open
+state: closed
 date: 2026-12-04
 owner: ai
 parent: "[[task-204]]"
@@ -26,8 +26,12 @@ Primera pieza del plan de [[task-204]]: la etapa 1 depende de ella, porque la di
 
 ## Criterios de aceptación
 
-- [ ] Un test por sección (cp, gen, bp) reproduce el hueco —la IES transiciona un hijo con la raíz en turno de la revisora— antes del cambio, y pasa después
-- [ ] La regla vive en el núcleo de flow; los parches que vuelve innecesarios (empezando por root_turn_errors en cada validate_flow_transition) se retiraron o se justifica por qué se quedan
-- [ ] Ningún flujo de gen ni de bp dependía del hueco, verificado antes del cambio
-- [ ] Las entry_rules se exigen en el servidor con un registro gemelo en Django, referido desde el catálogo por nombre de regla
-- [ ] Las dos hipótesis restantes (reajuste a media ronda que atora el eje; cp_partial_approved que bloquea la devolución) se reprodujeron con test y se corrigieron, o se descartaron con evidencia
+- [x] Un test por sección (cp, gen, bp) reproduce el hueco —la IES transiciona un hijo con la raíz en turno de la revisora— antes del cambio, y pasa después — los tres fallaban antes y pasan después (`bed5cd0`)
+- [x] La regla vive en el núcleo de flow; los parches que vuelve innecesarios (empezando por root_turn_errors en cada validate_flow_transition) se retiraron o se justifica por qué se quedan — `root_turn_errors` corre en `validate_transition` del núcleo; se retiraron las cuatro llamadas de los modelos
+- [x] Ningún flujo de gen ni de bp dependía del hueco, verificado antes del cambio — por lectura de código y sobre la base local: ninguna transición de la IES con la raíz del lado de la revisora
+- [x] Las entry_rules se exigen en el servidor con un registro gemelo en Django, referido desde el catálogo por nombre de regla — `api/flow/entry_rules.py`
+- [x] Las dos hipótesis restantes (reajuste a media ronda que atora el eje; cp_partial_approved que bloquea la devolución) se reprodujeron con test y se corrigieron, o se descartaron con evidencia — las dos se reprodujeron; la de «Parcialmente aprobado» se corrigió en el seed (`41a7bfb`) y la del reajuste con [[adr-0036]]
+
+## Cierre (2026-12-05)
+
+Hecho en la sesión de implementación ([[2026-12-04-sesion-implementacion-dictaminacion-final]]). La pregunta P25 (si la entrega por partes se usa en producción) la contestó Ricardo con un hecho: una IES la usó para todo; terminó en [[adr-0040]].

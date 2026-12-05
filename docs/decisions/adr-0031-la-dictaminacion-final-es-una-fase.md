@@ -2,12 +2,13 @@
 type: decision
 id: adr-0031
 title: La dictaminación final es una fase extraordinaria por eje; «Aprobado» sigue siendo el cierre normal
-state: accepted
+state: superseded
 date: 2026-12-04
 origin: ricardo
 deliberation: dialogued
 rationale: recorded
 source: ["[[2026-12-04-sesion-diseno-dictaminacion-final]]", "[[2026-12-03-acta-revision-rapida-ruben]]"]
+superseded-by: "[[adr-0035]]"
 affects: ["api/flow/seed.py", "api/flow/services.py", "api/answer/models.py", "api/answer/services.py", "nuxt/app/composables/useFlowActions.js", "nuxt/app/store/flow.js"]
 related: ["[[task-204]]", "[[adr-0017]]", "[[adr-0020]]", "[[adr-0023]]"]
 ---

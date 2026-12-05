@@ -6,44 +6,48 @@ state: open
 date: 2026-11-26
 owner: ai
 parent: "[[task-2]]"
-source: ["[[2026-11-12-reunion-ruben]]", "[[2026-12-03-acta-revision-rapida-ruben]]", "[[2026-12-04-sesion-diseno-dictaminacion-final]]"]
-related: ["[[2026-11-12-reunion-ruben]]", "[[task-173]]", "[[adr-0017]]", "[[adr-0019]]", "[[task-190]]", "[[adr-0023]]", "[[adr-0031]]", "[[adr-0032]]", "[[adr-0033]]", "[[adr-0034]]", "[[task-165]]", "[[task-215]]"]
+source: ["[[2026-11-12-reunion-ruben]]", "[[2026-12-03-acta-revision-rapida-ruben]]", "[[2026-12-04-sesion-diseno-dictaminacion-final]]", "[[2026-12-04-sesion-implementacion-dictaminacion-final]]"]
+related: ["[[2026-11-12-reunion-ruben]]", "[[task-173]]", "[[adr-0017]]", "[[adr-0019]]", "[[task-190]]", "[[adr-0023]]", "[[adr-0031]]", "[[adr-0032]]", "[[adr-0033]]", "[[adr-0034]]", "[[task-165]]", "[[task-215]]", "[[task-218]]", "[[task-219]]", "[[adr-0035]]", "[[adr-0036]]", "[[adr-0037]]", "[[adr-0038]]", "[[adr-0039]]", "[[adr-0040]]", "[[adr-0041]]", "[[adr-0042]]", "[[adr-0043]]"]
 ---
 
 # Dictaminación final del cuestionario principal: plan de implementación de los medios puntos y el «no acreditado»
 
-Los dos ajustes que Rubén pidió para la revisión de los ejes —medios puntos y «no acreditado» por respuesta, sin que la IES cambie lo que declaró— se diseñaron del 2 al 4 de diciembre de 2026, con una reunión con Rubén a media sesión ([[2026-12-03-acta-revision-rapida-ruben]]). El diseño creció: ya no son dos ajustes sino una fase extraordinaria del flujo, una opción nueva de respuesta para la IES y un dictamen sobre cinco tipos de pregunta. Esta task es el plan; la sesión de implementación arranca de aquí y de sus hijas, sin leer la bitácora. Registro de la sesión: [[2026-12-04-sesion-diseno-dictaminacion-final]].
+Los dos ajustes que Rubén pidió para la revisión de los ejes —medios puntos y «no acreditado» por respuesta, sin que la IES cambie lo que declaró— se diseñaron del 2 al 4 de diciembre de 2026, con una reunión con Rubén a media sesión ([[2026-12-03-acta-revision-rapida-ruben]]), y se implementaron el 4 y 5 de diciembre. El diseño creció: ya no son dos ajustes sino una fase del flujo, una opción nueva de respuesta para la IES y un dictamen sobre cinco tipos de pregunta. Registros: diseño, [[2026-12-04-sesion-diseno-dictaminacion-final]]; implementación, [[2026-12-04-sesion-implementacion-dictaminacion-final]].
 
-**Las revisoras ya pueden empezar.** La primera ronda es pedir ajustes y eso ya existe en producción; el dictamen solo hace falta al cerrar. Ricardo en la reunión, `[04:42]`: «ahorita podrían empezar a revisar y no pasa nada». Falta decírselo a Rubén ([[task-165]]).
+**Estado (2026-12-05):** implementado en la rama `dictaminacion-final`, con las suites en verde y la auditoría del seed en cero callejones. Falta el deploy, que abre con las decisiones que quedaron para Ricardo: [[task-218]]. Rubén validó el diseño a media implementación; lo decidido después de su validación está en su agenda ([[task-165]]).
 
-## Lo decidido (no se rediscute)
+## Lo decidido
 
-- **[[adr-0031]] La fase.** «Aprobado» sigue siendo el cierre normal. El dictamen es extraordinario: fase por eje «En dictaminación final», acción «Iniciar dictaminación final», que cualquier revisora inicia desde cualquier estatus del eje, sin requisito de fecha límite, con aviso claro y motivo obligatorio, por una acción de dominio que mueve también cada observable y grupo no resuelto. Salidas del grupo: «Aprobar» (borra los dictámenes del grupo) y «Dictaminar» → «Resuelto por dictamen» (comentario obligatorio protegido; exige un dictamen distinto). Revertir: solo administración, deshace todo lo que el inicio movió. Tras el cierre, la IES puede pedir nueva revisión.
+- **[[adr-0035]] La fase** (supera a [[adr-0031]]). «Aprobado» sigue siendo el cierre normal. Fase por eje «En dictaminación final», que cualquier revisora inicia desde cualquier estatus del eje con aviso y motivo protegido; salidas del grupo «Aprobar» (borra sus dictámenes) y «Dictaminar» → «Resuelto por dictamen». Tras un cierre por dictamen nada regresa a la IES: la revisora mantiene el cierre o reinicia la fase. La IES ve los dictámenes de un grupo solo si llegó a «Resuelto por dictamen». Revertir: solo administración. Rubén cree que la fase ocurrirá la mayoría de las veces, así que no se presenta como medida extraordinaria; sin rojo en sus estatus.
 - **[[adr-0032]] El motor.** La raíz gobierna las transiciones de los dos lados, en el núcleo de `flow`, en cp, gen y bp; supera a [[adr-0019]].
-- **[[adr-0033]] «Parcialmente».** La IES lo elige en institucionalización (.5, valor no mostrado, tercer radio en medio, marca de admisibilidad por pregunta habilitada por defecto) y en la pregunta inicial (`init_answer` con CHOICES).
-- **[[adr-0034]] El guardado.** Dictamen en la misma fila que la respuesta, libre sobre cualquier respuesta y también en instancias, sectorial, planes y especial (población fuera); vacío = se acepta lo declarado; nulo vale cero y se puede dictaminar; unicidad por grupo y pregunta; si la IES cambia la respuesta, su dictamen se borra; etiquetas «Valor declarado» y «Valor acreditado».
+- **[[adr-0036]] El reajuste.** Solo desde el grupo y con el eje cerrado; a media ronda la IES reabre directo un grupo aprobado; «Sin la medida» es final con el eje cerrado.
+- **[[adr-0037]] «Parcialmente»** (supera a [[adr-0033]]). En todas las preguntas de institucionalización, sin marca por pregunta, y en la pregunta inicial (`init_answer`).
+- **[[adr-0038]] El guardado y la interfaz del dictamen** (supera a [[adr-0034]]). Misma fila en los cinco tipos; la revisora sube o baja con los topes de la captura; columnas «Declarado» y «Dictamen a aplicar», con «Se acepta» como valor nulo.
+- **[[adr-0039]] El historial**, con `django-reversion`, una foto después de cada cambio de estatus.
+- **[[adr-0040]] La revisión preliminar**, solo en el observable: «En revisión preliminar» y «Preliminar aprobado».
+- **[[adr-0041]] Lo completado vuelve a captura** al editarse, en las tres secciones.
+- **[[adr-0042]] Lo publicable** es el valor dictaminado, y un eje no se publica hasta cerrar.
+- **[[adr-0043]] Los catálogos** nacen solo para administración.
 
 ## Hijas
 
-| Orden | Task | Qué |
-|---|---|---|
-| 1 | [[task-209]] | Motor: la raíz gobierna los dos lados; `entry_rules` exigidas en el servidor; hipótesis del motor a verificar |
-| 2 | [[task-210]] | Etapa 1: estatus, acción de dominio y su reversión, «Parcialmente», dictamen en institucionalización, pregunta inicial |
-| 3 | [[task-211]] | Etapa 2: dictamen en instancias, sectorial, planes y especial |
-| — | [[task-212]] | Historial de cambios de respuestas, dentro de la entrega; librería por decidir |
-| — | [[task-213]] | Clasificación con IA de las preguntas que admiten «Parcialmente» y lista para Rubén |
-| — | [[task-214]] | Decisiones de Ricardo: interfaz de la revisora, renombre de la entrega por partes, cómo plantearle las preguntas a Rubén |
+| Orden | Task | Qué | Estado |
+|---|---|---|---|
+| 1 | [[task-209]] | Motor: la raíz gobierna los dos lados; `entry_rules` exigidas en el servidor | cerrada |
+| 2 | [[task-210]] | Etapa 1: estatus, acción de dominio y su reversión, «Parcialmente», dictamen en institucionalización, pregunta inicial | cerrada, junto con la 211 |
+| 3 | [[task-211]] | Etapa 2: dictamen en instancias, sectorial, planes y especial | cerrada, junto con la 210 |
+| — | [[task-212]] | Historial de cambios de respuestas | cerrada |
+| — | [[task-213]] | Clasificación con IA de las preguntas que admiten «Parcialmente» | cerrada, sin uso |
+| — | [[task-214]] | Decisiones de Ricardo para implementar | cerrada |
+| 4 | [[task-218]] | Deploy: decisiones de Ricardo antes, pasos, aviso a las IES | abierta, de Ricardo |
 
-Fuera del plan, ligadas: el presupuesto ([[task-215]]) y las preguntas para Rubén en su agenda ([[task-165]], sección «Revisión de ejes»).
+Fuera del plan, ligadas: el presupuesto ([[task-215]]), la agenda con Rubén ([[task-165]], sección «Revisión de ejes») y la limpieza general que dejaron los ejecutores ([[task-219]]).
 
 ## Lo que sigue abierto
 
-- **Interfaz y UX de la revisora** en la fase, con la idea de Ricardo de que «acreditar la respuesta de la IES» sea el valor nulo ([[task-214]]).
-- **Renombre de la entrega por partes** (`cp_partial`, `cp_partial_approved`): Ricardo no está seguro y pidió la recomendación del crítico; la recomendación y sus alternativas están en [[task-214]].
-- **Librería del historial:** `django-simple-history` propuesta, no aceptada ([[task-212]]).
-- **Hipótesis leídas en código y no ejecutadas:** reajuste a media ronda que atora el eje y `cp_partial_approved` que bloquea la devolución del eje ([[task-209]]); `AOption` editable desde el dashboard ([[task-210]]).
-- **Tres puntos que el coordinador señaló el 3 de diciembre y no se discutieron:** cuando exista publicación, si se publica lo declarado, lo acreditado o ambos; qué vale un grupo que nunca se dictaminó al cierre del periodo; y que dos revisoras (de IES distintas) pueden dictaminar distinto lo mismo, sin un listado por pregunta con el que Rubén pueda auditarlo. Los dos primeros son metodológicos y están también en [[task-165]].
-- **Lo que Rubén valida o contesta** está en [[task-165]]: que «Aprobado» sobrevive, el apellido «final», el reajuste posterior, subir o solo bajar en lo numérico, sectorial sin sectores y «planeación general», evidencia para «Parcialmente», el «Parcialmente» en pregunta luego no admisible, el grupo que la IES nunca contestó.
+- **Todo lo que Ricardo decide antes del deploy** y el deploy mismo: [[task-218]].
+- **Un punto que el coordinador señaló el 3 de diciembre y nunca se discutió:** dos revisoras (de IES distintas) pueden dictaminar distinto lo mismo, sin un listado por pregunta con el que Rubén pueda auditarlo.
+- **Lo que se le avisa a Rubén** tras el deploy, incluidos los cambios posteriores a su validación: [[task-165]].
 
 ## ADR
 
@@ -84,6 +88,6 @@ Rubén, `[06:22]`: «Sí, es «no acreditado». Solo, si puedes, no ponerle una 
 
 ## Criterios de aceptación
 
-- [ ] [[task-209]], [[task-210]] y [[task-211]] cerradas: la revisora puede dictaminar (incluido el medio punto y el «no acreditado») en producción, con un diseño que no sea «tan rojo, como de tache de primaria»
-- [ ] [[task-212]] y [[task-213]] cerradas
+- [ ] [[task-209]], [[task-210]] y [[task-211]] cerradas: la revisora puede dictaminar (incluido el medio punto y el «no acreditado») en producción, con un diseño que no sea «tan rojo, como de tache de primaria» — las tres cerradas el 2026-12-05; falta producción, [[task-218]]
+- [x] [[task-212]] y [[task-213]] cerradas
 - ~~Ricardo avisó a Rubén para que se reúna con las revisoras y les explique (`[16:40]`)~~ — es un paso externo: pasó a la agenda con Rubén, [[task-165]], sección «Revisión de ejes» (2026-11-27)

@@ -31,10 +31,12 @@ La distinción no es cosmética: para el observable 1.7, «cero», «sin dato» 
 ## Resultado
 
 1. **El contenido se escribe siempre contra `Survey`** (PATCH a `/survey/{id}/`): escalares y `population_quantities` anidadas (`sectors` es de solo lectura, ver el punto 4). El wrapper por grupo no acepta contenido; el flujo va por los endpoints genéricos de `/flow/`. Se descartó el serializer por grupo: más código y la traducción grupo→destino metida en el backend, cuando el espejo de bp que importa es el ciclo de flujo y la UX, no el destino físico del save.
-2. **`population_quantities` tiene semántica de sincronización total**: si la clave viaja, la lista ES el estado final (upsert por `(survey, sector)`, borrado por omisión); si no viaja, no se toca nada — por eso el frontend guarda con PATCH, nunca PUT.
+2. ~~**`population_quantities` tiene semántica de sincronización total**: si la clave viaja, la lista ES el estado final (upsert por `(survey, sector)`, borrado por omisión); si no viaja, no se toca nada — por eso el frontend guarda con PATCH, nunca PUT.~~
+
+   **Corrección (2026-12-05).** Este punto dejó de ser cierto el 12 de agosto, un día después de escrito: el código pasó a upsert puro y nunca borra por omisión; una fila que no viaja se queda como estaba ([[2026-08-12-sesion-orquestada-a-b-captura-correcta]]: «el backend deja de borrar por omisión (upsert puro)»). El documento no se actualizó entonces. Ricardo confirmó el 4 de diciembre que la regla vigente es no borrar (P22, «Confirmo», [[2026-12-04-sesion-implementacion-dictaminacion-final]]). Hoy la regla vive en el guardado compartido de listas anidadas, `api/api/views/keyed_upsert.py`, para generales y cuestionario. Lo que sigue en pie: el frontend guarda con PATCH, y si la clave no viaja no se toca nada. Por lo mismo, en «Cómo se comprueba» deja de valer que un PATCH que omite una población la borre.
 3. **La existencia vive en una columna propia** (C): `PopulationQuantity.is_present`, booleano que admite nulo. Verdadero es «está presente», falso es un «no» explícito, y nulo es la fila que nadie tocó. **La fila se persiste en cuanto hay respuesta, sí o no, aunque no lleve ningún conteo.**
 4. **`Survey.sectors` es derivado**: una propiedad calculada sobre las filas con `is_present` verdadero. Se conserva porque hay código que lo consume, no porque sea la fuente de verdad.
-5. **No se pre-siembra la matriz en nulo**: la fila nula de un sector no marcado no significaría nada y chocaría con el borrado por omisión del punto 2. La lectura uniforme se resuelve en la capa de lectura del sitio público.
+5. **No se pre-siembra la matriz en nulo**: la fila nula de un sector no marcado no significaría nada ~~y chocaría con el borrado por omisión del punto 2~~. La lectura uniforme se resuelve en la capa de lectura del sitio público.
 6. **`no_apply` conserva su propia semántica** y no se usa para la existencia de poblaciones; su destino depende de Rubén ([[task-56]]).
 
 ### Consecuencias
@@ -48,7 +50,7 @@ La distinción no es cosmética: para el observable 1.7, «cero», «sin dato» 
 
 ### Cómo se comprueba
 
-Una fila marcada «No» y sin ningún conteo sobrevive a un guardado y vuelve como «No» al recargar; un PATCH que omite una población de la lista la borra, y uno que no manda la clave no toca ninguna.
+Una fila marcada «No» y sin ningún conteo sobrevive a un guardado y vuelve como «No» al recargar; ~~un PATCH que omite una población de la lista la borra~~, y uno que no manda la clave no toca ninguna.
 
 ## Más información
 

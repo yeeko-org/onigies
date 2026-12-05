@@ -2,7 +2,7 @@
 type: task
 id: task-210
 title: "Etapa 1 de la dictaminación final: estatus y acción de dominio, «Parcialmente» y dictamen en institucionalización, pregunta inicial"
-state: open
+state: closed
 date: 2026-12-04
 owner: ai
 parent: "[[task-204]]"
@@ -40,17 +40,21 @@ Lo que Rubén anunciará por correo a las IES y lo que las revisoras necesitan p
 
 ## Criterios de aceptación
 
-- [ ] Los dos estatus nuevos, sus aristas y sus reglas de hijos están en el seed, con tests del grafo
-- [ ] «Iniciar dictaminación final» funciona desde cualquier estatus del eje, mueve solo lo no resuelto y deja un evento por objeto movido
-- [ ] «Revertir dictaminación final» solo la ve administración, en el mismo menú, y regresa cada objeto a su estatus anterior, con test
-- [ ] El gancho de «al menos un hijo resuelto por dictamen» y el de «al menos un dictamen distinto» tienen test
-- [ ] «Aprobar» en la fase borra los dictámenes del grupo, con la advertencia solo cuando alguno difiere
-- [ ] El comentario de «Resuelto por dictamen» es obligatorio y no se puede borrar
-- [ ] La IES recibe correo al iniciarse la fase, con el motivo
-- [ ] «Parcialmente» aparece como tercer radio en medio, vale .5 sin mostrarlo y respeta la marca por pregunta
-- [ ] init_answer reemplaza al booleano de la pregunta inicial y «Parcialmente» sigue la rama del «Sí»
-- [ ] La migración agrega el dictamen en AResponse, deja selected_option anulable y la unicidad por grupo y pregunta, con los duplicados de producción verificados antes
-- [ ] El dictamen de una respuesta se borra cuando la IES guarda un valor distinto
-- [ ] La IES ve «Valor acreditado» solo en las filas dictaminadas distinto y solo cuando el grupo ya se resolvió
-- [ ] Se verificó si AOption es editable desde el dashboard, y si lo es quedó resuelto o con task propia
-- [ ] Desplegado en producción y Rubén avisado (casilla en [[task-165]])
+- [x] Los dos estatus nuevos, sus aristas y sus reglas de hijos están en el seed, con tests del grafo
+- [x] «Iniciar dictaminación final» funciona desde cualquier estatus del eje, mueve solo lo no resuelto y deja un evento por objeto movido
+- [x] «Revertir dictaminación final» solo la ve administración, en el mismo menú, y regresa cada objeto a su estatus anterior, con test
+- [x] El gancho de «al menos un hijo resuelto por dictamen» y el de «al menos un dictamen distinto» tienen test
+- [x] «Aprobar» en la fase borra los dictámenes del grupo, con la advertencia solo cuando alguno difiere
+- [x] El comentario de «Resuelto por dictamen» es obligatorio y no se puede borrar
+- [x] La IES recibe correo al iniciarse la fase, con el motivo — la prueba en navegador los mandó de verdad (ver el incidente en [[2026-12-04-sesion-implementacion-dictaminacion-final]])
+- [x] «Parcialmente» aparece como tercer radio en medio y vale .5 sin mostrarlo — ~~y respeta la marca por pregunta~~: no hay marca, todas las preguntas lo admiten ([[adr-0037]])
+- [x] init_answer reemplaza al booleano de la pregunta inicial y «Parcialmente» sigue la rama del «Sí»
+- [x] La migración agrega el dictamen en AResponse, deja selected_option anulable y la unicidad por grupo y pregunta — ~~con los duplicados de producción verificados antes~~: verificado en la base local; la consulta en producción pasa a [[task-218]]
+- [x] El dictamen de una respuesta se borra cuando la IES guarda un valor distinto
+- [x] La IES ve el dictamen solo en las filas dictaminadas distinto y solo en los grupos que llegaron a «Resuelto por dictamen» — la etiqueta es «Dictamen», no «Valor acreditado» ([[adr-0038]], [[adr-0035]])
+- [x] Se verificó si AOption es editable desde el dashboard, y si lo es quedó resuelto o con task propia — lo era, incluido su valor; ahora solo se edita el texto
+- ~~Desplegado en producción y Rubén avisado (casilla en [[task-165]])~~ — pasa a [[task-218]]
+
+## Cierre (2026-12-05)
+
+Se implementó junto con [[task-211]] como un solo trabajo, como pidió Ricardo («debieron ser una sola»), en la sesión [[2026-12-04-sesion-implementacion-dictaminacion-final]] (`c6b2b83`, `6d5c68e` y las correcciones posteriores). Lo vigente del diseño está en [[adr-0035]], [[adr-0037]] y [[adr-0038]], que superan a [[adr-0031]], [[adr-0033]] y [[adr-0034]]. Los textos de ayuda del cuestionario se limpiaron para que «dictaminar» nombre solo la fase. La rama de partida `mantenimiento-grafo` sigue sin fusionar: se decide en [[task-218]].

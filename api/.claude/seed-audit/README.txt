@@ -74,7 +74,8 @@ readjust strand; C3 ruled sibling; C4 adjusted + postponed/partial in one
 observable; N1 «preliminar sobre captura» (observable in cp_partial with a
 child back in filling/pre_start); N2 «dictamen suelto» (a group keeps a
 ruling outside the phase with nothing ruled; N2np: on a not_present
-group); X1 «regla bp fuera de su nivel» (test_repro3.py); HP, HPA, HNO,
+group); X1 «regla bp fuera de su nivel» (test_repro3.py; fixed in 33d29cc,
+test_x1 now asserts the 400); HP, HPA, HNO,
 F3: hunts3_cp.py docstring; H1/H4/H7: hunts_cp.py docstring; REGULAR/
 STRICT/init_reset/coherent close: run_cp.py docstring; «start+revert»:
 cp_model.revert_moves; «touched»: hist_model.py.

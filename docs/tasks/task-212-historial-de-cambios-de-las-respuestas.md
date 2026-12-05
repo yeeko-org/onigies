@@ -2,7 +2,7 @@
 type: task
 id: task-212
 title: Historial de cambios de las respuestas del cuestionario principal, dentro de la entrega de la dictaminación final
-state: open
+state: closed
 date: 2026-12-04
 owner: ai
 parent: "[[task-204]]"
@@ -22,6 +22,10 @@ De este historial depende que [[adr-0034]] no agregue columnas de autor y fecha 
 
 ## Criterios de aceptación
 
-- [ ] Ricardo recibió la explicación de la librería propuesta (y de las alternativas mantenidas) y decidió
-- [ ] Los cambios a las respuestas declaradas y a los dictámenes guardan quién, cuándo y el valor anterior
-- [ ] Si no se adopta un historial que cubra autor y fecha del dictamen, se reabrió ese punto de adr-0034
+- [x] Ricardo recibió la explicación de la librería propuesta (y de las alternativas mantenidas) y decidió — `django-reversion` ([[adr-0039]])
+- [x] Los cambios a las respuestas declaradas y a los dictámenes guardan quién, cuándo y el valor anterior — con una foto después de cada cambio de estatus, como corrigió Ricardo; los dictámenes que «Aprobar» borra sin un cambio de estatus intermedio no quedan, y Ricardo lo aceptó
+- ~~Si no se adopta un historial que cubra autor y fecha del dictamen, se reabrió ese punto de adr-0034~~ — se adoptó; [[adr-0038]] cierra ese punto sin columnas de autor y fecha
+
+## Cierre (2026-12-05)
+
+Hecho en [[2026-12-04-sesion-implementacion-dictaminacion-final]]. La foto inicial de producción se toma en el deploy con `snapshot_answer_history` ([[task-218]]).

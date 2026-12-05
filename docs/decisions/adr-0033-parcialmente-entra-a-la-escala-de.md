@@ -2,12 +2,13 @@
 type: decision
 id: adr-0033
 title: «Parcialmente» entra a la escala de institucionalización como opción de la IES, y a la pregunta inicial del observable
-state: accepted
+state: superseded
 date: 2026-12-04
 origin: meeting
 deliberation: dialogued
 rationale: recorded
 source: ["[[2026-12-03-acta-revision-rapida-ruben]]", "[[2026-12-04-sesion-diseno-dictaminacion-final]]"]
+superseded-by: "[[adr-0037]]"
 affects: ["api/question/models.py", "api/answer/models.py", "api/answer/services.py", "nuxt/app/components/dashboard/answer", "nuxt/app/utils/cp_capture.js"]
 related: ["[[task-204]]", "[[task-173]]", "[[adr-0017]]", "[[adr-0016]]"]
 ---

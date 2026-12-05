@@ -47,7 +47,7 @@ An extraordinary phase per axis in which the reviewer sets the final value of an
 - **Start**: `POST /axis_value/{id}/start-final-ruling/` (`answer/final_ruling.py`), any reviewer, from any axis status, with a required reason. Everything not already resolved — public or terminal — moves to `cp_final_ruling`; the reason travels on the axis's event and is protected. The IES gets an email.
 - **Inside the phase** the reviewer writes rulings (autosaved, one control at a time) and closes each object: «Aprobar» (`cp_approved`, deletes that group's rulings; the dialog warns when there are any) or «Dictaminar» (`cp_ruled`: a group needs at least one ruling different from what was declared and its final values within the capture caps; an observable or axis needs at least one ruled child).
 - **Revert**: `POST …/revert-final-ruling/`, admin only, only while the axis is still in the phase: every object the start moved goes back to its previous status; rulings are kept.
-- The IES sees a group's rulings outside the phase only once that group has reached `cp_ruled` (read from its events): what was written in a reverted phase and never resolved stays hidden.
+- What the IES sees of the rulings, and when: skill `cp-questionnaire` → rulings and history.
 - The admin valve cannot put an object into the phase.
 
 ## cp: the live surfaces

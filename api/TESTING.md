@@ -8,7 +8,7 @@ Solo backend: `pytest` + `pytest-django` sobre `TestCase` / `APITestCase`. Toda 
 
 Intérprete del virtualenv (`venv/bin/python` en `api/`); configuración en `pytest.ini`.
 
-Correo: fuera de producción (`DJANGO_DEBUG` encendido) ningún correo sale por SMTP; va a la consola del `runserver` (y a `mail.outbox` dentro de las pruebas). Para probar el envío mismo se enciende con `EMAIL_SEND_REAL=1` en el `.env` o en la línea del comando; producción lo trae encendido por omisión.
+Correo: fuera de producción (`DJANGO_DEBUG` encendido) ningún correo sale por SMTP; va a la consola del `runserver` (y a `mail.outbox` dentro de las pruebas). Para probar el envío mismo se enciende con `EMAIL_SEND_REAL=1` en el `.env` o en la línea del comando; producción lo trae encendido por omisión. Cuándo encenderlo: skill `send-mail`.
 
 ```bash
 pytest                                        # suite completa
@@ -26,7 +26,7 @@ Dos sondas de la dictaminación final, desde `api/` (no entran a la suite: viven
 - `venv/bin/pytest .claude/probe_migrations_dictamen.py -q -p no:cacheprovider` — baja `answer` a 0008 y `question` a 0012 en la base de pruebas, siembra filas con la forma vieja (booleano inicial, opciones enteras), vuelve a subir y comprueba lo que escribe cada paso de datos; también la vuelta atrás y la re-corrida.
 - `venv/bin/pytest .claude/probe_history_dictamen.py -q -s -p no:cacheprovider` — imprime el historial de un grupo (`GET /group_response/<id>/history/`) para la revisora y para la IES, y corre `snapshot_answer_history` en simulación y dos veces con `--apply`.
 
-Dos sondas más de la captura cp, contra la base local, desde `api/`:
+Más sondas, contra la base local, desde `api/`:
 
 - `venv/bin/python manage.py shell -c "exec(open('.claude/smoke_cp_capture.py').read())"` — recorre el contrato real con una IES y una revisora (compuerta cerrada por fecha y por generales, lectura del eje, «Sí», PATCH por tipo, transición con faltantes, «No» con revisión activa y vuelta a «Sí», la revisora solo lee) e imprime los JSON; corre en una transacción que se revierte.
 - `venv/bin/python manage.py shell -c "exec(open('.claude/gen_reviewer_transitions.py').read())"` — una revisora sin `is_staff` (como las reales) transiciona grupos y paquetes de generales por HTTP: aprobar y solicitar ajustes con el paquete enviado (201), aprobar con el paquete en borrador (400); corre en una transacción que se revierte.

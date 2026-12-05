@@ -60,7 +60,7 @@ Saving content of a group already marked complete or adjusted sends that group �
 
 `GeneralGroupList` (`components/dashboard/survey/`) is the section — the Survey with its nested `general_package`, `persist()` (the PATCH), the package send and the period lock — with one `GeneralGroupPanel` per group and the per-group `General*.vue` bodies; `composables/useGeneralSurvey.js` holds the row logic and `buildPayload()` (`''` → `null`). It is **dual-audience**: it resolves role, editability (`flowStore.canEditContent(group, general_package)`) and the available transitions by itself, so the reviewer's `SurveyEditSimple` just mounts it — read-only, since the reviewer transitions and comments but does not edit content. Entry points: IES `/respuestas/[period]`, tab «Información base»; reviewer, the Survey collection «Cuestionarios de las IES» (plus a menu-less «Envíos de preguntas generales» over `GeneralPackage`).
 
-**Period lock.** `Period.gen_submission_deadline` + `Period.is_gen_submission_closed` (the deadline day still counts as open; unlike bp there is no manual publication flag). Authoritative on the server — the frontend reads the flag, it never recomputes it with the client clock.
+**Period lock.** `Period.gen_submission_deadline` + `Period.is_gen_submission_closed` (the deadline day still counts as open; unlike bp there is no manual publication flag). The server computes the flag and vetoes the package send with it; the frontend reads the flag, it never recomputes it with the client clock. Content writes past the deadline are blocked only on the client: the `Survey` PATCH has no period check yet.
 
 ## Backfill after adding a GeneralGroup
 

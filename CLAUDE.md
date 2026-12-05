@@ -29,7 +29,10 @@ The new dashboard owns six routes (`/dashboard`, `/respuestas`, `/login`, `/regi
 - **Column order: Mujeres before Hombres**, everywhere (tables, forms, exports).
 - **UI wording: «De prueba»**, never «test», for test institutions and related labels.
 - **Operational matters between Rubén and the IES** (review pace, per-section deadlines) stay outside the platform and are not recorded in the graph.
-- **Budget**: never a reason to cut scope or to ask before building; Ricardo absorbs what Rubén cannot fund.
+
+## Budget
+
+Never a reason to cut scope or to ask before building; Ricardo absorbs what Rubén cannot fund.
 
 ## Modules and skills
 

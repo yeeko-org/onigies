@@ -124,7 +124,7 @@ class AxisValue(FlowParticipant, models.Model):
     def content_lock_errors(self, user) -> list[str]:
         """Gancho de `flow.permissions.user_can_edit_flow_content`: la
         raíz del flujo cp cierra el contenido de todo lo que cuelga de
-        ella (respuestas, booleano inicial, adjuntos) mientras la
+        ella (respuestas, respuesta inicial, adjuntos) mientras la
         compuerta esté cerrada."""
         from survey.cp_gate import capture_lock_errors
         return capture_lock_errors(user, self.survey)

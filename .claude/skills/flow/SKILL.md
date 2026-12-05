@@ -35,7 +35,7 @@ Each `Status` has a nullable `role`: who may execute its outgoing transitions. `
 Two user flags, mirrored backend (`User` properties) and frontend (`authStore`), and only these two in components:
 
 - `is_reviewer` = `is_superuser || is_staff || reviewer` → `auth.flow_role` is `'reviewer'`, else `'ies'`. Dual-audience UI reads `auth.is_reviewer` in each component, never `is_staff` (real reviewers carry `reviewer` without `is_staff`) and never through a prop.
-- `is_admin` = `is_superuser || is_staff` → the admin override only.
+- `is_admin` = `is_superuser || is_staff` → the admin-only actions (the valve, reverting the cp final ruling, correcting an admin change's reason, the bp content exemption, closing the questionnaire); never the audience.
 
 ## Two permissions, and the root governs
 

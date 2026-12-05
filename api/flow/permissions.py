@@ -130,7 +130,7 @@ def content_lock_errors(user, root) -> list[str]:
     allá del turno: gancho `content_lock_errors(user)` del modelo raíz
     (duck typing, como `validate_flow_transition`). Así el eje del
     cuestionario aplica su compuerta de respuesta a todo lo que cuelga
-    de él —captura, booleano inicial, adjuntos— sin que `flow` conozca
+    de él —captura, respuesta inicial, adjuntos— sin que `flow` conozca
     la regla. Lista vacía = sin candado.
     """
     hook = getattr(root, 'content_lock_errors', None)

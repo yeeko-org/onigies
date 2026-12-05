@@ -22,7 +22,7 @@ PK is `name` (`bp_draft`). What each field is for, where the name does not say i
 | `comment_protected` | the comment of the transition INTO it can be corrected, never deleted |
 | `propagates_up` / `propagates_down` | on assignment, the parent / all descendants adopt it too |
 | `on_save` (FK self) | the status an object in THIS status moves to when its content is saved (`assign_auto_status`): starts the round (`cp_pre_start` → `cp_filling`, `cp_need_changes` → `cp_in_adjustment`) and demotes what was marked (`*_completed`, `*_adjusted` → the capture status of their round) |
-| `review_started` | the object already went through review or waits for it. In cp the initial «No» is refused while the observable or one of its groups holds such a status; on the bp and gen `*_need_changes` it only tells a returned package from one never sent (the root's message) |
+| `review_started` | the object already went through review or waits for it. In cp the initial «No» is refused while the observable or one of its groups holds such a status, and an axis on the IES side, not public and `review_started` is an adjustment round, where an approved group reopens directly (`reopen_approved_group`); on the bp and gen `*_need_changes` it only tells a returned package from one never sent (the root's message) |
 | `clears_rulings` | entering it deletes the object's stored rulings (`cp_approved`); the client warns before confirming |
 | `hint` / `hint_wait` | next-step guidance for the role in turn / for the role waiting (empty falls back to `hint`); `FlowStatusActions` shows it below the chip or in its tooltip |
 | `priority` | urgency, higher first; sorts status summaries (`SurveyHeader` group counts) and the admin targets list |

@@ -23,7 +23,7 @@ Atomic mock helpers live in `e2e/mocks/handlers.ts`, JSON shapes in `e2e/mocks/a
 
 ## Workflow: MCP ↔ e2e tests
 
-Driving the app with the MCP runs against the **real local Django**, whose data is a production restore with real addresses. Local email goes to the console by default; leave `EMAIL_SEND_REAL` unset unless the flow under check is the sending itself, and say so in the report when it was on.
+Driving the app with the MCP runs against the **real local Django**, whose data is a production restore with real addresses. Local email goes to the console unless `EMAIL_SEND_REAL` is on (when to turn it on: skill `send-mail`); say so in the report when it was on.
 
 Each time the Playwright MCP is used to check a flow:
 

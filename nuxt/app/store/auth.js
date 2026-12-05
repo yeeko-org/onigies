@@ -220,9 +220,11 @@ export const useAuthStore = defineStore("auth", {
     is_reviewer(state) {
       return flowRoleOf(state.user_onigies) === 'reviewer'
     },
-    // Espejo de `User.is_admin` del backend (is_superuser || is_staff). Solo
-    // abre la válvula de admin del flujo (adr-0023); ningún componente lee
-    // `is_staff` para decidirlo.
+    // Espejo de `User.is_admin` del backend (is_superuser || is_staff). Abre
+    // solo lo exclusivo de administración (la válvula del flujo, adr-0023, la
+    // reversión de la dictaminación, la exención de bp, el cierre del
+    // cuestionario), nunca la audiencia; ningún componente lee `is_staff`
+    // para decidirlo.
     is_admin(state) {
       const u = state.user_onigies
       return !!(u?.is_superuser || u?.is_staff)

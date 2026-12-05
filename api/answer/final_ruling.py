@@ -18,8 +18,8 @@ pasan por rol, grafo ni regla de hijos.
 - Reversión: solo administración, mientras el eje siga en la fase, con
   motivo. Lee los eventos que dejó el último inicio y devuelve cada
   objeto movido a su status anterior, también los ya resueltos dentro
-  de la fase. Los dictámenes se conservan (la IES los ve fuera de la
-  fase). Cada evento queda como cambio administrativo. Si el turno del
+  de la fase. Los dictámenes se conservan; la IES solo los ve en los
+  grupos que lleguen a «Resuelto por dictamen». Cada evento queda como cambio administrativo. Si el turno del
   eje vuelve a la IES, le llega el correo de siempre.
 """
 from django.contrib.contenttypes.models import ContentType

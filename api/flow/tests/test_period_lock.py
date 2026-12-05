@@ -12,6 +12,7 @@ from rest_framework.test import APITestCase
 from flow.models import Status
 from flow.seed import seed_flow
 from flow.services import execute_transition
+from flow.tests.base import add_completed_practice
 from ies.models import Institution, Period, User
 from indicator.models import Axis
 
@@ -76,6 +77,7 @@ class TestInstitutionPeriodLockTests(APITestCase):
 
     def test_bp_ies_de_prueba_envia_con_periodo_cerrado(self):
         package = self.survey_test.packages.first()
+        add_completed_practice(package)
         execute_transition(
             self.user_test, package, self._status('bp_sent'))
         package.refresh_from_db()

@@ -109,10 +109,15 @@ const title = computed(
 const titleColor = computed(
   () => `${props.axis.axis_full?.color || 'blue-grey'}-lighten-5`)
 
-// La respuesta inicial la da la IES en el turno del eje; el backend
-// decide lo demás (revisión activa) y responde 400 con el motivo.
-const canAnswer = computed(() => props.captureOpen && !authStore.is_reviewer
-  && flowStore.getStatus(props.axis.status)?.role === authStore.flow_role)
+// La respuesta inicial la da la IES en el turno del eje y mientras el eje no
+// esté cerrado (público en el catálogo): cerrado, «Sin la medida» y lo
+// demás ya contaron. El backend decide el resto (revisión activa) y
+// responde 400 con el motivo.
+const canAnswer = computed(() => {
+  const axisStatus = flowStore.getStatus(props.axis.status)
+  return props.captureOpen && !authStore.is_reviewer
+    && axisStatus?.role === authStore.flow_role && !axisStatus.is_public
+})
 
 // Atención por regla, no por nombre: el grupo en turno de quien mira con
 // prioridad mayor que la del observable (a la IES, uno devuelto con

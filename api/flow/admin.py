@@ -9,7 +9,7 @@ class StatusAdmin(admin.ModelAdmin):
     list_display = [
         "name", "group", "public_name", "role", "is_default",
         "is_public", "comment_type", "propagates_up",
-        "auto_on_first_save", "order", "color", "icon"]
+        "on_save", "order", "color", "icon"]
     list_editable = ["order", "color", "icon", "is_public"]
     list_filter = ["group", "role", "comment_type"]
     search_fields = ["name", "public_name"]
@@ -21,9 +21,9 @@ class StatusAdmin(admin.ModelAdmin):
 class FlowEventAdmin(admin.ModelAdmin):
     """Solo lectura: el timeline es bitácora, no se edita a mano."""
     list_display = [
-        "id", "target", "from_status", "to_status", "user",
+        "id", "kind", "target", "from_status", "to_status", "user",
         "comment", "created_at"]
-    list_filter = ["to_status", "content_type"]
+    list_filter = ["kind", "to_status", "content_type"]
     date_hierarchy = "created_at"
 
     def has_add_permission(self, request) -> bool:

@@ -59,7 +59,7 @@ class GoodPracticePackage(FlowParticipant, models.Model):
     has_good_practices = models.BooleanField(
         blank=True, null=True, verbose_name="Tiene buenas prácticas")
     status = models.ForeignKey(
-        'flow.Status', on_delete=models.PROTECT, blank=True, null=True,
+        'flow.Status', on_delete=models.PROTECT, blank=True,
         related_name='+')
     sent_at = models.DateTimeField(blank=True, null=True)
     flow_events = GenericRelation('flow.FlowEvent')
@@ -115,8 +115,8 @@ class GoodPractice(FlowParticipant, models.Model):
     end_year = models.IntegerField(blank=True, null=True)
     final_value = models.IntegerField(blank=True, null=True)
     status = models.ForeignKey(
-        'flow.Status', on_delete=models.PROTECT, blank=True, null=True,
-        related_name='+', default='bp_draft')
+        'flow.Status', on_delete=models.PROTECT, blank=True,
+        related_name='+')
     flow_events = GenericRelation('flow.FlowEvent')
     flow_attachments = GenericRelation('flow.Attachment')
 

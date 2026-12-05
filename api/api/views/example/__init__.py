@@ -15,7 +15,29 @@ from api.views.example.serializers import GoodPracticeFullSerializer, GoodPracti
     GoodPracticePackageFullSerializer, GoodPracticePackageSerializer
 from example.models import GoodPractice, Feature, FeatureOption, FeatureGoodPractice, GoodPracticePackage
 from flow.models import Status
-from flow.services import execute_transition
+from flow.responses import errors_response
+from flow.services import assign_auto_status, execute_transition
+
+
+def content_changed(instance, data: dict) -> bool:
+    """True si guardar `data` cambia algo de `instance` (los M2M se
+    comparan como conjuntos de ids). Un campo que no es del modelo cuenta
+    como cambio: mejor re-comprobar de más que de menos."""
+    from django.core.exceptions import FieldDoesNotExist
+
+    for name, value in data.items():
+        try:
+            field = instance._meta.get_field(name)
+        except FieldDoesNotExist:
+            return True
+        if field.many_to_many:
+            current = set(getattr(instance, name).values_list(
+                'pk', flat=True))
+            if current != {getattr(item, 'pk', item) for item in value}:
+                return True
+        elif getattr(instance, name) != value:
+            return True
+    return False
 
 
 class PracticeContentWriteMixin:
@@ -31,6 +53,11 @@ class PracticeContentWriteMixin:
 
     El admin (`is_admin`) queda fuera de las tres reglas de la revisión:
     crea, borra y escribe contenido sin candado de turno.
+
+    Un cambio real de la IES aplica el `on_save` del catálogo a la
+    práctica dueña (`content_saved`): una práctica completada o con
+    ajustes atendidos que se modifica vuelve a la captura, para que
+    marcarla otra vez revise su completitud.
     """
     not_editable_message = (
         'No puedes modificar esta buena práctica en su estado actual.')
@@ -47,9 +74,20 @@ class PracticeContentWriteMixin:
             errors or self.not_editable_message)
         raise PermissionDenied({'detail': detail, 'code': 'not_editable'})
 
+    def content_saved(self, obj) -> None:
+        """La IES guardó un cambio en `obj`: su práctica dueña recibe el
+        `on_save` del catálogo (`assign_auto_status`)."""
+        user = self.request.user
+        if not user.is_reviewer:
+            assign_auto_status(user, resolve_flow_owner(obj))
+
     def perform_update(self, serializer):
         self.check_content_write(serializer.instance)
+        changed = content_changed(
+            serializer.instance, serializer.validated_data)
         super().perform_update(serializer)
+        if changed:
+            self.content_saved(serializer.instance)
 
     def check_delete(self, obj) -> None:
         # La revisión está exenta del candado de contenido para calificar,
@@ -63,7 +101,12 @@ class PracticeContentWriteMixin:
 
     def perform_destroy(self, instance):
         self.check_delete(instance)
+        owner = resolve_flow_owner(instance)
         super().perform_destroy(instance)
+        # Borrar un criterio cambia su práctica; borrar la práctica, no
+        # deja a quién avisar.
+        if owner is not instance:
+            self.content_saved(owner)
 
     @action(detail=True, methods=['delete'], url_path='confirm-delete')
     def confirm_delete(self, request, pk=None):
@@ -185,6 +228,7 @@ class FeatureGoodPracticeViewSet(InstitutionScopedMixin,
                 'criterios.')
         self.check_content_write(good_practice)
         serializer.save()
+        self.content_saved(good_practice)
 
 
 class PackageFilter(FilterSet):
@@ -255,16 +299,13 @@ class GoodPracticePackageViewSet(BaseGenericViewSet):
         package = self.get_object()
         closed = package.survey.period.is_bp_submission_closed
         if closed and not package.survey.is_test:
-            msg = 'El periodo ya cerró, no se puede modificar la respuesta.'
-            return Response({'detail': msg}, status=400)
+            return errors_response(
+                ['El periodo ya cerró, no se puede modificar la respuesta.'])
         try:
             execute_transition(
                 request.user, package, Status.objects.get(name='bp_discarded'))
         except ValueError as exc:
-            errors = exc.args[0]
-            return Response(
-                {'detail': errors[0] if len(errors) == 1 else errors},
-                status=400)
+            return errors_response(exc.args[0])
         package.has_good_practices = False
         package.save(update_fields=['has_good_practices'])
         serializer = self.get_serializer(package)
@@ -276,30 +317,28 @@ class GoodPracticePackageViewSet(BaseGenericViewSet):
 
         "Cambiar respuesta" llama aquí en ambos casos:
         - Desde "No" (``bp_discarded``): transición validada
-          ``→ bp_draft`` (con ``valid_child_statuses``) que propaga a las
-          prácticas.
+          ``→ bp_draft`` (turno y ``next_statuses``; ``bp_draft`` no tiene
+          regla de hijos) que propaga a las prácticas
+          (``propagates_down``).
         - Desde "Sí" (ya en ``bp_draft``): no hay cambio de status que
           revertir; solo se reabre la pregunta (``has_good_practices =
           None``) sin tocar el status ni las prácticas.
         """
         package = self.get_object()
         status = package.status
-        if not status or status.role != 'ies':
-            msg = 'No puedes reabrir el paquete en este estado.'
-            return Response({'detail': msg}, status=400)
+        if status.role != 'ies':
+            return errors_response(
+                ['No puedes reabrir el paquete en este estado.'])
         closed = package.survey.period.is_bp_submission_closed
         if closed and not package.survey.is_test:
-            msg = 'El periodo de registro ya cerró, no se puede reabrir.'
-            return Response({'detail': msg}, status=400)
+            return errors_response(
+                ['El periodo de registro ya cerró, no se puede reabrir.'])
         if status.name != 'bp_draft':
             try:
                 execute_transition(
                     request.user, package, Status.objects.get(name='bp_draft'))
             except ValueError as exc:
-                errors = exc.args[0]
-                return Response(
-                    {'detail': errors[0] if len(errors) == 1 else errors},
-                    status=400)
+                return errors_response(exc.args[0])
         package.has_good_practices = None
         package.save(update_fields=['has_good_practices'])
         serializer = self.get_serializer(package)

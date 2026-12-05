@@ -1,44 +1,59 @@
 <script setup>
 /**
  * Split-button de guardado de un objeto del flujo: «Guardar ▾» abre un menú
- * encabezado por «Guardar y mantener como {status}» y seguido de cada
- * transición disponible, que el padre resuelve guardando primero y
- * transicionando después. Sin transiciones queda un «Guardar» simple.
+ * encabezado por el guardado y seguido de cada transición disponible, que el
+ * padre resuelve guardando primero y transicionando después. Sin
+ * transiciones queda un botón de guardado simple.
+ *
+ * El rótulo del guardado sale del catálogo: si el status actual declara
+ * `on_save`, guardar lleva el objeto a ese status («Guardar y pasar a En
+ * llenado», también cuando un completado vuelve a la captura); si no,
+ * «Guardar y mantener como …». La transición que el guardado ya hace no se
+ * repite en el menú, salvo que sea una acción con nombre propio (p. ej.
+ * «Iniciar ajustes», que se puede pedir sin cambios que guardar).
  *
  * Presentacional: quien lo monta aporta el guardado (`@save`), el
  * guardar-y-transicionar (`@select`) y los diálogos del kernel
  * (FlowTransitionDialogs), igual que los split-buttons de gen y bp.
  */
+import { useFlowStore } from '~/store/flow.js'
 import FlowTransitionMenu from
   '~/components/dashboard/flow/FlowTransitionMenu.vue'
 
-defineProps({
+const props = defineProps({
   transitions: { type: Array, default: () => [] },
-  // Status actual resuelto del catálogo, para nombrar el guardado simple.
+  // Status actual resuelto del catálogo, para nombrar el guardado.
   currentStatus: { type: Object, default: null },
   loading: Boolean,
   disabled: Boolean,
   // Apaga solo el guardado simple (p. ej. sin cambios que guardar); las
   // transiciones siguen disponibles.
   saveDisabled: Boolean,
-  // Reemplaza «Guardar y mantener como …» cuando guardar no mantiene el
-  // status (p. ej. cp, cuyo primer guardado promueve a «En llenado»).
-  saveLabel: { type: String, default: '' },
 })
 
 const emit = defineEmits(['save', 'select'])
+
+const flowStore = useFlowStore()
+
+const saveTarget = computed(
+  () => flowStore.getStatus(props.currentStatus?.on_save))
+const menuTransitions = computed(() => props.transitions.filter(
+  (t) => t.name !== saveTarget.value?.name || t.action_name))
+const saveTitle = computed(() => (saveTarget.value
+  ? `Guardar y pasar a ${saveTarget.value.public_name}`
+  : `Guardar y mantener como ${props.currentStatus?.public_name}`))
 </script>
 
 <template>
   <v-btn
-    v-if="!transitions.length"
+    v-if="!menuTransitions.length"
     variant="flat"
     prepend-icon="save"
     :loading="loading"
     :disabled="disabled || saveDisabled"
     @click="emit('save')"
   >
-    Guardar
+    {{ saveTarget ? saveTitle : 'Guardar' }}
   </v-btn>
   <v-menu v-else location="bottom end">
     <template #activator="{ props: menuProps }">
@@ -54,13 +69,12 @@ const emit = defineEmits(['save', 'select'])
       </v-btn>
     </template>
     <FlowTransitionMenu
-      :transitions="transitions"
+      :transitions="menuTransitions"
       @select="(t) => emit('select', t)"
     >
       <template #lead>
         <v-list-item
-          :title="saveLabel
-            || `Guardar y mantener como ${currentStatus?.public_name}`"
+          :title="saveTitle"
           :disabled="saveDisabled"
           @click="emit('save')"
         >

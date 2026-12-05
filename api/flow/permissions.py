@@ -79,6 +79,15 @@ def user_can_edit_rulings(user, obj) -> bool:
     return user_holds_root_turn(user, obj)
 
 
+def user_can_write_content(user, obj) -> bool:
+    """La única respuesta a «¿puede esta persona escribir hoy en este
+    objeto?»: la IES, su contenido (`user_can_edit_flow_content`); la
+    revisión, el dictamen (`user_can_edit_rulings`)."""
+    if user and user.is_authenticated and user.is_reviewer:
+        return user_can_edit_rulings(user, obj)
+    return user_can_edit_flow_content(user, obj)
+
+
 def user_holds_root_turn(user, obj) -> bool:
     """True si la RAÍZ del objeto está del lado de la persona usuaria
     (rol del status de la raíz == su rol de flujo).

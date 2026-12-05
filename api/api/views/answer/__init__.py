@@ -6,9 +6,11 @@ ViewSets de la captura del cuestionario principal (flujo `cp`).
 - `ObservableResponseViewSet` (`observable_response`): PATCH de la
   respuesta inicial, con la lógica de dominio de `answer.services`.
 - `GroupResponseViewSet` (`group_response`): PATCH de las respuestas
-  tipadas de un grupo; promueve a `cp_filling` en el primer guardado de
-  la IES. Durante la dictaminación final, la revisora guarda por el
-  mismo PATCH su dictamen (campos `final_*`), control por control.
+  tipadas de un grupo; el guardado de la IES aplica el `on_save` del
+  catálogo (el primero lleva a «En llenado» o a «En ajustes»; uno sobre
+  un grupo completado lo devuelve a la captura). Durante la
+  dictaminación final, la revisora guarda por el mismo PATCH su dictamen
+  (campos `final_*`), control por control.
   `GET history/`: el historial de las respuestas del grupo.
 - `AxisValueViewSet`: además, las acciones de dominio
   `start-final-ruling/` y `revert-final-ruling/` (`answer.final_ruling`).
@@ -20,14 +22,13 @@ no tiene que releer el observable ni el eje por cada guardado.
 Las transiciones, comentarios y adjuntos van por los endpoints
 genéricos de `flow` (`/flow/answer/<model>/<pk>/…`). Quién escribe
 contenido: la IES dueña, con el status propio editable, la raíz en su
-turno y la compuerta de respuesta abierta (`user_can_edit_flow_content`
-+ `survey.cp_gate`). La revisión solo lee, salvo el dictamen: lo escribe
-con el grupo en un status `ruling_editable` y la raíz en su turno
-(`user_can_edit_rulings`).
+turno y la compuerta de respuesta abierta; la revisión solo lee, salvo el
+dictamen: lo escribe con el grupo en un status `ruling_editable` y la
+raíz en su turno. Las dos cosas las decide `user_can_write_content`.
 """
 from django.db.models import Prefetch, Q
 from django_filters import CharFilter, FilterSet, NumberFilter
-from rest_framework import mixins, status
+from rest_framework import mixins
 from rest_framework.decorators import action
 from rest_framework.exceptions import MethodNotAllowed, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
@@ -46,8 +47,8 @@ from api.views.answer.serializers import (
     ObservableResponseSerializer)
 from api.views.common_views import BaseGenericViewSet
 from flow.permissions import (
-    IsFlowInstitutionOwnerOrReviewer, user_can_edit_flow_content,
-    user_can_edit_rulings)
+    IsFlowInstitutionOwnerOrReviewer, user_can_write_content)
+from flow.responses import errors_response
 from flow.services import assign_auto_status
 from indicator.models import Sector
 from survey.cp_gate import check_capture_open
@@ -60,10 +61,8 @@ TYPED_PREFETCH = (
     'special_responses')
 
 
-def _errors_response(errors: list[str]) -> Response:
-    return Response(
-        {'detail': errors[0] if len(errors) == 1 else errors},
-        status=status.HTTP_400_BAD_REQUEST)
+GROUP_NOT_WRITABLE = (
+    'No puedes modificar este bloque de preguntas en su estado actual.')
 
 
 def absent_sector_ids(**survey_lookup) -> set:
@@ -81,7 +80,7 @@ def group_responses_prefetch(prefix: str = '') -> Prefetch:
     """Grupos con sus respuestas tipadas y timeline, en el orden del
     bloque (`QuestionType.order`)."""
     queryset = GroupResponse.objects.select_related(
-        'question_type').prefetch_related(
+        'question_type', 'status').prefetch_related(
             *TYPED_PREFETCH, 'flow_attachments',
             *FLOW_PREFETCH).order_by('question_type__order')
     return Prefetch(f'{prefix}statuses', queryset=queryset)
@@ -116,24 +115,6 @@ class InstitutionScopedMixin:
             return qs.filter(**{
                 f'{self.survey_path}__institution_id': user.institution_id})
         return qs.none()
-
-
-class ContentWriteMixin:
-    """403 con `code` cuando la persona usuaria no puede escribir el
-    contenido del objeto hoy."""
-
-    def check_content_write(self, obj, survey) -> None:
-        user = self.request.user
-        if user.is_reviewer:
-            raise PermissionDenied({
-                'detail': 'La revisión no captura respuestas de la IES.',
-                'code': 'reviewer_read_only'})
-        check_capture_open(user, survey)
-        if not user_can_edit_flow_content(user, obj):
-            raise PermissionDenied({
-                'detail': 'No puedes editar esta respuesta en su estado '
-                          'actual.',
-                'code': 'not_editable'})
 
 
 class AxisValueFilter(FilterSet):
@@ -173,7 +154,7 @@ class AxisValueViewSet(InstitutionScopedMixin, BaseGenericViewSet):
         try:
             run(request.user, axis_value, payload.validated_data['comment'])
         except FinalRulingError as exc:
-            return _errors_response(exc.args[0])
+            return errors_response(exc.args[0])
         axis_value = self.get_queryset().get(pk=axis_value.pk)
         return Response(AxisValueFullSerializer(
             axis_value, context=self.get_serializer_context()).data)
@@ -227,7 +208,7 @@ class AxisValueViewSet(InstitutionScopedMixin, BaseGenericViewSet):
         return context
 
 
-class ObservableResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
+class ObservableResponseViewSet(InstitutionScopedMixin,
                                 mixins.RetrieveModelMixin,
                                 mixins.UpdateModelMixin, GenericViewSet):
     """PATCH `{init_answer}` (o el `{value}` booleano de antes): la
@@ -270,10 +251,10 @@ class ObservableResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
     def update(self, request, *args, **kwargs):
         """Guarda `init_answer` y aplica su efecto sobre el flujo.
 
-        No pasa por `check_content_write`: el observable en
+        No pasa por `user_can_write_content`: el observable en
         `cp_not_present` no es editable por status, pero la vuelta a
         «Sí» debe poder salir de ahí. `answer.services` verifica turno,
-        compuerta y revisión activa por sí mismo.
+        compuerta, eje cerrado y revisión activa por sí mismo.
         """
         obj = self.get_object()
         if request.user.is_reviewer:
@@ -284,14 +265,12 @@ class ObservableResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
         serializer = self.get_serializer(obj, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         if 'init_answer' not in serializer.validated_data:
-            return Response(
-                {'detail': 'Falta `init_answer`.'},
-                status=status.HTTP_400_BAD_REQUEST)
+            return errors_response(['Falta `init_answer`.'])
         try:
             set_init_value(
                 request.user, obj, serializer.validated_data['init_answer'])
         except InitValueError as exc:
-            return _errors_response(exc.args[0])
+            return errors_response(exc.args[0])
         obj = self._with_detail(self.get_queryset()).get(pk=obj.pk)
         data = ObservableResponseFullSerializer(
             obj, context=self.get_serializer_context()).data
@@ -299,17 +278,16 @@ class ObservableResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
         return Response(data)
 
 
-class GroupResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
+class GroupResponseViewSet(InstitutionScopedMixin,
                            mixins.RetrieveModelMixin,
                            mixins.UpdateModelMixin, GenericViewSet):
     """PATCH con las respuestas tipadas del grupo; la respuesta trae el
     grupo completo (con `completion` y `ruling`) más el status del
     observable y del eje ya propagados.
 
-    La IES escribe lo declarado (`check_content_write`); la revisora,
-    solo el dictamen y solo con el grupo en la fase
-    (`user_can_edit_rulings`), fuera de ella sigue el 403
-    `reviewer_read_only`. Lo del otro lado se descarta en silencio."""
+    La IES escribe lo declarado y la revisora solo el dictamen, con el
+    grupo en la fase (`user_can_write_content`); si no, un solo 403
+    `not_editable`. Lo del otro lado se descarta en silencio."""
     permission_classes = [IsAuthenticated, IsFlowInstitutionOwnerOrReviewer]
     survey_path = 'observable_response__survey'
     queryset = GroupResponse.objects.all().select_related(
@@ -328,15 +306,13 @@ class GroupResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
     def update(self, request, *args, **kwargs):
         group = self.get_object()
         user = request.user
-        if user.is_reviewer:
-            if not user_can_edit_rulings(user, group):
-                raise PermissionDenied({
-                    'detail': 'La revisión solo fija valores finales '
-                              'durante la dictaminación final.',
-                    'code': 'reviewer_read_only'})
-        else:
-            self.check_content_write(
-                group, group.observable_response.survey)
+        if not user.is_reviewer:
+            # La compuerta habla primero: su 403 dice por qué y hasta
+            # cuándo (`code` propio).
+            check_capture_open(user, group.observable_response.survey)
+        if not user_can_write_content(user, group):
+            raise PermissionDenied(
+                {'detail': GROUP_NOT_WRITABLE, 'code': 'not_editable'})
         serializer = self.get_serializer(
             group, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
@@ -350,7 +326,7 @@ class GroupResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
     def history(self, request, pk=None) -> Response:
         """Historial de las respuestas del grupo (django-reversion), del
         más antiguo al más reciente. La IES no ve los cambios de dictamen
-        hasta que su grupo se resuelve."""
+        mientras el grupo esté en la fase (`rulings_visible`)."""
         group = self.get_object()
         return Response(group_history(
             group, include_rulings=rulings_visible(request.user, group)))

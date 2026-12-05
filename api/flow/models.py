@@ -108,10 +108,24 @@ class Status(models.Model):
     propagates_down = models.BooleanField(
         default=False, verbose_name="Propaga hacia abajo",
         help_text="Al asignarse, todos los hijos también lo adoptan")
-    auto_on_first_save = models.BooleanField(
-        default=False, verbose_name="Automático al primer guardado",
-        help_text="Se asigna solo cuando la captura se guarda por "
-                  "primera vez")
+    on_save = models.ForeignKey(
+        'self', on_delete=models.SET_NULL, blank=True, null=True,
+        related_name='reached_on_save',
+        verbose_name="Al guardar contenido pasa a",
+        help_text="Status al que pasa solo un objeto en este status cuando "
+                  "la IES guarda su contenido (p.ej. «Por iniciar» → «En "
+                  "llenado», «Completado» → «En llenado»); también sus "
+                  "ancestros con esta columna llena. Vacío = guardar no "
+                  "mueve el status")
+    review_started = models.BooleanField(
+        default=False, verbose_name="Ya pasó por la revisión",
+        help_text="Un objeto en este status ya fue devuelto, revisado o "
+                  "resuelto por la revisión, o está esperando su "
+                  "respuesta a un reajuste")
+    clears_rulings = models.BooleanField(
+        default=False, verbose_name="Borra el dictamen",
+        help_text="Al entrar a este status, el objeto pierde los valores "
+                  "finales (dictamen) que la revisión haya fijado")
     content_editable = models.BooleanField(
         default=False, verbose_name="Contenido editable",
         help_text="En este status, quien tiene el turno (role) puede "
@@ -172,13 +186,28 @@ class Status(models.Model):
         ]
 
 
+KIND_FLOW = 'flow'
+KIND_ADMIN = 'admin'
+KIND_DOMAIN = 'domain'
+EVENT_KIND_CHOICES = [
+    (KIND_FLOW, "Flujo"),
+    (KIND_ADMIN, "Cambio administrativo"),
+    (KIND_DOMAIN, "Acción de dominio"),
+]
+
+
 class FlowEvent(models.Model):
     """
     Evento del timeline de un objeto del flujo.
 
     Con `to_status` es un cambio de status (con comentario opcional);
-    con `to_status=None` es un comentario puro.
+    con `to_status=None` es un comentario puro. `kind` dice qué puerta lo
+    escribió: el motor (transición, propagación, comentario), la válvula
+    de admin o una acción de dominio que escribe fuera del grafo.
     """
+    kind = models.CharField(
+        max_length=10, choices=EVENT_KIND_CHOICES, default=KIND_FLOW,
+        verbose_name="Tipo de evento")
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
     target = GenericForeignKey('content_type', 'object_id')

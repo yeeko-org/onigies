@@ -1,6 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 import { USERS, setupFlowStore } from './helpers/flow_store.js'
 import { seedCatalog } from './helpers/flow_catalog.js'
+import {
+  BP_RULE_MESSAGES, CP_RULE_MESSAGES, runEntryRules,
+} from '~/composables/flowRules.js'
 
 vi.mock('~/store/index.js', () => import('./helpers/main_store_stub.js'))
 vi.mock('~/store/ies', () => ({ useIesStore: () => ({}) }))
@@ -22,22 +25,22 @@ describe('auth.is_admin', () => {
 
 describe('isAdminEvent', () => {
   const offGraph = { from_status: 'bp_for_ruling',
-    to_status: 'bp_need_changes' }
+    to_status: 'bp_need_changes', comment: 'error' }
 
-  it('off-graph change with a comment is an admin event', () => {
+  it('an event written by the admin valve is an admin event', () => {
     const { flow } = setupFlowStore()
-    expect(flow.isAdminEvent({ ...offGraph, comment: 'error' })).toBe(true)
+    expect(flow.isAdminEvent({ ...offGraph, kind: 'admin' })).toBe(true)
   })
 
-  it('off-graph change without a comment is a domain write', () => {
+  it('an off-graph domain write with a reason is not', () => {
     const { flow } = setupFlowStore()
-    expect(flow.isAdminEvent({ ...offGraph, comment: '' })).toBe(false)
+    expect(flow.isAdminEvent({ ...offGraph, kind: 'domain' })).toBe(false)
   })
 
   it('a legal edge with a comment is a normal transition', () => {
     const { flow } = setupFlowStore()
     const ev = { from_status: 'bp_completed', to_status: 'bp_rejected',
-      comment: 'no cumple' }
+      comment: 'no cumple', kind: 'flow' }
     expect(flow.isAdminEvent(ev)).toBe(false)
   })
 
@@ -161,7 +164,7 @@ describe('canEditComment: current round only', () => {
 
 describe('canEditComment: admin reason', () => {
   const root = { status: 'bp_sent' }
-  const reason = { from_status: 'bp_for_ruling',
+  const reason = { from_status: 'bp_for_ruling', kind: 'admin',
     to_status: 'bp_need_changes', comment: 'error', user: USERS.staff.id }
 
   it('a reviewer without admin cannot edit it', () => {
@@ -244,5 +247,55 @@ describe('getRootNotInTurn', () => {
     const flow = as(USERS.ies)
     expect(flow.getRootNotInTurn(null)).toEqual([])
     expect(flow.getRootNotInTurn({ status: 'unknown' })).toEqual([])
+  })
+})
+
+describe('entry rules: axis_without_rulings', () => {
+  const ctxOf = (flow, root) => ({ modelName: 'groupresponse', root,
+    statusOf: flow.getStatus, children: [] })
+  const axisWith = (group) => ({ status: 'cp_voluntary_readjust',
+    observable_responses: [{ status: 'cp_voluntary_readjust',
+      group_responses: [group] }] })
+
+  it('lets an approved-only axis return to the institution', () => {
+    const { flow } = setupFlowStore({ user: USERS.reviewer })
+    const group = { status: 'cp_voluntary_readjust',
+      ruling: { has_rulings: false } }
+    const res = runEntryRules(['axis_without_rulings'], group,
+      ctxOf(flow, axisWith(group)))
+    expect(res.ok).toBe(true)
+  })
+
+  it('refuses when any group keeps a ruling', () => {
+    const { flow } = setupFlowStore({ user: USERS.reviewer })
+    const group = { status: 'cp_voluntary_readjust',
+      ruling: { has_rulings: true } }
+    const res = runEntryRules(['axis_without_rulings'], group,
+      ctxOf(flow, axisWith(group)))
+    expect(res.missing).toEqual([CP_RULE_MESSAGES.AXIS_HAS_RULINGS])
+  })
+
+  it('refuses when anything in the axis is resolved by ruling', () => {
+    const { flow } = setupFlowStore({ user: USERS.reviewer })
+    const axis = axisWith({ status: 'cp_ruled' })
+    const res = runEntryRules(['axis_without_rulings'], axis,
+      { ...ctxOf(flow, axis), modelName: 'axisvalue' })
+    expect(res.ok).toBe(false)
+  })
+})
+
+describe('entry rules: has_active_practice', () => {
+  const ctx = (children) => ({ modelName: 'goodpracticepackage', children })
+
+  it('refuses a package whose practices are all discarded', () => {
+    const res = runEntryRules(['has_active_practice'], {},
+      ctx([{ status: 'bp_discarded' }]))
+    expect(res.missing).toEqual([BP_RULE_MESSAGES.NO_ACTIVE_PRACTICE])
+  })
+
+  it('accepts one practice that is not discarded', () => {
+    const res = runEntryRules(['has_active_practice'], {},
+      ctx([{ status: 'bp_discarded' }, { status: 'bp_completed' }]))
+    expect(res.ok).toBe(true)
   })
 })

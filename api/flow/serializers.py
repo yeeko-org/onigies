@@ -98,14 +98,14 @@ class AttachmentUploadSerializer(serializers.Serializer):
 
 
 class FlowEventSerializer(serializers.ModelSerializer):
-    """Evento del timeline (cambio de status o comentario puro).
-    """
+    """Evento del timeline (cambio de status o comentario puro); `kind`
+    dice qué puerta lo escribió (`flow.models.EVENT_KIND_CHOICES`)."""
     attachments = AttachmentSerializer(many=True, read_only=True)
 
     class Meta:
         model = FlowEvent
         fields = [
-            'id', 'from_status', 'to_status',
+            'id', 'kind', 'from_status', 'to_status',
             'user', 'comment', 'created_at', 'attachments',
         ]
 

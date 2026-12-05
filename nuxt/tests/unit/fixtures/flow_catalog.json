@@ -1,0 +1,1622 @@
+[
+  {
+    "name": "bp_draft",
+    "group": "bp",
+    "public_name": "Borrador",
+    "action_name": "Reabrir participación",
+    "description": "En captura. La IES edita libremente y marca cada práctica como completada antes de enviar el paquete.",
+    "role": "ies",
+    "order": 1,
+    "priority": 50,
+    "color": "blue",
+    "icon": "edit_note",
+    "is_default": true,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": true,
+    "confirm_title": "¿Quieres reabrir tu participación en buenas prácticas?",
+    "confirm_text": "Podrás volver a capturar y enviar buenas prácticas mientras el periodo siga abierto.",
+    "propagates_up": false,
+    "propagates_down": true,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Edita tus buenas prácticas, marca cada una como completada y envía el paquete a revisión.",
+    "hint_wait": "La institución está capturando sus buenas prácticas; aún no envía el paquete.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "example",
+        "goodpractice"
+      ],
+      [
+        "example",
+        "goodpracticepackage"
+      ]
+    ],
+    "next_statuses": [
+      "bp_completed",
+      "bp_sent",
+      "bp_discarded"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "bp_completed",
+    "group": "bp",
+    "public_name": "Completada",
+    "action_name": "Marcar como completada",
+    "description": "La IES dio por terminada esta práctica; entrará a revisión cuando se envíe el paquete.",
+    "role": "reviewer",
+    "order": 2,
+    "priority": 60,
+    "color": "cyan",
+    "icon": "task_alt",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Práctica completada por la IES; en espera de que se envíe el paquete para revisarla.",
+    "hint_wait": "Marcaste esta práctica como completada. Envía el paquete cuando todas estén listas; si la modificas, vuelve a «Borrador».",
+    "entry_rules": [
+      "practice_complete"
+    ],
+    "on_save": "bp_draft",
+    "applicable_models": [
+      [
+        "example",
+        "goodpractice"
+      ]
+    ],
+    "next_statuses": [
+      "bp_for_ruling",
+      "bp_need_changes",
+      "bp_rejected"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "bp_sent",
+    "group": "bp",
+    "public_name": "Enviado a revisión",
+    "action_name": "Enviar a revisión",
+    "description": "El paquete se envió; las prácticas están en revisión.",
+    "role": "reviewer",
+    "order": 3,
+    "priority": 75,
+    "color": "deep-purple",
+    "icon": "send",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, agrega un mensaje para la persona revisora.",
+    "requires_confirmation": true,
+    "confirm_title": "¿De verdad quieres enviar a revisión las buenas prácticas?",
+    "confirm_text": "Una vez enviadas, no podrás realizar modificaciones ni agregar nuevas.",
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Paquete en revisión. Dictamina cada práctica o solicita ajustes.",
+    "hint_wait": "Tu paquete está en revisión. Te avisaremos si se requieren ajustes o cuando haya dictamen.",
+    "entry_rules": [
+      "has_active_practice"
+    ],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "example",
+        "goodpracticepackage"
+      ]
+    ],
+    "next_statuses": [
+      "bp_finished",
+      "bp_need_changes"
+    ],
+    "valid_child_statuses": [
+      "bp_completed",
+      "bp_discarded"
+    ]
+  },
+  {
+    "name": "bp_adjusted",
+    "group": "bp",
+    "public_name": "Ajustes atendidos",
+    "action_name": "Marcar ajustes como atendidos",
+    "description": "La IES incorporó las correcciones; la práctica espera una nueva revisión.",
+    "role": "reviewer",
+    "order": 4,
+    "priority": 80,
+    "color": "teal",
+    "icon": "published_with_changes",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, describe a la persona revisora los ajustes que realizaste.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Ajustes incorporados; en espera de nueva revisión.",
+    "hint_wait": "Marcaste los ajustes como atendidos. Reenvía el paquete para una nueva revisión; si la modificas, vuelve a «Requiere ajustes».",
+    "entry_rules": [
+      "practice_complete"
+    ],
+    "on_save": "bp_need_changes",
+    "applicable_models": [
+      [
+        "example",
+        "goodpractice"
+      ]
+    ],
+    "next_statuses": [
+      "bp_for_ruling",
+      "bp_need_changes",
+      "bp_rejected"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "bp_resent",
+    "group": "bp",
+    "public_name": "Reenviado a revisión",
+    "action_name": "Reenviar a revisión",
+    "description": "El paquete se reenvió con los ajustes incorporados.",
+    "role": "reviewer",
+    "order": 5,
+    "priority": 78,
+    "color": "indigo",
+    "icon": "forward_to_inbox",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, agrega un mensaje para la persona revisora.",
+    "requires_confirmation": true,
+    "confirm_title": "¿Reenviar el paquete a revisión?",
+    "confirm_text": "Asegúrate de haber atendido todas las correcciones; no podrás modificar las prácticas durante la revisión.",
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Paquete reenviado con ajustes. Continúa la revisión.",
+    "hint_wait": "Reenviaste el paquete con tus ajustes; la revisión está en curso.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "example",
+        "goodpracticepackage"
+      ]
+    ],
+    "next_statuses": [
+      "bp_finished",
+      "bp_need_changes"
+    ],
+    "valid_child_statuses": [
+      "bp_completed",
+      "bp_adjusted",
+      "bp_for_ruling",
+      "bp_rejected",
+      "bp_discarded"
+    ]
+  },
+  {
+    "name": "bp_for_ruling",
+    "group": "bp",
+    "public_name": "Recibida para dictamen",
+    "action_name": "Recibir para dictamen",
+    "description": "La práctica cumplió los criterios y pasa a la etapa de dictamen.",
+    "role": null,
+    "order": 6,
+    "priority": 30,
+    "color": "green",
+    "icon": "verified",
+    "is_default": false,
+    "is_public": true,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, agrega un mensaje para la institución.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Práctica recibida para dictamen. Sin acciones pendientes aquí.",
+    "hint_wait": null,
+    "entry_rules": [
+      "features_rated"
+    ],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "example",
+        "goodpractice"
+      ]
+    ],
+    "next_statuses": [],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "bp_finished",
+    "group": "bp",
+    "public_name": "Finalizado",
+    "action_name": "Finalizar",
+    "description": "La revisión del paquete concluyó; sin acciones pendientes.",
+    "role": null,
+    "order": 7,
+    "priority": 10,
+    "color": "green-darken-2",
+    "icon": "sports_score",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Revisión del paquete concluida.",
+    "hint_wait": null,
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "example",
+        "goodpracticepackage"
+      ]
+    ],
+    "next_statuses": [],
+    "valid_child_statuses": [
+      "bp_for_ruling",
+      "bp_rejected",
+      "bp_discarded"
+    ]
+  },
+  {
+    "name": "bp_need_changes",
+    "group": "bp",
+    "public_name": "Requiere ajustes",
+    "action_name": "Solicitar ajustes",
+    "description": "La revisión solicitó correcciones para que la IES las atienda.",
+    "role": "ies",
+    "order": 8,
+    "priority": 90,
+    "color": "orange",
+    "icon": "new_releases",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "required",
+    "comment_prompt": "Describe las correcciones que la institución debe atender.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "La revisión solicitó correcciones. Ajusta las prácticas y reenvía el paquete.",
+    "hint_wait": "En espera de que la institución atienda las correcciones solicitadas.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "example",
+        "goodpractice"
+      ],
+      [
+        "example",
+        "goodpracticepackage"
+      ]
+    ],
+    "next_statuses": [
+      "bp_adjusted",
+      "bp_resent",
+      "bp_discarded"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "bp_rejected",
+    "group": "bp",
+    "public_name": "No acreditada",
+    "action_name": "Marcar como no acreditada",
+    "description": "La práctica no cumplió los criterios mínimos de la convocatoria.",
+    "role": null,
+    "order": 9,
+    "priority": 20,
+    "color": "red",
+    "icon": "cancel",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "required",
+    "comment_prompt": "Explica a la institución por qué la práctica no fue acreditada.",
+    "requires_confirmation": true,
+    "confirm_title": "¿Marcar esta práctica como no acreditada?",
+    "confirm_text": "La práctica quedará fuera del dictamen; esta decisión no podrá deshacerse desde la plataforma.",
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "No pasó los filtros mínimos de la convocatoria.",
+    "hint_wait": null,
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "example",
+        "goodpractice"
+      ]
+    ],
+    "next_statuses": [],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "bp_discarded",
+    "group": "bp",
+    "public_name": "Descartada",
+    "action_name": "Descartar",
+    "description": "Descartado por la IES: no entra a la revisión. En el envío completo significa que la institución optó por no reportar buenas prácticas (reabrible mientras el periodo siga abierto).",
+    "role": "ies",
+    "order": 10,
+    "priority": 15,
+    "color": "brown",
+    "icon": "do_not_disturb_on",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": true,
+    "confirm_title": "¿Confirmas que no deseas reportar buenas prácticas?",
+    "confirm_text": "Tu participación quedará cerrada. Mientras el periodo siga abierto, podrás reabrirla y cambiar tu respuesta.",
+    "propagates_up": false,
+    "propagates_down": true,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Descartado; no entra a la revisión. Mientras el periodo siga abierto, puedes reabrirlo para cambiar tu respuesta.",
+    "hint_wait": "La institución lo descartó; no entra a la revisión.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "example",
+        "goodpractice"
+      ],
+      [
+        "example",
+        "goodpracticepackage"
+      ]
+    ],
+    "next_statuses": [
+      "bp_draft"
+    ],
+    "valid_child_statuses": [
+      "bp_draft",
+      "bp_need_changes",
+      "bp_discarded"
+    ]
+  },
+  {
+    "name": "cp_pre_start",
+    "group": "cp",
+    "public_name": "Por iniciar",
+    "action_name": null,
+    "description": "Aún no hay respuestas capturadas.",
+    "role": "ies",
+    "order": 1,
+    "priority": 35,
+    "color": "grey-darken-1",
+    "icon": "hourglass_empty",
+    "is_default": true,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Comienza a capturar las respuestas; cada bloque de preguntas se guarda con su propio botón.",
+    "hint_wait": "La institución aún no comienza a capturar estas respuestas.",
+    "entry_rules": [],
+    "on_save": "cp_filling",
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ],
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_filling"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "cp_filling",
+    "group": "cp",
+    "public_name": "En llenado",
+    "action_name": null,
+    "description": "La IES está capturando estas respuestas.",
+    "role": "ies",
+    "order": 2,
+    "priority": 50,
+    "color": "blue",
+    "icon": "edit_note",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": true,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Continúa la captura y marca cada respuesta como completada cuando esté lista.",
+    "hint_wait": "La institución está capturando estas respuestas.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ],
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_completed",
+      "cp_sent",
+      "cp_postponed",
+      "cp_partial"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "cp_completed",
+    "group": "cp",
+    "public_name": "Completado",
+    "action_name": "Marcar como completado",
+    "description": "La IES dio por terminada la respuesta; entrará a revisión cuando se envíe el eje.",
+    "role": "reviewer",
+    "order": 3,
+    "priority": 60,
+    "color": "cyan",
+    "icon": "task_alt",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Respuesta completada por la IES. Apruébala o solicita ajustes cuando el eje esté en revisión.",
+    "hint_wait": "Marcaste esta respuesta como completada. Se revisará cuando envíes el eje; si la modificas, vuelve a «En llenado».",
+    "entry_rules": [],
+    "on_save": "cp_filling",
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ]
+    ],
+    "next_statuses": [
+      "cp_need_changes",
+      "cp_approved"
+    ],
+    "valid_child_statuses": [
+      "cp_completed",
+      "cp_approved",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_sent",
+    "group": "cp",
+    "public_name": "Enviado a revisión",
+    "action_name": "Enviar a revisión",
+    "description": "El eje se envió; sus respuestas están en revisión.",
+    "role": "reviewer",
+    "order": 4,
+    "priority": 75,
+    "color": "deep-purple",
+    "icon": "send",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, agrega un mensaje para la persona revisora.",
+    "requires_confirmation": true,
+    "confirm_title": "¿Enviar el eje a revisión?",
+    "confirm_text": "Una vez enviado no podrás modificar sus respuestas mientras esté en revisión; solo podrás corregirlas si la revisión te solicita ajustes.",
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Eje enviado. Inicia la revisión para aprobar sus respuestas o solicitar ajustes.",
+    "hint_wait": "Enviaste el eje a revisión. Te avisaremos cuando la revisión inicie.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_in_review"
+    ],
+    "valid_child_statuses": [
+      "cp_completed",
+      "cp_postponed",
+      "cp_partial",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_in_review",
+    "group": "cp",
+    "public_name": "En revisión",
+    "action_name": "Iniciar revisión",
+    "description": "La revisión del eje está en curso.",
+    "role": "reviewer",
+    "order": 5,
+    "priority": 72,
+    "color": "purple",
+    "icon": "fact_check",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Revisión en curso. Aprueba cada respuesta o solicita ajustes.",
+    "hint_wait": "Tu eje está siendo revisado. Te avisaremos si se requieren ajustes.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_need_changes",
+      "cp_approved"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "cp_need_changes",
+    "group": "cp",
+    "public_name": "Requiere ajustes",
+    "action_name": "Solicitar ajustes",
+    "description": "La revisión solicitó correcciones para que la IES las atienda.",
+    "role": "ies",
+    "order": 6,
+    "priority": 90,
+    "color": "orange",
+    "icon": "new_releases",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "required",
+    "comment_prompt": "Describe las correcciones que la institución debe atender.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": true,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "La revisión solicitó correcciones. Atiende los señalamientos y reenvía el eje.",
+    "hint_wait": "En espera de que la institución atienda las correcciones solicitadas.",
+    "entry_rules": [
+      "axis_without_rulings"
+    ],
+    "on_save": "cp_in_adjustment",
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ],
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_in_adjustment"
+    ],
+    "valid_child_statuses": [
+      "cp_need_changes",
+      "cp_postponed",
+      "cp_partial_approved",
+      "cp_approved",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_in_adjustment",
+    "group": "cp",
+    "public_name": "En ajustes",
+    "action_name": "Iniciar ajustes",
+    "description": "La IES está capturando las correcciones solicitadas.",
+    "role": "ies",
+    "order": 7,
+    "priority": 70,
+    "color": "amber",
+    "icon": "construction",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": true,
+    "propagates_down": false,
+    "review_started": true,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Estás atendiendo las correcciones: marca cada respuesta corregida como «Ajustes atendidos» y, al terminar, reenvía el eje.",
+    "hint_wait": "La institución está capturando las correcciones solicitadas.",
+    "entry_rules": [
+      "reopen_approved_group"
+    ],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ],
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_adjusted",
+      "cp_resent",
+      "cp_postponed"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "cp_adjusted",
+    "group": "cp",
+    "public_name": "Ajustes atendidos",
+    "action_name": "Marcar ajustes como atendidos",
+    "description": "La IES incorporó las correcciones; la respuesta espera una nueva revisión.",
+    "role": "reviewer",
+    "order": 8,
+    "priority": 80,
+    "color": "teal",
+    "icon": "published_with_changes",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, describe a la persona revisora los ajustes que realizaste.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": true,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Ajustes incorporados; en espera de nueva revisión.",
+    "hint_wait": "Marcaste los ajustes como atendidos. Reenvía el eje para una nueva revisión; si la modificas, vuelve a «En ajustes».",
+    "entry_rules": [],
+    "on_save": "cp_in_adjustment",
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ]
+    ],
+    "next_statuses": [
+      "cp_need_changes",
+      "cp_approved"
+    ],
+    "valid_child_statuses": [
+      "cp_completed",
+      "cp_adjusted",
+      "cp_postponed",
+      "cp_approved",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_resent",
+    "group": "cp",
+    "public_name": "Reenviado a revisión",
+    "action_name": "Reenviar a revisión",
+    "description": "El eje se reenvió con los ajustes incorporados.",
+    "role": "reviewer",
+    "order": 9,
+    "priority": 78,
+    "color": "indigo",
+    "icon": "forward_to_inbox",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, agrega un mensaje para la persona revisora.",
+    "requires_confirmation": true,
+    "confirm_title": "¿Reenviar el eje a revisión?",
+    "confirm_text": "Asegúrate de haber atendido todas las correcciones solicitadas.",
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Eje reenviado con ajustes. Continúa la revisión.",
+    "hint_wait": "Reenviaste el eje con tus ajustes; la revisión está en curso.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_in_review"
+    ],
+    "valid_child_statuses": [
+      "cp_completed",
+      "cp_adjusted",
+      "cp_postponed",
+      "cp_partial",
+      "cp_approved",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_postponed",
+    "group": "cp",
+    "public_name": "Pospuesta",
+    "action_name": "Posponer",
+    "description": "La IES decidió responder esto más adelante.",
+    "role": "ies",
+    "order": 10,
+    "priority": 40,
+    "color": "brown-lighten-1",
+    "icon": "snooze",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Respuesta pospuesta. Retómala y márcala como completada antes del cierre del periodo.",
+    "hint_wait": "La institución pospuso esta respuesta.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ]
+    ],
+    "next_statuses": [
+      "cp_completed",
+      "cp_partial"
+    ],
+    "valid_child_statuses": [
+      "cp_completed",
+      "cp_postponed",
+      "cp_partial",
+      "cp_approved",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_voluntary_readjust",
+    "group": "cp",
+    "public_name": "Reajuste solicitado",
+    "action_name": "Solicitar reajuste",
+    "description": "La IES pidió reabrir una respuesta ya cerrada (aprobada o resuelta por dictamen); la revisión debe autorizarlo.",
+    "role": "reviewer",
+    "order": 11,
+    "priority": 85,
+    "color": "pink",
+    "icon": "lock_open",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "required",
+    "comment_prompt": "Explica qué necesitas corregir y por qué pides reabrir la respuesta.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": true,
+    "propagates_down": false,
+    "review_started": true,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "La IES pidió reabrir esta respuesta. Autoriza el reajuste solicitando los cambios (bloque, observable y eje, en ese orden) o mantén el cierre anterior; si el eje tiene algo resuelto por dictamen, no se devuelve: mantén el cierre o inicia de nuevo la dictaminación final para corregirlo.",
+    "hint_wait": "Pediste reabrir esta respuesta; la revisión debe autorizar el reajuste.",
+    "entry_rules": [
+      "readjust_closed_axis"
+    ],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ],
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_need_changes",
+      "cp_approved",
+      "cp_ruled"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "cp_partial",
+    "group": "cp",
+    "public_name": "En revisión preliminar",
+    "action_name": "Pedir revisión preliminar",
+    "description": "La institución pidió que la revisión corrobore las respuestas que ya tiene listas mientras termina de capturar las demás.",
+    "role": "reviewer",
+    "order": 12,
+    "priority": 65,
+    "color": "lime-darken-2",
+    "icon": "rule",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "required",
+    "comment_prompt": "Describe qué respuestas están listas para corroborar y cuáles siguen en captura.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": true,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "La institución pidió una revisión preliminar. Corrobora las respuestas listas o solicita ajustes.",
+    "hint_wait": "Pediste una revisión preliminar; la revisión corroborará las respuestas que señalaste como listas.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ]
+    ],
+    "next_statuses": [
+      "cp_need_changes",
+      "cp_partial_approved"
+    ],
+    "valid_child_statuses": [
+      "cp_completed",
+      "cp_postponed",
+      "cp_partial",
+      "cp_approved",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_partial_approved",
+    "group": "cp",
+    "public_name": "Preliminar aprobado",
+    "action_name": "Aprobar respuestas preliminares",
+    "description": "La revisión aprobó las respuestas preliminares; las demás siguen en captura de la institución.",
+    "role": "ies",
+    "order": 13,
+    "priority": 55,
+    "color": "light-green",
+    "icon": "incomplete_circle",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": true,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "La revisión aprobó tus respuestas preliminares. Completa las que siguen pendientes y envíalas.",
+    "hint_wait": "En espera de que la institución complete las respuestas pendientes.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ]
+    ],
+    "next_statuses": [
+      "cp_completed",
+      "cp_partial"
+    ],
+    "valid_child_statuses": [
+      "cp_partial_approved",
+      "cp_approved",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_final_ruling",
+    "group": "cp",
+    "public_name": "En dictaminación final",
+    "action_name": "Iniciar dictaminación final",
+    "description": "La revisión está fijando el valor final de las respuestas que lo requieren, para cerrar el eje y que pueda publicarse la información.",
+    "role": "reviewer",
+    "order": 14,
+    "priority": 74,
+    "color": "blue",
+    "icon": "rate_review",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "required",
+    "comment_prompt": "Explica a la institución por qué se inicia la dictaminación final de este eje.",
+    "requires_confirmation": true,
+    "confirm_title": "¿Iniciar la dictaminación final del eje?",
+    "confirm_text": "Todas las respuestas del eje que no estén aprobadas, resueltas o sin la medida pasarán a la dictaminación final: la institución ya no podrá modificarlas y tú fijarás su valor final donde haga falta. La institución recibirá un correo con el motivo. Solo administración puede revertirlo.",
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": true,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": true,
+    "comment_protected": true,
+    "hint": "Dictaminación final en curso. Fija el valor final solo donde no coincida con lo declarado; aprueba lo que esté bien o resuelve el grupo por dictamen.",
+    "hint_wait": "La revisión está terminando de resolver esta respuesta para que pueda publicarse la información; no necesitas hacer nada por ahora.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ],
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_approved",
+      "cp_ruled"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "cp_approved",
+    "group": "cp",
+    "public_name": "Aprobado",
+    "action_name": "Aprobar",
+    "description": "La respuesta fue validada por la revisión.",
+    "role": "ies",
+    "order": 15,
+    "priority": 10,
+    "color": "green",
+    "icon": "done_all",
+    "is_default": false,
+    "is_public": true,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, agrega un mensaje para la institución.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": true,
+    "clears_rulings": true,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Aprobado. Si necesitas modificar un bloque de preguntas, solicita su reajuste desde el bloque; mientras el eje esté en ajustes, retómalo directamente.",
+    "hint_wait": "Aprobado. La institución puede solicitar el reajuste de un bloque de preguntas si lo necesita.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ],
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_in_adjustment",
+      "cp_voluntary_readjust"
+    ],
+    "valid_child_statuses": [
+      "cp_approved",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_ruled",
+    "group": "cp",
+    "public_name": "Resuelto por dictamen",
+    "action_name": "Dictaminar",
+    "description": "La revisión fijó el valor final de una o más respuestas; la información ya puede publicarse.",
+    "role": "ies",
+    "order": 16,
+    "priority": 12,
+    "color": "green-darken-2",
+    "icon": "verified",
+    "is_default": false,
+    "is_public": true,
+    "comment_type": "required",
+    "comment_prompt": "Explica a la institución qué valor final se fijó y por qué.",
+    "requires_confirmation": true,
+    "confirm_title": "¿Resolver por dictamen?",
+    "confirm_text": "Se fijará el valor final que capturaste en las respuestas dictaminadas. La institución verá lo que declaró junto al valor final.",
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": true,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": true,
+    "hint": "Resuelto por dictamen. No se preocupen de que no se cerró: nosotras terminamos de resolverlo para que pueda publicarse la información. Si necesitan modificar un bloque de preguntas, pueden solicitar su reajuste desde el bloque.",
+    "hint_wait": "Resuelto por dictamen. La institución puede solicitar el reajuste de un bloque de preguntas si lo necesita.",
+    "entry_rules": [
+      "group_ruling_ready",
+      "has_ruled_child"
+    ],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ],
+      [
+        "survey",
+        "axisvalue"
+      ]
+    ],
+    "next_statuses": [
+      "cp_voluntary_readjust"
+    ],
+    "valid_child_statuses": [
+      "cp_approved",
+      "cp_ruled",
+      "cp_not_present"
+    ]
+  },
+  {
+    "name": "cp_not_present",
+    "group": "cp",
+    "public_name": "Sin la medida",
+    "action_name": null,
+    "description": "La IES declaró que no cuenta con la medida; la respuesta vale cero y no se revisa.",
+    "role": null,
+    "order": 17,
+    "priority": 20,
+    "color": "blue-grey",
+    "icon": "block",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "La institución declaró que no cuenta con la medida; este observable no lleva preguntas ni revisión. La respuesta inicial puede cambiarse desde el observable mientras el eje esté en turno de la institución y no se haya cerrado.",
+    "hint_wait": "La institución declaró que no cuenta con la medida; este observable no lleva preguntas ni revisión.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "answer",
+        "groupresponse"
+      ],
+      [
+        "answer",
+        "observableresponse"
+      ]
+    ],
+    "next_statuses": [],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "gen_draft",
+    "group": "gen",
+    "public_name": "Borrador",
+    "action_name": null,
+    "description": "En captura. La IES edita las preguntas generales y marca cada grupo como completado antes de enviar.",
+    "role": "ies",
+    "order": 1,
+    "priority": 50,
+    "color": "blue",
+    "icon": "edit_note",
+    "is_default": true,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Edita las preguntas generales, marca cada grupo como completado y envía a revisión.",
+    "hint_wait": "La institución está capturando sus preguntas generales.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "survey",
+        "generalgroupresponse"
+      ],
+      [
+        "survey",
+        "generalpackage"
+      ]
+    ],
+    "next_statuses": [
+      "gen_completed",
+      "gen_sent"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "gen_completed",
+    "group": "gen",
+    "public_name": "Completado",
+    "action_name": "Marcar como completado",
+    "description": "La IES dio por terminado este grupo; entrará a revisión cuando se envíen las generales.",
+    "role": "reviewer",
+    "order": 2,
+    "priority": 60,
+    "color": "cyan",
+    "icon": "task_alt",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Grupo completado por la IES; en espera de que se envíen las generales.",
+    "hint_wait": "Marcaste este grupo como completado. Envía las generales cuando todos estén listos; si lo modificas, vuelve a «Borrador».",
+    "entry_rules": [],
+    "on_save": "gen_draft",
+    "applicable_models": [
+      [
+        "survey",
+        "generalgroupresponse"
+      ]
+    ],
+    "next_statuses": [
+      "gen_need_changes",
+      "gen_approved"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "gen_sent",
+    "group": "gen",
+    "public_name": "Enviado a revisión",
+    "action_name": "Enviar a revisión",
+    "description": "Las preguntas generales se enviaron; están en revisión.",
+    "role": "reviewer",
+    "order": 3,
+    "priority": 75,
+    "color": "deep-purple",
+    "icon": "send",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, agrega un mensaje para la persona revisora.",
+    "requires_confirmation": true,
+    "confirm_title": "¿Enviar las preguntas generales a revisión?",
+    "confirm_text": "Una vez enviadas no podrás modificarlas hasta que la revisión concluya o solicite ajustes.",
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Preguntas generales en revisión. Aprueba cada grupo o solicita ajustes.",
+    "hint_wait": "Tus preguntas generales están en revisión. Te avisaremos si se requieren ajustes.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "survey",
+        "generalpackage"
+      ]
+    ],
+    "next_statuses": [
+      "gen_need_changes",
+      "gen_finished"
+    ],
+    "valid_child_statuses": [
+      "gen_completed"
+    ]
+  },
+  {
+    "name": "gen_need_changes",
+    "group": "gen",
+    "public_name": "Requiere ajustes",
+    "action_name": "Solicitar ajustes",
+    "description": "La revisión solicitó correcciones para que la IES las atienda.",
+    "role": "ies",
+    "order": 4,
+    "priority": 90,
+    "color": "orange",
+    "icon": "new_releases",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "required",
+    "comment_prompt": "Describe las correcciones que la institución debe atender.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "La revisión solicitó correcciones. Ajusta y reenvía las preguntas generales.",
+    "hint_wait": "En espera de que la institución atienda las correcciones solicitadas.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "survey",
+        "generalgroupresponse"
+      ],
+      [
+        "survey",
+        "generalpackage"
+      ]
+    ],
+    "next_statuses": [
+      "gen_adjusted",
+      "gen_resent"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "gen_adjusted",
+    "group": "gen",
+    "public_name": "Ajustes atendidos",
+    "action_name": "Marcar ajustes como atendidos",
+    "description": "La IES incorporó las correcciones; el grupo espera una nueva revisión.",
+    "role": "reviewer",
+    "order": 5,
+    "priority": 80,
+    "color": "teal",
+    "icon": "published_with_changes",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, describe a la persona revisora los ajustes que realizaste.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": true,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Ajustes incorporados; en espera de nueva revisión.",
+    "hint_wait": "Marcaste los ajustes como atendidos. Reenvía las generales para una nueva revisión; si lo modificas, vuelve a «Requiere ajustes».",
+    "entry_rules": [],
+    "on_save": "gen_need_changes",
+    "applicable_models": [
+      [
+        "survey",
+        "generalgroupresponse"
+      ]
+    ],
+    "next_statuses": [
+      "gen_need_changes",
+      "gen_approved"
+    ],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "gen_resent",
+    "group": "gen",
+    "public_name": "Reenviado a revisión",
+    "action_name": "Reenviar a revisión",
+    "description": "Las preguntas generales se reenviaron con los ajustes incorporados.",
+    "role": "reviewer",
+    "order": 6,
+    "priority": 78,
+    "color": "indigo",
+    "icon": "forward_to_inbox",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, agrega un mensaje para la persona revisora.",
+    "requires_confirmation": true,
+    "confirm_title": "¿Reenviar las preguntas generales?",
+    "confirm_text": "Asegúrate de haber atendido todas las correcciones solicitadas.",
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Preguntas generales reenviadas con ajustes. Continúa la revisión.",
+    "hint_wait": "Reenviaste las preguntas generales; la revisión está en curso.",
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "survey",
+        "generalpackage"
+      ]
+    ],
+    "next_statuses": [
+      "gen_need_changes",
+      "gen_finished"
+    ],
+    "valid_child_statuses": [
+      "gen_completed",
+      "gen_adjusted",
+      "gen_approved"
+    ]
+  },
+  {
+    "name": "gen_approved",
+    "group": "gen",
+    "public_name": "Aprobado",
+    "action_name": "Aprobar",
+    "description": "El grupo fue validado por la revisión.",
+    "role": null,
+    "order": 7,
+    "priority": 15,
+    "color": "green",
+    "icon": "done_all",
+    "is_default": false,
+    "is_public": true,
+    "comment_type": "optional",
+    "comment_prompt": "Si gustas, agrega un mensaje para la institución.",
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Grupo aprobado; sin acciones pendientes.",
+    "hint_wait": null,
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "survey",
+        "generalgroupresponse"
+      ]
+    ],
+    "next_statuses": [],
+    "valid_child_statuses": []
+  },
+  {
+    "name": "gen_finished",
+    "group": "gen",
+    "public_name": "Finalizado",
+    "action_name": "Finalizar",
+    "description": "La revisión de las preguntas generales concluyó; sin acciones pendientes.",
+    "role": null,
+    "order": 8,
+    "priority": 10,
+    "color": "green-darken-2",
+    "icon": "sports_score",
+    "is_default": false,
+    "is_public": false,
+    "comment_type": "none",
+    "comment_prompt": null,
+    "requires_confirmation": false,
+    "confirm_title": null,
+    "confirm_text": null,
+    "propagates_up": false,
+    "propagates_down": false,
+    "review_started": false,
+    "clears_rulings": false,
+    "content_editable": false,
+    "ruling_editable": false,
+    "comment_protected": false,
+    "hint": "Revisión de las preguntas generales concluida.",
+    "hint_wait": null,
+    "entry_rules": [],
+    "on_save": null,
+    "applicable_models": [
+      [
+        "survey",
+        "generalpackage"
+      ]
+    ],
+    "next_statuses": [],
+    "valid_child_statuses": [
+      "gen_approved"
+    ]
+  }
+]

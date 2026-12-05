@@ -22,8 +22,11 @@ RULES: dict[str, str] = {
         'example.good_practice_validation.missing_fields',
     'features_rated':
         'example.good_practice_validation.unrated_feature_errors',
+    'has_active_practice':
+        'example.good_practice_validation.active_practice_errors',
     'readjust_closed_axis': 'answer.flow_rules.readjust_closed_axis',
     'reopen_approved_group': 'answer.flow_rules.reopen_approved_group',
+    'axis_without_rulings': 'answer.flow_rules.axis_without_rulings',
     'group_ruling_ready': 'answer.flow_rules.group_ruling_ready',
     'has_ruled_child': 'answer.flow_rules.has_ruled_child',
 }

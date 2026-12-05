@@ -21,6 +21,8 @@ class ObservableQuestionSchema(CatalogSchema):
     """Base sin registrar de las cinco preguntas por observable; el alta
     y la baja dependen del interruptor del cuestionario."""
     level = "category_subtype"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     filterset_fields = ['observable']
     extra_mixins = [ContentGateMixin]
     # Las altas van por el editor del observable, que ya pone el
@@ -40,6 +42,8 @@ class AOptionSchema(CatalogSchema):
     las revisoras corrigen el texto, nunca el valor ni las filas."""
     model = AOption
     level = "category_subtype"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     serializer_class = AOptionSerializer
     extra_mixins = [TextOnlyMixin]
     cat_params = {"hide_create": True}
@@ -49,6 +53,8 @@ class AOptionSchema(CatalogSchema):
 class QuestionTypeSchema(CatalogSchema):
     model = QuestionType
     level = "category_subtype"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     name = "Tipo de pregunta"
     plural_name = "Tipos de pregunta"
     # `name` es la clave interna (PK de texto), no el rótulo a leer.
@@ -67,6 +73,8 @@ class ObservableQuestionTypeSchema(CatalogSchema):
     el del tipo de pregunta. De ahí los dos filtros."""
     model = ObservableQuestionType
     level = "category_subtype"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     filterset_fields = ['observable', 'question_type']
     serializer_class = ObservableQuestionTypeSerializer
     extra_mixins = [ContentGateMixin]
@@ -91,6 +99,8 @@ class QuestionnaireSettingsSchema(CatalogSchema):
 class GeneralQuestionSchema(CatalogSchema):
     model = GeneralQuestion
     level = "category_subtype"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     name = "Pregunta del grupo"
     plural_name = "Preguntas del grupo"
     filterset_fields = ['general_group']

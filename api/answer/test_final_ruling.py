@@ -136,11 +136,11 @@ class StatusCatalogTests(FinalRulingTestCase):
         self.assertEqual(
             self.names(status('cp_approved').valid_child_statuses),
             {'cp_approved', 'cp_not_present'})
-        for row in Status.objects.filter(
-                group='cp', valid_child_statuses__name='cp_approved'):
-            if row.name != 'cp_approved':
-                self.assertIn(RULED, self.names(row.valid_child_statuses),
-                              row.name)
+        # Fuera del cierre por dictamen ninguna regla admite un hijo
+        # resuelto por dictamen: un eje así ya no vuelve a la IES.
+        holders = Status.objects.filter(
+            group='cp', valid_child_statuses__name=RULED)
+        self.assertEqual(self.names(holders), {RULED})
 
     def test_every_seeded_entry_rule_is_implemented(self):
         for row in Status.objects.exclude(entry_rules=[]):
@@ -202,12 +202,10 @@ class StartFinalRulingTests(FinalRulingTestCase):
             content_type__model='axisvalue', object_id=self.axis_value.pk,
             to_status_id=PHASE)
         self.assertEqual(event.from_status_id, 'cp_need_changes')
-        self.assertIsNone(event.comment)
-        # El motivo va aparte: el cambio, fuera del grafo, no debe leerse
-        # como cambio administrativo.
-        self.assertTrue(FlowEvent.objects.filter(
-            object_id=self.axis_value.pk, to_status__isnull=True,
-            comment='Ya no hay más rondas.').exists())
+        # El motivo va en el evento, marcado como acción de dominio: no se
+        # lee como cambio administrativo.
+        self.assertEqual(event.comment, 'Ya no hay más rondas.')
+        self.assertEqual(event.kind, 'domain')
 
     def test_from_any_axis_status(self):
         for name in ('cp_pre_start', 'cp_filling', 'cp_sent', 'cp_in_review',
@@ -226,6 +224,24 @@ class StartFinalRulingTests(FinalRulingTestCase):
         response = self.start()
         self.assertEqual(response.status_code, 400)
         self.assertIn('ya está', response.json()['detail'])
+
+    def test_reason_is_corrected_never_deleted(self):
+        """Point 9: el motivo del inicio se corrige, no se borra; tampoco
+        cuando la fase empieza con el eje del lado de la IES (el evento
+        abre la ronda de la revisión)."""
+        force(self.axis_value, 'cp_filling')
+        self.assertEqual(self.start().status_code, 200)
+        event = FlowEvent.objects.get(
+            content_type__model='axisvalue', object_id=self.axis_value.pk,
+            to_status_id=PHASE)
+        url = reverse('flow-event-detail', args=[
+            'survey', 'axisvalue', self.axis_value.pk, event.pk])
+        self.assertEqual(self.client.delete(url).status_code, 403)
+        response = self.client.patch(
+            url, {'comment': 'Cierre del periodo.'}, format='json')
+        self.assertEqual(response.status_code, 200, response.content)
+        event.refresh_from_db()
+        self.assertEqual(event.comment, 'Cierre del periodo.')
 
     @patch('flow.notifications.send_simple_email')
     def test_email_to_ies_with_reason(self, send):
@@ -283,13 +299,14 @@ class RevertFinalRulingTests(FinalRulingTestCase):
         self.assertEqual(self.group_reach.status_id, 'cp_pre_start')
         self.assertEqual(self.group_a.status_id, 'cp_approved')
         self.assertEqual(row.final_academic_instances_complying, 1)
-        # El turno volvió a la IES: correo; y no ve el dictamen.
+        # El turno volvió a la IES: correo; y, fuera de la fase, ve el
+        # dictamen que quedó guardado.
         self.assertEqual(send.call_count, 1)
         self.client.force_authenticate(self.ies_a)
         data = self.client.get(self.group_url(self.group_b)).json()
-        self.assertNotIn(
-            'final_academic_instances_complying', data['b_responses'][0])
-        self.assertIsNone(data['ruling'])
+        self.assertEqual(
+            data['b_responses'][0]['final_academic_instances_complying'], 1)
+        self.assertTrue(data['ruling']['has_rulings'])
 
 
 class RulingHooksTests(FinalRulingTestCase):
@@ -395,7 +412,7 @@ class RulingWritesTests(FinalRulingTestCase):
             'academic_instances_complying': 9}]}
         response = self.rule(self.group_b, payload)
         self.assertEqual(response.status_code, 403)
-        self.assertEqual(response.json()['code'], 'reviewer_read_only')
+        self.assertEqual(response.json()['code'], 'not_editable')
         force(self.axis_value, PHASE)
         force(self.group_b, PHASE)
         response = self.rule(self.group_b, payload)
@@ -612,8 +629,8 @@ class PartialAndInitAnswerTests(FinalRulingTestCase):
 
 
 class StuckAxisRegressionTests(FinalRulingTestCase):
-    """Las dos reproducciones de task-209 (`api/.claude/repro_task209.py`)
-    con la aserción invertida: ningún eje se atora."""
+    """Los dos atascos que el motor dejaba al cerrar el hueco de la raíz:
+    ningún eje se atora."""
 
     def test_no_readjust_mid_round_the_ies_reopens_directly(self):
         """Antes: con el eje en ajustes, la IES pedía reajuste de un grupo

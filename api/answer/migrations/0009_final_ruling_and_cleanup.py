@@ -3,6 +3,8 @@
 import django.db.models.deletion
 from django.db import migrations, models
 
+from flow.migration_helpers import fill_missing_status
+
 # Pregunta inicial: el booleano `value` pasa a `init_answer` con CHOICES
 # (adr-0033). Escribe solo las filas ya respondidas: true → 'yes',
 # false → 'no'; las nulas siguen nulas.
@@ -31,9 +33,16 @@ def restore_init_value(apps, schema_editor) -> None:
     _flush_constraints(schema_editor)
 
 
+def fill_cp_status(apps, schema_editor) -> None:
+    fill_missing_status(apps, schema_editor, [
+        'answer.observableresponse', 'answer.groupresponse'])
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
+        ('contenttypes', '0002_remove_content_type_name'),
+        ('flow', '0011_status_ruling_editable_comment_protected'),
         ('answer', '0008_technical_plans_in_plan_response'),
         ('indicator', '0011_observable_note'),
         ('question', '0013_aoption_decimal_and_partial'),
@@ -213,5 +222,18 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name='specialresponse',
             constraint=models.UniqueConstraint(fields=('group_response', 'question'), name='unique_special_response_per_question'),
+        ),
+        # Todo participante tiene status (lo asigna `flow.signals`).
+        migrations.RunPython(
+            fill_cp_status, migrations.RunPython.noop, elidable=False),
+        migrations.AlterField(
+            model_name='groupresponse',
+            name='status',
+            field=models.ForeignKey(blank=True, on_delete=django.db.models.deletion.PROTECT, related_name='+', to='flow.status'),
+        ),
+        migrations.AlterField(
+            model_name='observableresponse',
+            name='status',
+            field=models.ForeignKey(blank=True, on_delete=django.db.models.deletion.PROTECT, related_name='+', to='flow.status'),
         ),
     ]

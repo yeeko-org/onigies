@@ -17,7 +17,7 @@ from django.db import transaction
 from django.db.models import Q, QuerySet
 
 from flow.entry_rules import entry_rule_errors
-from flow.models import FlowEvent, Status
+from flow.models import KIND_ADMIN, KIND_DOMAIN, KIND_FLOW, FlowEvent, Status
 from flow.permissions import root_turn_errors
 from flow.registry import get_children, get_parent, is_flow_participant
 from flow.signals import status_recorded, transition_executed
@@ -49,13 +49,15 @@ def _save_status(obj) -> None:
 
 
 def record_status(user, obj, target: Status,
-                  comment: str | None = None) -> FlowEvent:
+                  comment: str | None = None,
+                  kind: str = KIND_FLOW) -> FlowEvent:
     """Única escritura de status con evento: crea el `FlowEvent` desde el
     status actual, guarda el objeto (`_save_status`) y emite
     `status_recorded`. No valida nada ni propaga: eso es de quien llama
-    (el motor, la válvula de admin, las puertas de dominio). Lo que
-    cuelga de cada cambio de status —hoy, el historial de respuestas—
-    se engancha a la señal, no a cada puerta.
+    (el motor, la válvula de admin, las puertas de dominio), que dice
+    también qué puerta escribe (`kind`). Lo que cuelga de cada cambio de
+    status —hoy, el historial de respuestas— se engancha a la señal, no
+    a cada puerta.
     """
     event = FlowEvent.objects.create(
         content_type=_ct(obj),
@@ -64,6 +66,7 @@ def record_status(user, obj, target: Status,
         to_status=target,
         user=user,
         comment=comment or None,
+        kind=kind,
     )
     obj.status = target
     _save_status(obj)
@@ -189,11 +192,12 @@ def execute_transition(
 
 
 def _apply_transition(user, obj, locked, target: Status,
-                      comment: str | None) -> FlowEvent:
+                      comment: str | None,
+                      kind: str = KIND_FLOW) -> FlowEvent:
     """Efectos de una transición ya validada, compartidos por la normal y
     la válvula de admin: evento, status, propagación y señal."""
     from_status = locked.status
-    event = record_status(user, locked, target, comment)
+    event = record_status(user, locked, target, comment, kind)
 
     if target.propagates_up:
         parent = get_parent(locked)
@@ -222,11 +226,16 @@ def admin_target_names(group: str) -> list[str]:
     sirven para deshacer y devolverle el turno a la revisión. Se deriva
     del grafo sembrado; ningún nombre va escrito aquí. Orden del
     catálogo (`group`, `order`).
+
+    Quedan fuera los status a los que no llega ninguna arista (p.ej. la
+    fase de dictaminación final): solo se entra a ellos por una acción de
+    dominio, que hace más que cambiar un status, y la válvula no la
+    sustituye.
     """
     reviewer = Status.objects.filter(group=group, role='reviewer')
     return list(
         Status.objects
-        .filter(group=group)
+        .filter(group=group, previous_statuses__isnull=False)
         .filter(Q(role='reviewer') | Q(previous_statuses__in=reviewer))
         .distinct()
         .order_by('order', 'name')
@@ -235,17 +244,10 @@ def admin_target_names(group: str) -> list[str]:
 
 
 def is_admin_event(event: FlowEvent) -> bool:
-    """True si el evento es un cambio administrativo (adr-0023): un
-    cambio de status fuera de `from_status.next_statuses` que lleva
-    comentario. No hay bandera en el evento; el comentario es lo que lo
-    separa de las escrituras fuera del grafo de `assign_status_tree` y
-    de las propagaciones, que nunca llevan uno. Espejo de
-    `flowStore.isAdminEvent`.
-    """
-    if not (event.from_status_id and event.to_status_id and event.comment):
-        return False
-    return not event.from_status.next_statuses.filter(
-        name=event.to_status_id).exists()
+    """True si el evento es un cambio administrativo (adr-0023): lo
+    escribió la válvula de admin o la reversión de una acción de dominio
+    hecha por administración. Espejo de `flowStore.isAdminEvent`."""
+    return event.kind == KIND_ADMIN
 
 
 def validate_admin_transition(
@@ -285,8 +287,8 @@ def validate_admin_transition(
                 "cambio administrativo."]
     if target.name == current.name:
         return [f"El objeto ya está en '{target.public_name}'."]
-    # Un destino legal hecho por la válvula quedaría en el timeline como
-    # transición normal (`is_admin_event` lo deriva de «fuera del grafo»).
+    # Un destino legal va por el menú, que además exige el rol y las
+    # `entry_rules` que la válvula salta.
     if current.next_statuses.filter(name=target.name).exists():
         return [f"'{target.public_name}' es una transición normal; usa el "
                 "menú de estatus."]
@@ -323,7 +325,8 @@ def execute_admin_transition(
     errors = validate_admin_transition(user, locked, target, comment)
     if errors:
         raise ValueError(errors)
-    return _apply_transition(user, obj, locked, target, comment)
+    return _apply_transition(
+        user, obj, locked, target, comment, KIND_ADMIN)
 
 
 def _propagate_up(user, obj, status: Status) -> None:
@@ -384,39 +387,41 @@ def get_available_transitions(user, obj) -> QuerySet:
 
 def assign_auto_status(user, obj) -> FlowEvent | None:
     """
-    Promueve el objeto al status `auto_on_first_save` de su grupo
-    (p.ej. `cp_filling`) la primera vez que la IES guarda captura.
+    Aplica el cambio de status que trae guardar contenido: `obj` y cada
+    ancestro cuyo status declare `on_save` pasan a ese status (p.ej. el
+    primer guardado lleva «Por iniciar» a «En llenado» y «Requiere
+    ajustes» a «En ajustes»; un «Completado» que se modifica vuelve a
+    «En llenado»). Así un objeto marcado nunca difiere de lo que se
+    comprobó al marcarlo, y la captura arranca su ronda sola.
 
-    La debe llamar la vista/serializer de captura con la persona usuaria
-    que guarda. Solo actúa desde el estado de reposo inicial —sin status
-    o en el default del grupo (`is_default`)— para no revertir objetos ya
-    avanzados en el flujo. Devuelve el FlowEvent creado o None si no
-    aplica (sin status auto para el tipo, o ya promovido/avanzado).
+    El catálogo decide todo: aquí no hay nombres de status, y un status
+    sin `on_save` no se mueve. Los ancestros se recorren aunque el objeto
+    no cambie: el contenido de un hijo también es el de su padre. No
+    sigue `propagates_up`: un hijo que vuelve a «En llenado» no debe
+    llevarse al eje en ajustes de vuelta a la primera ronda.
+
+    La llama la vista o el servicio de captura con la persona usuaria de
+    la IES que guarda. Devuelve el FlowEvent de `obj`, o None si su
+    status no cambió.
     """
     if not is_flow_participant(obj):
         return None
-    ct = _ct(obj)
-    auto = Status.objects.filter(
-        auto_on_first_save=True,
-        applicable_models=ct,
-    ).first()
-    if auto is None:
-        return None
-
-    current: Status | None = obj.status
-    if current is not None and not current.is_default:
-        return None
-    if current is not None and current.name == auto.name:
-        return None
-
-    event = record_status(user, obj, auto)
-
-    if auto.propagates_up:
-        parent = get_parent(obj)
-        if parent is not None:
-            _propagate_up(user, parent, auto)
-
+    event = _apply_on_save(user, obj)
+    parent = get_parent(obj)
+    while parent is not None:
+        _apply_on_save(user, parent)
+        parent = get_parent(parent)
     return event
+
+
+def _apply_on_save(user, obj) -> FlowEvent | None:
+    target = obj.status.on_save
+    if target is None:
+        return None
+    if not target.applicable_models.filter(id=_ct(obj).id).exists():
+        return None
+    return record_status(user, obj, target, kind=KIND_DOMAIN)
+
 
 @transaction.atomic
 def assign_status_tree(user, obj, status: Status,
@@ -445,7 +450,8 @@ def _force_status(user, obj, status: Status, comment, events: list) -> None:
     ct = _ct(obj)
     if (status.applicable_models.filter(id=ct.id).exists()
             and obj.status_id != status.name):
-        events.append(record_status(user, obj, status, comment))
+        events.append(
+            record_status(user, obj, status, comment, KIND_DOMAIN))
     children = get_children(obj)
     if children is None:
         return

@@ -99,6 +99,9 @@ const persist = async () => {
     const res = await mainStore.saveSimple(
       ['good_practice', full_main.value], msg_error)
     if (res.errors) return false
+    // Guardar un cambio puede devolver la práctica a la captura
+    // (`on_save` del catálogo): el status del servidor manda.
+    if (res.data?.status) full_main.value.status = res.data.status
     dashStore.showSnackbar('Se guardó la buena práctica')
     emit('saved', res.data)
     return true
@@ -277,6 +280,7 @@ const remove = async () => {
           :editable="editable"
           :root="root"
           class="mt-4 mb-4 w-100"
+          @practice-status="(status) => { full_main.status = status }"
         />
       </v-input>
     </v-card-text>

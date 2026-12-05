@@ -24,6 +24,8 @@ from api.views.example.serializers import FeatureFullSerializer
 class FeatureSchema(CatalogSchema):
     model = Feature
     level = "category_type"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     # «Criterio» solo en presentación: el verbose_name del modelo se queda
     # para no generar migración.
     name = "Criterio a calificar"
@@ -35,6 +37,8 @@ class FeatureSchema(CatalogSchema):
 class FeatureOptionSchema(CatalogSchema):
     model = FeatureOption
     level = "category_subtype"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     name = "Opción de criterio"
     plural_name = "Opciones de criterios"
 

@@ -170,8 +170,15 @@ async function persist() {
       ['survey', surveyData.value.id, buildPayload()], msg_error)
     if (res.errors) return false
     // El PATCH devuelve solo el contenido: se conserva lo que ya se tenía
-    // (period_full, general_package) para no perder candado ni flujo.
-    surveyData.value = { ...surveyData.value, ...res.data }
+    // (period_full, general_package) para no perder candado ni flujo. Del
+    // flujo solo trae el status de cada grupo: guardar puede devolver uno
+    // completado a la captura (`on_save` del catálogo).
+    const { general_group_statuses: statuses, ...content } = res.data
+    surveyData.value = { ...surveyData.value, ...content }
+    for (const group of groups.value) {
+      const next = statuses?.[group.id]
+      if (next) group.status = next
+    }
     ensureRows()
     dashStore.showSnackbar('Cambios guardados')
     return true

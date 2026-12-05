@@ -12,8 +12,10 @@ import { devWarn } from '~/utils/log.js'
  * los mismos nombres y textos. La regla de hijos (valid_child_statuses) NO
  * vive aquí: es un built-in del motor (useFlowStore.getChildrenNotReady).
  *
- * `ctx` = `{ modelName, root, children }`: el modelo del objeto (el backend
- * lo sabe por `isinstance`), la raíz del flujo y los hijos anidados.
+ * `ctx` = `{ modelName, root, children, statusOf }`: el modelo del objeto (el
+ * backend lo sabe por `isinstance`), la raíz del flujo, los hijos anidados y
+ * el lector del catálogo (`flowStore.getStatus`), para decidir por banderas
+ * y no por nombres.
  *
  * Una regla puede declararse como `{ applies, check }`: `applies(obj, ctx)`
  * en falso significa que la transición no tiene sentido para ese objeto
@@ -25,16 +27,15 @@ import { devWarn } from '~/utils/log.js'
 
 const CP_APPROVED = 'cp_approved'
 const CP_RULED = 'cp_ruled'
-const CLOSED_AXIS_STATUSES = new Set([CP_APPROVED, CP_RULED])
-const OPEN_AXIS_STATUSES = new Set(['cp_need_changes', 'cp_in_adjustment'])
 const GROUP_MODEL = 'groupresponse'
+const BP_DISCARDED = 'bp_discarded'
 
 const READJUST_GROUP_ONLY = 'El reajuste se solicita sobre cada bloque de '
   + 'preguntas; el observable y el eje lo reciben solos.'
 const READJUST_AXIS_OPEN = 'Solo se solicita reajuste con el eje cerrado '
-  + '(aprobado o resuelto por dictamen). Si el eje está en ajustes, retoma '
-  + 'el bloque directamente; si está en revisión, espera a que te lo '
-  + 'devuelvan.'
+  + '(aprobado o resuelto por dictamen). Si el eje está en ajustes, un '
+  + 'bloque aprobado se retoma directamente; si está del lado de la '
+  + 'revisión, espera a que lo resuelva.'
 const REOPEN_GROUP_ONLY = 'Solo un bloque de preguntas aprobado se retoma '
   + 'directamente; el observable y el eje siguen a sus bloques.'
 const REOPEN_AXIS_CLOSED = 'Un bloque aprobado se retoma directamente solo '
@@ -45,21 +46,35 @@ const NO_RULED_CHILD = 'Para resolver por dictamen hace falta al menos un '
 const NO_RULING_MESSAGE = 'Para resolver por dictamen hace falta al menos '
   + 'un valor final distinto a lo declarado; si todo está bien, usa '
   + '«Aprobar».'
+const AXIS_HAS_RULINGS = 'Este eje tiene respuestas resueltas por dictamen '
+  + 'o con un valor final fijado: ya no se devuelve a la institución. '
+  + 'Mantén el cierre o inicia de nuevo la dictaminación final para '
+  + 'corregirlo.'
+const NO_ACTIVE_PRACTICE = 'Para enviar a revisión hace falta al menos una '
+  + 'buena práctica sin descartar. Si no tienes buenas prácticas que '
+  + 'reportar, responde «No / No deseo responder».'
 
 const isGroup = (ctx) => ctx?.modelName === GROUP_MODEL
-const axisStatus = (ctx) => ctx?.root?.status ?? null
+// El status del eje resuelto del catálogo; sin lector, nulo (no bloquea).
+const axisStatus = (ctx) => ctx?.statusOf?.(ctx?.root?.status) ?? null
+
+// Gemelas de `axis_is_closed` y `axis_in_adjustment`: cerrado = público;
+// en ajustes = turno de la IES, no público y ya pasado por la revisión.
+const axisIsClosed = (st) => !!st?.is_public
+const axisInAdjustment = (st) => st?.role === 'ies' && !st.is_public
+  && !!st.review_started
 
 export const CP_RULE_MESSAGES = {
   READJUST_GROUP_ONLY, READJUST_AXIS_OPEN, REOPEN_GROUP_ONLY,
-  REOPEN_AXIS_CLOSED, NO_RULED_CHILD, NO_RULING_MESSAGE,
+  REOPEN_AXIS_CLOSED, NO_RULED_CHILD, NO_RULING_MESSAGE, AXIS_HAS_RULINGS,
 }
+export const BP_RULE_MESSAGES = { NO_ACTIVE_PRACTICE }
 
 const readjustClosedAxis = {
   applies: (obj, ctx) => isGroup(ctx),
   check(obj, ctx) {
     if (!isGroup(ctx)) return [READJUST_GROUP_ONLY]
-    if (!CLOSED_AXIS_STATUSES.has(axisStatus(ctx)))
-      return [READJUST_AXIS_OPEN]
+    if (!axisIsClosed(axisStatus(ctx))) return [READJUST_AXIS_OPEN]
     return []
   },
 }
@@ -69,8 +84,7 @@ const reopenApprovedGroup = {
   check(obj, ctx) {
     if (obj?.status !== CP_APPROVED) return []
     if (!isGroup(ctx)) return [REOPEN_GROUP_ONLY]
-    if (!OPEN_AXIS_STATUSES.has(axisStatus(ctx)))
-      return [REOPEN_AXIS_CLOSED]
+    if (!axisInAdjustment(axisStatus(ctx))) return [REOPEN_AXIS_CLOSED]
     return []
   },
 }
@@ -89,6 +103,28 @@ function hasRuledChild(obj, ctx) {
   return children.some((c) => c.status === CP_RULED) ? [] : [NO_RULED_CHILD]
 }
 
+// Lee el eje anidado (observables → grupos); quien actúa es la revisión,
+// que siempre recibe `ruling`. Con un eje sin anidar no bloquea: el POST
+// decide.
+function axisWithoutRulings(obj, ctx) {
+  const axis = ctx?.root || obj
+  const ruled = (node) => node?.status === CP_RULED
+  const groups = (axis?.observable_responses || [])
+    .flatMap((o) => o.group_responses || [])
+  const hasRulings = ruled(axis)
+    || (axis?.observable_responses || []).some(ruled)
+    || groups.some((g) => ruled(g) || g.ruling?.has_rulings)
+  return hasRulings ? [AXIS_HAS_RULINGS] : []
+}
+
+// Gemela de `active_practice_errors`: el envío lleva al menos una práctica
+// sin descartar (los hijos anidados del paquete).
+function hasActivePractice(obj, ctx) {
+  const children = ctx?.children || []
+  return children.some((c) => c.status !== BP_DISCARDED)
+    ? [] : [NO_ACTIVE_PRACTICE]
+}
+
 const RULES = {
   practice_complete: getMissingFields,
   // Toda característica marcada debe estar calificada por la revisora
@@ -96,8 +132,10 @@ const RULES = {
   features_rated: obj =>
     getUnratedFeatures(obj, useMainStore().cats.feature)
       .map(name => `Falta calificar el criterio: ${name}`),
+  has_active_practice: hasActivePractice,
   readjust_closed_axis: readjustClosedAxis,
   reopen_approved_group: reopenApprovedGroup,
+  axis_without_rulings: axisWithoutRulings,
   group_ruling_ready: groupRulingReady,
   has_ruled_child: hasRuledChild,
 }

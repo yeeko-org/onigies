@@ -114,6 +114,10 @@ PRACTICE_REVIEW_FIELDS = ['final_value']
 
 class FeatureGoodPracticeSerializer(serializers.ModelSerializer):
     flow_attachments = AttachmentSerializer(many=True, read_only=True)
+    # Guardar un criterio puede devolver la práctica a la captura
+    # (`Status.on_save`): el cliente lo lee aquí sin releer la práctica.
+    practice_status = serializers.ReadOnlyField(
+        source='good_practice.status_id')
 
     class Meta:
         model = FeatureGoodPractice

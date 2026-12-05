@@ -18,8 +18,8 @@ const NUMBER_DELAY_MS = 800
  * - `mode` 'edit': la revisión, con el grupo en un status `ruling_editable`
  *   y el eje en su turno (gemelo de `user_can_edit_rulings`).
  * - `mode` 'view': fuera de eso, cuando el grupo trae algún dictamen
- *   visible (`ruling.has_rulings`). A la IES el servidor solo se lo manda
- *   con el grupo resuelto por dictamen.
+ *   visible (`ruling.has_rulings`). A la IES el servidor se lo manda
+ *   siempre que el grupo esté fuera de la fase (`rulings_visible`).
  * - null: la captura de siempre.
  *
  * Cada control guarda solo su fila (PATCH con una fila y solo el campo

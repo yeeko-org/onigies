@@ -19,6 +19,7 @@ const props = defineProps({
 const {
   sending, actionDialog, pendingTransition, comment, events,
   blockedDialog, blockedTitle, blockedReasons, confirmAction,
+  pendingWarnings,
 } = props.actions
 
 // Rótulo de la caja de comentario: el del catálogo, con un genérico de
@@ -56,6 +57,19 @@ const commentPrompt = computed(() => {
         class="mb-2"
       >
         {{ pendingTransition.confirm_text }}
+      </v-alert>
+      <!-- Avisos de dominio del consumidor (`confirmWarnings`): van antes de
+           confirmar porque lo que anuncian no se deshace. -->
+      <v-alert
+        v-for="(warning, i) in pendingWarnings || []"
+        :key="i"
+        type="warning"
+        variant="tonal"
+        density="comfortable"
+        class="mb-2"
+        data-testid="flow-transition-warning"
+      >
+        {{ warning }}
       </v-alert>
       <template #comment-history>
         <!-- Historial colapsado por defecto: la acción queda arriba y el

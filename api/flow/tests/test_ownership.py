@@ -6,7 +6,7 @@ IES dueña y las revisoras sí.
 from django.urls import reverse
 from rest_framework import status
 
-from .base import FlowSecurityTestCase
+from .base import FlowSecurityTestCase, add_completed_practice
 
 
 class TransitionOwnershipTests(FlowSecurityTestCase):
@@ -19,6 +19,7 @@ class TransitionOwnershipTests(FlowSecurityTestCase):
         self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_ies_propia_transiciona(self):
+        add_completed_practice(self.package_a)
         self.client.force_authenticate(self.ies_a)
         resp = self.client.post(
             self._transitions_url(self.package_a),

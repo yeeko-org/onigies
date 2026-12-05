@@ -19,10 +19,11 @@ declarado. Reglas de este módulo, las únicas:
 """
 from decimal import Decimal
 
-from answer.group_validation import (
-    B_DENOMINATORS, PLAN_LEVELS, _gen_values, _short)
+from django.db.models import Q
 
-RULED_STATUS = 'cp_ruled'
+from answer.group_validation import (
+    B_DENOMINATORS, PLAN_LEVELS, short_text, survey_gen_values)
+
 # Campo M2M declarado → (campo M2M del dictamen, bandera de dictaminado).
 M2M_RULINGS = {'sectors': ('final_sectors', 'final_sectors_ruled')}
 ZERO = Decimal('0')
@@ -174,13 +175,34 @@ def _final_attname(model, field: str) -> str:
     return model._meta.get_field(model.RULINGS[field]).attname
 
 
+def axis_has_rulings(axis_value) -> bool:
+    """True si algún grupo del eje guarda un dictamen (un valor final
+    distinto a lo declarado), esté o no resuelto por dictamen."""
+    from answer.models import TYPED_RESPONSE_MODELS
+
+    lookup = 'group_response__observable_response__axis_value'
+    for _, model in TYPED_RESPONSE_MODELS.values():
+        ruled = Q()
+        for field in model.RULINGS:
+            if field in M2M_RULINGS:
+                ruled |= Q(**{M2M_RULINGS[field][1]: True})
+            else:
+                ruled |= Q(**{f'{_final_attname(model, field)}__isnull':
+                              False})
+        if model.objects.filter(ruled, **{lookup: axis_value}).exists():
+            return True
+    return False
+
+
 def rulings_visible(user, group) -> bool:
-    """La revisión ve siempre el dictamen; la IES, solo cuando su grupo
-    ya se resolvió por dictamen (adr-0031): durante la fase, tras una
-    reversión o un reajuste, el dictamen le queda oculto."""
+    """La revisión ve siempre el dictamen; la IES, siempre que el grupo
+    esté fuera de la fase de dictaminación (status sin
+    `ruling_editable`): resuelto por dictamen, en un reajuste o tras una
+    reversión. Durante la fase el dictamen sigue en construcción y le
+    queda oculto."""
     if user is not None and getattr(user, 'is_reviewer', False):
         return True
-    return group.status_id == RULED_STATUS
+    return not group.status.ruling_editable
 
 
 def ruling_errors(group, gen: dict | None = None) -> list[str]:
@@ -200,12 +222,13 @@ def ruling_errors(group, gen: dict | None = None) -> list[str]:
             total, complying = granted['total'], granted['complying']
             if (total is not None and complying is not None
                     and complying > total):
+                text = short_text(row.question.text)
                 errors.append(
                     f'Valor final: los que cumplen ({complying}) rebasan '
-                    f'el total ({total}) en: {_short(row.question.text)}')
+                    f'el total ({total}) en: {text}')
         return errors
     if gen is None:
-        gen = _gen_values(group.observable_response.survey)
+        gen = survey_gen_values(group.observable_response.survey)
     caps = B_DENOMINATORS if type_name == 'b_questions' else PLAN_LEVELS
     for row in rows:
         granted = granted_values(row)

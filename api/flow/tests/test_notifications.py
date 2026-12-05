@@ -13,7 +13,7 @@ from flow.models import Status
 from flow.notifications import _should_notify
 from ies.models import User
 
-from .base import FlowSecurityTestCase
+from .base import FlowSecurityTestCase, add_completed_practice
 
 
 class TurnNotificationTests(FlowSecurityTestCase):
@@ -95,6 +95,7 @@ class TurnNotificationTests(FlowSecurityTestCase):
 
     @patch('flow.notifications.send_simple_email')
     def test_envio_a_revision_no_notifica(self, mock_send):
+        add_completed_practice(self.package_a)
         self.client.force_authenticate(self.ies_a)
         with self.captureOnCommitCallbacks(execute=True):
             resp = self.client.post(

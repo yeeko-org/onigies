@@ -23,6 +23,10 @@ const featureValues = defineModel('featureValues', {
   default: () => []
 })
 
+// Guardar un criterio puede devolver la práctica a la captura (`on_save`):
+// el criterio guardado trae el status de su práctica.
+const emit = defineEmits(['practice-status'])
+
 const featureIdOf = fv => fv.feature?.id || fv.feature
 
 const findIndex = featureId =>
@@ -57,6 +61,8 @@ const handleUpdate = async (featureId, data) => {
       featureValues.value[idx] = saved.data
     else
       featureValues.value.push(saved.data)
+    if (saved.data.practice_status)
+      emit('practice-status', saved.data.practice_status)
   } catch (e) {
     devWarn('Error al guardar el criterio:', e)
   }

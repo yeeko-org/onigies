@@ -114,11 +114,50 @@ class SurveySerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance: Survey, validated_data: dict) -> Survey:
+        """Guarda la sección y, si guarda la IES, aplica el `on_save` del
+        catálogo a cada grupo cuyo contenido cambió: un grupo completado
+        que se modifica vuelve a la captura."""
+        from survey.general_validation import group_contents
+
+        user = self._request_user()
+        tracks = user is not None and not user.is_reviewer
+        before = group_contents(instance.pk) if tracks else {}
         nested = {key: validated_data.pop(key, None) for key in self.NESTED}
         survey = super().update(instance, validated_data)
         self._upsert_nested(survey, nested)
         self._clear_non_binary(survey, validated_data)
+        if tracks:
+            self._content_saved(user, survey, before)
         return survey
+
+    def _request_user(self):
+        request = self.context.get('request')
+        return getattr(request, 'user', None)
+
+    @staticmethod
+    def _content_saved(user, survey: Survey, before: dict) -> None:
+        from flow.services import assign_auto_status
+        from survey.general_validation import group_contents
+        from survey.models import GeneralGroupResponse
+
+        after = group_contents(survey.pk)
+        changed = [pk for pk, content in after.items()
+                   if before.get(pk) != content]
+        for group_response in GeneralGroupResponse.objects.filter(
+                pk__in=changed).select_related('status'):
+            assign_auto_status(user, group_response)
+
+    def to_representation(self, instance: Survey) -> dict:
+        """Tras un guardado viaja el status de cada grupo de generales
+        (`general_group_statuses`): el guardado puede haber devuelto
+        alguno a la captura y el PATCH no trae el paquete."""
+        data = super().to_representation(instance)
+        view = self.context.get('view')
+        if getattr(view, 'action', None) in ('update', 'partial_update'):
+            data['general_group_statuses'] = dict(
+                instance.general_group_responses.values_list(
+                    'id', 'status_id'))
+        return data
 
     @transaction.atomic
     def create(self, validated_data: dict) -> Survey:

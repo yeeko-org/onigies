@@ -10,7 +10,7 @@ from flow.services import assign_auto_status, execute_transition
 from indicator.models import Axis
 from survey.models import AxisValue
 
-from .base import FlowSecurityTestCase
+from .base import FlowSecurityTestCase, add_completed_practice
 
 
 class InitialStatusWiringTests(FlowSecurityTestCase):
@@ -58,6 +58,7 @@ class SentAtPersistenceTests(FlowSecurityTestCase):
 
     def test_envio_persiste_sent_at_en_bd(self) -> None:
         self.assertIsNone(self.package_a.sent_at)
+        add_completed_practice(self.package_a)
         execute_transition(
             self.ies_a, self.package_a, self._status('bp_sent'))
 
@@ -66,6 +67,7 @@ class SentAtPersistenceTests(FlowSecurityTestCase):
         self.assertIsNotNone(from_db.sent_at)
 
     def test_reenvio_no_pisa_el_sent_at_original(self) -> None:
+        add_completed_practice(self.package_a)
         execute_transition(
             self.ies_a, self.package_a, self._status('bp_sent'))
         original = GoodPracticePackage.objects.get(

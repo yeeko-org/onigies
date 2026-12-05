@@ -10,28 +10,33 @@ pasan por rol, grafo ni regla de hijos.
 
 - Inicio: cualquier revisora, desde cualquier status del eje (salvo la
   fase misma), con motivo obligatorio. Mueve a `cp_final_ruling` el eje
-  y cada observable y grupo que no esté aprobado, resuelto por dictamen
-  o sin la medida. El motivo va como comentario aparte en el eje, para
-  que el cambio de status, fuera del grafo, no se lea en el timeline
-  como un cambio administrativo (`is_admin_event`). Correo a la IES.
+  y cada observable y grupo que no esté resuelto (público o terminal en
+  el catálogo: aprobado, resuelto por dictamen o sin la medida). El
+  motivo va en el evento del eje, marcado como acción de dominio
+  (`FlowEvent.kind`), y la fase lo protege (`comment_protected`): se
+  corrige, no se borra. Correo a la IES.
 - Reversión: solo administración, mientras el eje siga en la fase, con
   motivo. Lee los eventos que dejó el último inicio y devuelve cada
   objeto movido a su status anterior, también los ya resueltos dentro
-  de la fase. Los dictámenes se conservan (la IES no los ve fuera de
-  «Resuelto por dictamen»). Si el turno del eje vuelve a la IES, le
-  llega el correo de siempre.
+  de la fase. Los dictámenes se conservan (la IES los ve fuera de la
+  fase). Cada evento queda como cambio administrativo. Si el turno del
+  eje vuelve a la IES, le llega el correo de siempre.
 """
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 
 from answer.models import GroupResponse, ObservableResponse
-from flow.models import FlowEvent, Status
+from flow.models import KIND_ADMIN, KIND_DOMAIN, FlowEvent, Status
 from flow.services import record_status
 from flow.signals import transition_executed
 
 PHASE = 'cp_final_ruling'
-# Lo que el inicio no toca.
-RESOLVED_STATUSES = frozenset({'cp_approved', 'cp_ruled', 'cp_not_present'})
+
+
+def is_resolved(status: Status) -> bool:
+    """Lo que el inicio no toca: público (aprobado o resuelto por
+    dictamen) o terminal (sin la medida)."""
+    return status.is_public or status.role is None
 
 
 class FinalRulingError(ValueError):
@@ -69,21 +74,20 @@ def start_final_ruling(user, axis_value, comment: str) -> list[FlowEvent]:
     (el del eje primero). Lanza `FinalRulingError`."""
     from flow.notifications import schedule_ies_notification
 
-    # `status` es FK anulable: el lock va sin `select_related` (Postgres
-    # no bloquea el lado nulo de un outer join).
+    # Sin `select_related`: el FOR UPDATE también bloquearía la fila del
+    # status, que comparten todos los ejes.
     locked = type(axis_value).objects.select_for_update().get(
         pk=axis_value.pk)
     errors = start_errors(user, locked, comment)
     if errors:
         raise FinalRulingError(errors)
     phase = Status.objects.get(name=PHASE)
-    events = [record_status(user, locked, phase)]
-    FlowEvent.objects.create(
-        content_type=ContentType.objects.get_for_model(locked),
-        object_id=locked.pk, user=user, comment=comment.strip())
+    events = [record_status(
+        user, locked, phase, comment.strip(), KIND_DOMAIN)]
     for obj in _tree(locked):
-        if obj.status_id not in RESOLVED_STATUSES:
-            events.append(record_status(user, obj, phase))
+        if not is_resolved(obj.status):
+            events.append(record_status(
+                user, obj, phase, kind=KIND_DOMAIN))
     axis_value.status = locked.status
     schedule_ies_notification(user, locked, phase, comment.strip())
     return events
@@ -139,8 +143,7 @@ def _moved_children(axis_value, since) -> list[tuple]:
 def revert_final_ruling(user, axis_value, comment: str) -> list[FlowEvent]:
     """Deshace el último inicio de la fase en el eje. Devuelve los
     eventos creados. Lanza `FinalRulingError`."""
-    # `status` es FK anulable: el lock va sin `select_related` (Postgres
-    # no bloquea el lado nulo de un outer join).
+    # Sin `select_related`, como en el inicio.
     locked = type(axis_value).objects.select_for_update().get(
         pk=axis_value.pk)
     errors = revert_errors(user, locked, comment)
@@ -151,10 +154,12 @@ def revert_final_ruling(user, axis_value, comment: str) -> list[FlowEvent]:
     events = []
     for obj, previous in _moved_children(locked, start.created_at):
         if previous is not None and obj.status_id != previous.name:
-            events.append(record_status(user, obj, previous, comment))
+            events.append(record_status(
+                user, obj, previous, comment, KIND_ADMIN))
     from_status = locked.status
     target = start.from_status
-    events.insert(0, record_status(user, locked, target, comment))
+    events.insert(0, record_status(
+        user, locked, target, comment, KIND_ADMIN))
     axis_value.status = locked.status
     # Mismo aviso que una transición manual: correo si el turno del eje
     # vuelve a la IES (`flow.notifications._should_notify`).

@@ -5,17 +5,20 @@ Por qué una señal y no una vista/serializer: los participantes se crean
 por rutas dispares y sin una vista única de creación —creación eager en
 `Institution.save`, cascada en `GoodPractice.save`, y los endpoints de
 captura del cuestionario que aún no existen en el rewrite—. Una señal
-`post_save` es el único punto que cubre todas las rutas y garantiza el
+de guardado es el único punto que cubre todas las rutas y garantiza el
 invariante del que depende `validate_transition`: ningún participante
-queda con `status=NULL` (validate_transition rechaza objetos sin status).
+queda sin status (la columna es NOT NULL).
 
 El status inicial es el default del grupo (`is_default=True`) resuelto
 por el ContentType del objeto. No se crea `FlowEvent`: es el estado
 inicial, no una transición, y no hay persona usuaria que lo ejecute
 (mismo criterio que `Institution.save`, que fija `status_id` directo sin
-evento). La promoción al status `auto_on_first_save` (`cp_filling`) sí es
-una transición con persona usuaria: la ejecuta la vista de captura vía
-`assign_auto_status`, no esta señal.
+evento). El cambio de status al guardar contenido (`Status.on_save`, p.ej.
+`cp_filling`) sí lleva persona usuaria y evento: lo ejecuta la vista de
+captura vía `assign_auto_status`, no esta señal.
+
+Va en `pre_save` y no en `post_save`: con la columna NOT NULL, el INSERT
+sin status fallaría antes de que `post_save` pudiera completarlo.
 
 Aquí vive también el borrado del archivo físico de los adjuntos, por el
 mismo motivo de ruta única: ver `delete_attachment_file`.
@@ -24,7 +27,7 @@ import logging
 
 from django.apps import apps
 from django.contrib.contenttypes.models import ContentType
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete, pre_save
 from django.dispatch import Signal
 
 from flow.registry import is_flow_participant
@@ -44,22 +47,18 @@ transition_executed = Signal()
 status_recorded = Signal()
 
 
-def assign_default_status(sender, instance, created, **kwargs) -> None:
-    """Asigna el default del grupo al crear un participante sin status."""
-    if not created or instance.status_id is not None:
+def assign_default_status(sender, instance, **kwargs) -> None:
+    """Asigna el default del grupo a un participante que se guarda sin
+    status (en la práctica, al crearse)."""
+    if instance.status_id is not None:
         return
     from flow.models import Status
 
     ct = ContentType.objects.get_for_model(sender)
     default = Status.objects.filter(
         is_default=True, applicable_models=ct).first()
-    if default is None:
-        return
-    instance.status_id = default.name
-    # update_fields evita reescribir el resto; created ya es False en la
-    # reentrada de post_save, así que la guarda de arriba corta la
-    # recursión.
-    instance.save(update_fields=['status'])
+    if default is not None:
+        instance.status_id = default.name
 
 
 def delete_attachment_file(sender, instance, **kwargs) -> None:
@@ -91,7 +90,7 @@ def connect_flow_signals() -> None:
     for model in apps.get_models():
         if not is_flow_participant(model):
             continue
-        post_save.connect(
+        pre_save.connect(
             assign_default_status,
             sender=model,
             dispatch_uid=f'flow_default_status_{model._meta.label}',

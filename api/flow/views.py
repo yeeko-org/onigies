@@ -31,6 +31,7 @@ from flow.services import (
     execute_admin_transition, execute_transition, get_user_flow_role,
     is_admin_event)
 from flow.registry import is_flow_participant
+from flow.responses import errors_response
 from flow.permissions import (
     resolve_flow_root, round_started_at, user_can_act_on_flow_object,
     user_holds_root_turn)
@@ -95,11 +96,7 @@ class FlowTransitionView(FlowObjectMixin, APIView):
             event = execute_transition(
                 request.user, obj, target, comment or None)
         except ValueError as exc:
-            errors = exc.args[0]
-            return Response(
-                {'detail': errors[0] if len(errors) == 1 else errors},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return errors_response(exc.args[0])
 
         return Response(
             FlowEventSerializer(event, context={'request': request}).data,
@@ -133,11 +130,7 @@ class FlowAdminTransitionView(FlowObjectMixin, APIView):
             event = execute_admin_transition(
                 request.user, obj, target, comment)
         except ValueError as exc:
-            errors = exc.args[0]
-            return Response(
-                {'detail': errors[0] if len(errors) == 1 else errors},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return errors_response(exc.args[0])
 
         return Response(
             FlowEventSerializer(event, context={'request': request}).data,
@@ -177,10 +170,9 @@ class FlowEventView(FlowObjectMixin, APIView):
         # del motor: un hijo en un status de la revisión no se comenta
         # mientras la IES no haya enviado el paquete o el eje.
         if not user_holds_root_turn(request.user, obj):
-            return Response(
-                {'detail': 'No es tu turno para comentar en este objeto.'},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            return errors_response(
+                ['No es tu turno para comentar en este objeto.'],
+                status.HTTP_403_FORBIDDEN)
 
         serializer = CommentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -239,7 +231,10 @@ class FlowEventDetailView(FlowObjectMixin, APIView):
                 "pueden modificar.")
         started = round_started_at(
             resolve_flow_root(obj), get_user_flow_role(request.user))
-        if started is not None and event.created_at <= started:
+        # El evento que abre la ronda es parte de ella: cuando lo escribe
+        # el mismo lado (la revisión inicia la dictaminación final con el
+        # eje del lado de la IES), su motivo se sigue corrigiendo.
+        if started is not None and event.created_at < started:
             raise PermissionDenied(
                 "Ese comentario es de una ronda anterior; ya no se puede "
                 "modificar.")

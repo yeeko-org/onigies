@@ -4,8 +4,8 @@ Completitud de una buena práctica y calificación de sus criterios.
 Gemelo servidor de `nuxt/app/composables/good_practice_validation.js`:
 mismas reglas y mismos rótulos, para que la compuerta del navegador y la
 del motor no diverjan. Las nombra el catálogo de status por
-`entry_rules` (`practice_complete`, `features_rated`) y las resuelve
-`flow.entry_rules`.
+`entry_rules` (`practice_complete`, `features_rated` y, en el envío,
+`has_active_practice`) y las resuelve `flow.entry_rules`.
 """
 from django.utils import timezone
 
@@ -58,3 +58,19 @@ def unrated_feature_errors(practice) -> list[str]:
                .order_by('feature__order', 'feature__name'))
     return [f'Falta calificar el criterio: {fv.feature.name}'
             for fv in unrated]
+
+
+DISCARDED = 'bp_discarded'
+NO_ACTIVE_PRACTICE = (
+    'Para enviar a revisión hace falta al menos una buena práctica sin '
+    'descartar. Si no tienes buenas prácticas que reportar, responde '
+    '«No / No deseo responder».')
+
+
+def active_practice_errors(package) -> list[str]:
+    """Regla `has_active_practice` del envío: al menos una práctica que
+    no esté descartada; quien no tiene ninguna usa el «No» del paquete,
+    no un envío vacío."""
+    if package.good_practices.exclude(status_id=DISCARDED).exists():
+        return []
+    return [NO_ACTIVE_PRACTICE]

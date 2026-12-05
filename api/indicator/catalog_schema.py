@@ -54,6 +54,8 @@ class PrefetchObservableRowMixin:
 class AxisSchema(CatalogSchema):
     model = Axis
     level = "category_group"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     name = "Eje"                    # Meta.verbose_name es "Materia (Axis)"
     plural_name = "Ejes"
 
@@ -62,6 +64,8 @@ class AxisSchema(CatalogSchema):
 class ComponentSchema(CatalogSchema):
     model = Component
     level = "category_type"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     icon = "category"
     filterset_fields = ['axis']
     full_serializer_class = ComponentFullSerializer
@@ -71,6 +75,8 @@ class ComponentSchema(CatalogSchema):
 class ObservableSchema(CatalogSchema):
     model = Observable
     level = "category_subtype"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     name = "Observable"             # Meta.verbose_name trae sufijo largo
     plural_name = "Observables"
     icon = "visibility"
@@ -90,6 +96,8 @@ class ObservableSchema(CatalogSchema):
 class SectorSchema(CatalogSchema):
     model = Sector
     level = "category_subtype"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     name = "Sector Poblacional"
     plural_name = "Sectores Poblacionales"
     filter_group_key = "sectors"
@@ -102,6 +110,8 @@ class SectorSchema(CatalogSchema):
 class GeneralGroupSchema(CatalogSchema):
     model = GeneralGroup
     level = "category_type"
+    # Lo edita la revisión desde el dashboard (el default es admin).
+    permission = "editor"
     name = "Grupo de preguntas base"
     plural_name = "Preguntas base"
     full_serializer_class = GeneralGroupCatalogSerializer

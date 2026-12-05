@@ -29,7 +29,7 @@ class ObservableResponse(FlowParticipant, models.Model):
         'survey.AxisValue', on_delete=models.CASCADE,
         related_name='observable_responses')
     status = models.ForeignKey(
-        'flow.Status', on_delete=models.PROTECT, blank=True, null=True,
+        'flow.Status', on_delete=models.PROTECT, blank=True,
         related_name='+')
     init_answer = models.CharField(
         max_length=10, choices=INIT_ANSWER_CHOICES, blank=True, null=True,
@@ -81,7 +81,7 @@ class GroupResponse(FlowParticipant, models.Model):
         QuestionType, on_delete=models.PROTECT,
         related_name='group_responses')
     status = models.ForeignKey(
-        'flow.Status', on_delete=models.PROTECT, blank=True, null=True,
+        'flow.Status', on_delete=models.PROTECT, blank=True,
         related_name='+')
     value = models.DecimalField(
         max_digits=5, decimal_places=2, blank=True, null=True)
@@ -91,11 +91,12 @@ class GroupResponse(FlowParticipant, models.Model):
     def save(self, *args, **kwargs) -> None:
         """Un grupo aprobado no conserva dictámenes (adr-0031): «Aprobar»
         acepta lo declarado tal cual, llegue desde la dictaminación final,
-        desde un reajuste o por la válvula de admin. El motor guarda cada
-        cambio de status con un `save()` completo, así que esta es la
-        única puerta por la que pasa toda llegada a `cp_approved`."""
+        desde un reajuste o por la válvula de admin. El catálogo lo marca
+        (`Status.clears_rulings`). El motor guarda cada cambio de status
+        con un `save()` completo, así que esta es la única puerta por la
+        que pasa toda llegada a un status así."""
         super().save(*args, **kwargs)
-        if self.status_id == CP_APPROVED_STATUS:
+        if self.status.clears_rulings:
             from answer.rulings import clear_group_rulings
             clear_group_rulings(self)
 

@@ -21,20 +21,24 @@ from survey.cp_gate import capture_lock_errors
 NOT_PRESENT = 'cp_not_present'
 FILLING = 'cp_filling'
 
-# Un grupo en cualquiera de estos status ya pasó por la revisión o la
-# está esperando: negar la medida borraría ese trabajo de una vez.
-REVIEW_ACTIVE_STATUSES = frozenset({
-    'cp_need_changes', 'cp_in_adjustment', 'cp_adjusted', 'cp_approved',
-    'cp_partial', 'cp_partial_approved', 'cp_final_ruling', 'cp_ruled',
-})
-
-REVIEW_ACTIVE_MESSAGE = (
-    'No puedes indicar que no cuentas con la medida: {count} de sus '
-    'bloques ya están en revisión o revisados. Si necesitas cambiar la '
-    'respuesta, solicita un reajuste del eje.')
 NOT_IES_TURN_MESSAGE = (
     'El eje no está en turno de tu institución; no puedes cambiar la '
     'respuesta inicial ahora.')
+CLOSED_AXIS_MESSAGE = (
+    'El eje ya está cerrado (aprobado o resuelto por dictamen): la '
+    'respuesta inicial ya no se cambia. Si necesitas corregir un bloque '
+    'de preguntas, solicita su reajuste desde el bloque.')
+
+
+def review_active_message(count: int) -> str:
+    """Por qué no se puede negar la medida con bloques ya revisados."""
+    blocks = ('uno de sus bloques de preguntas ya pasó' if count == 1
+              else f'{count} de sus bloques de preguntas ya pasaron')
+    return (
+        f'No puedes indicar que no cuentas con la medida: {blocks} por la '
+        'revisión. Lo revisado se corrige bloque por bloque: mientras el '
+        'eje esté en ajustes, retoma el bloque; con el eje cerrado, '
+        'solicita su reajuste.')
 
 
 class InitValueError(ValueError):
@@ -53,15 +57,19 @@ def init_value_errors(user, observable_response,
     if errors:
         return errors
     axis_status = observable_response.axis_value.status
-    if axis_status is None or axis_status.role != 'ies':
+    if axis_status.role != 'ies':
         return [NOT_IES_TURN_MESSAGE]
+    # «Sin la medida» es definitivo una vez cerrado el eje: el cierre ya
+    # contó ese cero.
+    if axis_status.is_public:
+        return [CLOSED_AXIS_MESSAGE]
     if answer == INIT_NO and observable_response.init_answer != INIT_NO:
         # Los grupos sin captura nacen en cp_approved: no son revisión.
         count = observable_response.statuses.filter(
-            status_id__in=REVIEW_ACTIVE_STATUSES,
+            status__review_started=True,
             question_type__model_response__isnull=False).count()
         if count:
-            return [REVIEW_ACTIVE_MESSAGE.format(count=count)]
+            return [review_active_message(count)]
     return []
 
 
@@ -77,11 +85,12 @@ def set_init_value(user, observable_response,
     - Salir del «No» (a «Sí», «Parcialmente» o nulo): de vuelta a
       `cp_filling`, salvo los grupos sin captura, que regresan a
       `cp_approved`.
-    - «Sí» o «Parcialmente» por primera vez: el observable arranca la
-      captura (`assign_auto_status`, que sube al eje).
+    - Cualquier otro cambio es un guardado de contenido del observable:
+      `assign_auto_status` aplica el `on_save` del catálogo al observable
+      y a sus ancestros (el primer «Sí» arranca la captura; un observable
+      completado vuelve a «En llenado»).
 
-    El eje solo se promueve desde su reposo (`cp_pre_start`): un eje en
-    corrección no cambia de status por esta vía.
+    La misma respuesta otra vez no mueve nada.
     Devuelve los FlowEvent generados. Lanza `InitValueError`.
     """
     errors = init_value_errors(user, observable_response, answer)
@@ -89,25 +98,25 @@ def set_init_value(user, observable_response,
         raise InitValueError(errors)
 
     previous = observable_response.init_answer
+    if answer == previous:
+        return []
     observable_response.init_answer = answer
     observable_response.save(update_fields=['init_answer'])
     events: list = []
 
     if answer == INIT_NO:
-        if previous != INIT_NO:
+        events += assign_status_tree(
+            user, observable_response, Status.objects.get(name=NOT_PRESENT))
+        # El eje también recibe el guardado (p.ej. su primer «No»).
+        event = assign_auto_status(user, observable_response.axis_value)
+    else:
+        if previous == INIT_NO:
             events += assign_status_tree(
                 user, observable_response,
-                Status.objects.get(name=NOT_PRESENT))
-    elif previous == INIT_NO:
-        events += assign_status_tree(
-            user, observable_response, Status.objects.get(name=FILLING))
-        events += _approve_groups_without_capture(user, observable_response)
-    elif answer is not None:
+                Status.objects.get(name=FILLING))
+            events += _approve_groups_without_capture(
+                user, observable_response)
         event = assign_auto_status(user, observable_response)
-        if event is not None:
-            events.append(event)
-
-    event = assign_auto_status(user, observable_response.axis_value)
     if event is not None:
         events.append(event)
     return events

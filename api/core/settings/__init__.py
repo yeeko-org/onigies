@@ -216,7 +216,9 @@ PS_SCHEMA = {
         "any": "rest_framework.permissions.AllowAny",
     },
     "DEFAULT_CATALOG_BASE": "generic",
-    "DEFAULT_CATALOG_PERMISSION": "editor",
+    # Un catálogo nuevo nace de solo lectura para la revisión; el que ella
+    # edita lo declara en su schema (`permission = "editor"`).
+    "DEFAULT_CATALOG_PERMISSION": "admin",
 }
 
 

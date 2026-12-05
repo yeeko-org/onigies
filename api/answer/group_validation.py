@@ -57,12 +57,14 @@ def gen_values(rows) -> dict:
     }
 
 
-def _gen_values(survey) -> dict:
+def survey_gen_values(survey) -> dict:
+    """`gen_values` de todas las respuestas generales del survey."""
     return gen_values(
         survey.question_responses.select_related('general_question'))
 
 
-def _short(text: str, limit: int = 80) -> str:
+def short_text(text: str, limit: int = 80) -> str:
+    """El texto en una línea, recortado a `limit` con «…»."""
     text = ' '.join((text or '').split())
     return text if len(text) <= limit else text[:limit - 1] + '…'
 
@@ -74,7 +76,7 @@ def _a_issues(group, observable, result: Completion) -> None:
     for question in observable.aquestion_set.all():
         if question.id not in answered:
             result.errors.append(
-                f'Falta responder: {_short(question.text)}')
+                f'Falta responder: {short_text(question.text)}')
 
 
 def _count_within(value, name, label, gen: dict, what: str,
@@ -131,9 +133,10 @@ def _plan_issues(group, observable, gen: dict, result: Completion) -> None:
             declared = gen.get(gen_name)
             if declared is None or declared[0] is None:
                 if not (declared and declared[1]):
+                    text = short_text(question.text)
                     result.warnings.append(
                         f'Información base no declara planes de {label}; '
-                        f'no se exige ese nivel en «{_short(question.text)}».')
+                        f'no se exige ese nivel en «{text}».')
                 continue
             if declared[1]:
                 continue
@@ -141,12 +144,12 @@ def _plan_issues(group, observable, gen: dict, result: Completion) -> None:
             if value is None:
                 result.errors.append(
                     f'Falta el conteo de {label} en: '
-                    f'{_short(question.text)}')
+                    f'{short_text(question.text)}')
             elif value > declared[0]:
                 result.errors.append(
                     f'El conteo de {label} ({value}) rebasa los planes '
                     f'declarados en información base ({declared[0]}) en: '
-                    f'{_short(question.text)}')
+                    f'{short_text(question.text)}')
 
 
 def _special_issues(group, observable, result: Completion) -> None:
@@ -156,15 +159,16 @@ def _special_issues(group, observable, result: Completion) -> None:
         total = getattr(response, 'total', None)
         complying = getattr(response, 'complying', None)
         if total is None:
-            result.errors.append(f'Falta el total en: {_short(question.text)}')
+            result.errors.append(
+                f'Falta el total en: {short_text(question.text)}')
         if complying is None:
             result.errors.append(
-                f'Falta cuántos cumplen en: {_short(question.text)}')
+                f'Falta cuántos cumplen en: {short_text(question.text)}')
         if (total is not None and complying is not None
                 and complying > total):
             result.errors.append(
                 f'Los que cumplen ({complying}) rebasan el total ({total}) '
-                f'en: {_short(question.text)}')
+                f'en: {short_text(question.text)}')
 
 
 def group_completion(group_response, gen: dict | None = None) -> Completion:
@@ -180,7 +184,7 @@ def group_completion(group_response, gen: dict | None = None) -> Completion:
     type_name = group_response.question_type_id
 
     def gen_or_query() -> dict:
-        return gen if gen is not None else _gen_values(
+        return gen if gen is not None else survey_gen_values(
             observable_response.survey)
 
     if type_name == 'a_questions':

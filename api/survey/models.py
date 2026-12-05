@@ -58,11 +58,20 @@ class Survey(models.Model):
 CP_SEND_STATUSES = ('cp_sent', 'cp_resent')
 
 
+AXIS_NOT_SENT_MESSAGE = (
+    'El eje aún no se ha enviado a revisión; la revisión podrá actuar '
+    'sobre esta respuesta cuando la institución lo envíe.')
+AXIS_RETURNED_MESSAGE = (
+    'El eje está en ajustes de la institución; la revisión podrá actuar '
+    'sobre esta respuesta cuando la institución lo reenvíe.')
+AXIS_CLOSED_MESSAGE = (
+    'El eje está cerrado (aprobado o resuelto por dictamen); la revisión '
+    'vuelve a actuar sobre esta respuesta solo si la institución '
+    'solicita un reajuste.')
+
+
 class AxisValue(FlowParticipant, models.Model):
     # Motivos de `flow.permissions.root_turn_errors` para sus descendientes.
-    root_not_sent_message = (
-        'El eje aún no se ha enviado a revisión; la revisión podrá actuar '
-        'sobre esta respuesta cuando la institución lo envíe.')
     root_in_review_message = (
         'El eje está en turno de la revisión; podrás actuar sobre esta '
         'respuesta cuando la revisión te lo devuelva.')
@@ -74,10 +83,21 @@ class AxisValue(FlowParticipant, models.Model):
     value = models.DecimalField(
         max_digits=5, decimal_places=2, blank=True, null=True)
     status = models.ForeignKey(
-        'flow.Status', on_delete=models.PROTECT, blank=True, null=True,
+        'flow.Status', on_delete=models.PROTECT, blank=True,
         related_name='+')
     flow_events = GenericRelation('flow.FlowEvent')
     flow_attachments = GenericRelation('flow.Attachment')
+
+    @property
+    def root_not_sent_message(self) -> str:
+        """Por qué la revisión espera con el eje del lado de la IES: aún
+        sin enviar, devuelto con ajustes o ya cerrado (banderas del
+        catálogo)."""
+        if self.status.is_public:
+            return AXIS_CLOSED_MESSAGE
+        if self.status.review_started:
+            return AXIS_RETURNED_MESSAGE
+        return AXIS_NOT_SENT_MESSAGE
 
     def validate_flow_transition(self, user, target) -> list[str]:
         """Gancho del motor: la IES no transiciona el eje mientras la
@@ -218,7 +238,7 @@ class GeneralPackage(FlowParticipant, models.Model):
     survey = models.OneToOneField(
         Survey, on_delete=models.CASCADE, related_name='general_package')
     status = models.ForeignKey(
-        'flow.Status', on_delete=models.PROTECT, blank=True, null=True,
+        'flow.Status', on_delete=models.PROTECT, blank=True,
         related_name='+')
     sent_at = models.DateTimeField(blank=True, null=True)
     flow_events = GenericRelation('flow.FlowEvent')
@@ -268,7 +288,7 @@ class GeneralGroupResponse(FlowParticipant, models.Model):
         GeneralGroup, on_delete=models.CASCADE,
         related_name='general_group_responses')
     status = models.ForeignKey(
-        'flow.Status', on_delete=models.PROTECT, blank=True, null=True,
+        'flow.Status', on_delete=models.PROTECT, blank=True,
         related_name='+')
     flow_events = GenericRelation('flow.FlowEvent')
     flow_attachments = GenericRelation('flow.Attachment')

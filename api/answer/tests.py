@@ -317,11 +317,13 @@ class InitValueTests(CpCatalogTestCase):
 
     def test_no_blocked_when_a_group_is_under_review(self):
         for name in ('cp_need_changes', 'cp_in_adjustment', 'cp_adjusted',
-                     'cp_approved', 'cp_partial', 'cp_partial_approved'):
+                     'cp_approved', 'cp_partial', 'cp_partial_approved',
+                     'cp_voluntary_readjust'):
             force(self.group_b, name)
             with self.assertRaises(InitValueError) as ctx:
                 set_init_value(self.ies_a, self.obs_response, 'no')
-            self.assertIn('en revisión', ctx.exception.args[0][0])
+            self.assertIn('uno de sus bloques de preguntas ya pasó',
+                          ctx.exception.args[0][0])
         force(self.group_b, 'cp_completed')
         set_init_value(self.ies_a, self.obs_response, 'no')
         self.obs_response.refresh_from_db()
@@ -715,7 +717,7 @@ class CaptureApiTests(CpCatalogTestCase):
         response = self.client.patch(
             self.group_url(self.group_b), {'b_responses': []}, format='json')
         self.assertEqual(response.status_code, 403)
-        self.assertEqual(response.json()['code'], 'reviewer_read_only')
+        self.assertEqual(response.json()['code'], 'not_editable')
         response = self.client.patch(
             reverse('observable_response-detail', args=[self.obs_response.pk]),
             {'value': True}, format='json')

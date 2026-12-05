@@ -15,6 +15,9 @@ import { runEntryRules } from '~/composables/flowRules.js'
  * `options.root` (valor, ref o getter): la raíz del flujo cuando `record` es
  * un descendiente; con ella se pre-bloquea a quien no tenga el turno de la
  * raíz, en los dos sentidos (`flowStore.getRootNotInTurn`).
+ * `options.confirmWarnings(t)` → string[]: avisos de dominio que el diálogo
+ * de la transición muestra antes de confirmar (p. ej. que «Aprobar» borra el
+ * dictamen); con alguno, la transición siempre pasa por el diálogo.
  */
 export function useFlowActions(record, appLabel, modelName, options = {}) {
   const dashStore = useDashboardStore()
@@ -32,6 +35,7 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
     modelName: toValue(modelName),
     root: options.root ? toValue(options.root) : record.value,
     children: flowStore.childrenOf(record.value, toValue(modelName)),
+    statusOf: flowStore.getStatus,
   })
   const entryRules = (t) => runEntryRules(
     t.entry_rules, record.value, ruleContext())
@@ -58,6 +62,8 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
   const actionDialog = ref(false)
   const pendingTransition = ref(null)
   const comment = ref('')
+  const warningsOf = (t) => (t ? options.confirmWarnings?.(t) || [] : [])
+  const pendingWarnings = computed(() => warningsOf(pendingTransition.value))
 
   const blockedDialog = ref(false)
   const blockedTitle = ref('')
@@ -95,9 +101,10 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
       block(`Aún no puedes pasar a "${verb}"`, childMissing)
       return null
     }
-    // Un solo diálogo cubre confirmación y/o comentario (opcional u
+    // Un solo diálogo cubre confirmación, avisos y/o comentario (opcional u
     // obligatorio); solo la transición sin nada se ejecuta directo.
-    if (t.requires_confirmation || t.comment_type !== 'none') {
+    if (t.requires_confirmation || t.comment_type !== 'none'
+      || warningsOf(t).length) {
       pendingTransition.value = t
       comment.value = ''
       actionDialog.value = true
@@ -141,7 +148,7 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
   return {
     root, afterTransition,
     sending, transitions, hasActions, currentStatus, events,
-    actionDialog, pendingTransition, comment,
+    actionDialog, pendingTransition, comment, pendingWarnings,
     blockedDialog, blockedTitle, blockedReasons, block,
     onSelect, runTransition, confirmAction, closeDialog,
   }

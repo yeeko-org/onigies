@@ -122,28 +122,75 @@ def _load_survey(survey_id: int):
             .get(pk=survey_id))
 
 
+POPULATION_GROUP = 'poblaciones'
+AUTHORITY_GROUP = 'autoridades'
+
+
+def _captured_sectors() -> list:
+    from indicator.models import Sector
+
+    return list(Sector.objects.filter(
+        Q(is_main=True) | Q(is_standard_extra=True) | Q(is_authority=True)))
+
+
+def _group_sectors(name: str, sectors: list) -> list | None:
+    """Sectores que captura el grupo; None si es de preguntas escalares."""
+    if name == POPULATION_GROUP:
+        return [s for s in sectors if s.is_main or s.is_standard_extra]
+    if name == AUTHORITY_GROUP:
+        return [s for s in sectors if s.is_authority]
+    return None
+
+
+def group_contents(survey_id: int) -> dict[int, tuple]:
+    """{id de GeneralGroupResponse: foto de su contenido}, para saber qué
+    grupos cambió un guardado de la sección (que siempre es del Survey
+    completo). Los grupos de población incluyen la pregunta previa de la
+    categoría no binaria, que decide qué conteos se piden."""
+    from survey.models import GeneralGroupResponse
+
+    survey = _load_survey(survey_id)
+    sectors = _captured_sectors()
+    rows = {
+        row.sector_id: (row.is_present, row.no_apply, row.name,
+                        row.number_women, row.number_men,
+                        row.number_non_binary)
+        for row in survey.population_quantities.all()}
+    responses = {
+        row.general_question_id: (row.no_apply, row.value_integer,
+                                  row.value_boolean)
+        for row in survey.question_responses.all()}
+    groups = (GeneralGroupResponse.objects.filter(survey_id=survey_id)
+              .select_related('general_group')
+              .prefetch_related('general_group__questions'))
+    contents = {}
+    for group_response in groups:
+        group = group_response.general_group
+        own = _group_sectors(group.name, sectors)
+        if own is not None:
+            contents[group_response.pk] = (
+                survey.measures_non_binary,
+                tuple(rows.get(sector.id) for sector in own))
+        else:
+            contents[group_response.pk] = tuple(
+                responses.get(question.id)
+                for question in group.questions.all())
+    return contents
+
+
 def group_completion_issues(group_response) -> list[str]:
     """Qué le falta responder al grupo para poder darse por completado.
 
     Lista vacía = el grupo puede marcarse como completado.
     """
-    from indicator.models import Sector
-
     survey = _load_survey(group_response.survey_id)
     rows = {row.sector_id: row for row in survey.population_quantities.all()}
     group = group_response.general_group
-    name = group.name
-
-    if name in ('poblaciones', 'autoridades'):
-        sectors = list(Sector.objects.filter(
-            Q(is_main=True) | Q(is_standard_extra=True)
-            | Q(is_authority=True)))
-        if name == 'poblaciones':
-            population = [s for s in sectors
-                          if s.is_main or s.is_standard_extra]
-            return _population_issues(survey, rows, population)
-        authorities = [s for s in sectors if s.is_authority]
-        return _authority_issues(survey, rows, authorities)
+    own = _group_sectors(group.name, _captured_sectors())
+    if group.name == POPULATION_GROUP:
+        return _population_issues(survey, rows, own)
+    if group.name == AUTHORITY_GROUP:
+        return _authority_issues(survey, rows, own)
 
     responses = {response.general_question_id: response
                  for response in survey.question_responses.all()}

@@ -33,7 +33,6 @@ import { useQuestionTypes } from '~/composables/useQuestionTypes.js'
 import { useCpRulings } from '~/composables/useCpRulings.js'
 import {
   CP_TYPES, buildDraft, buildGroupPayload, saveThenTransition,
-  transitionDoneBySave,
 } from '~/utils/cp_capture.js'
 import FlowStatusChip from '~/components/dashboard/flow/FlowStatusChip.vue'
 import FlowStatusActions from
@@ -161,9 +160,16 @@ async function save() {
 
 // El kernel del grupo; toda transición con cambios pendientes guarda
 // antes, para que la compuerta del backend evalúe lo que la IES ve.
+// Un status que borra el dictamen (`clears_rulings`, «Aprobar») avisa antes
+// de confirmar si el grupo guarda alguno: lo que se pierde no se recupera.
+const RULINGS_LOST = 'Este bloque tiene valores finales (dictamen) distintos '
+  + 'a lo declarado. Al aprobarlo se borran y queda lo que declaró la '
+  + 'institución.'
 const kernel = useFlowActions(group, 'answer', 'groupresponse', {
   root: () => props.axis,
   onTransitioned: (ev) => emit('transitioned', ev),
+  confirmWarnings: (t) => (t.clears_rulings && group.value.ruling?.has_rulings
+    ? [RULINGS_LOST] : []),
 })
 // Guardar y luego transicionar, como los split-buttons de gen y bp; si el
 // guardado falla, el status no se mueve.
@@ -186,15 +192,6 @@ async function saveAndTransition(t) {
 }
 const actions = { ...kernel, onSelect: saveAndTransition }
 const { transitions, hasActions, currentStatus, sending } = kernel
-
-// En «Por iniciar» el guardado ya pasa el grupo a «En llenado»: esa
-// transición sale del menú y el guardado principal lo dice.
-const doneBySave = computed(
-  () => transitionDoneBySave(currentStatus.value, transitions.value))
-const saveTransitions = computed(() => transitions.value
-  .filter((t) => t.name !== doneBySave.value?.name))
-const saveLabel = computed(() => doneBySave.value
-  ? `Guardar y pasar a ${doneBySave.value.public_name}` : '')
 
 // La IES transiciona desde el split-button mientras edita; fuera de la
 // edición (pospuesto, aprobado) le quedan transiciones sin nada que
@@ -357,9 +354,8 @@ const baseLink = computed(() => ({
         class="d-flex justify-end mt-4"
       >
         <FlowSaveMenu
-          :transitions="saveTransitions"
+          :transitions="transitions"
           :current-status="currentStatus"
-          :save-label="saveLabel"
           :loading="saving || sending"
           :disabled="hasInvalid"
           :save-disabled="!dirty"

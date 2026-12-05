@@ -6,6 +6,17 @@ from flow.seed import seed_flow
 from ies.models import Institution, Period, User
 
 
+def add_completed_practice(package):
+    """Una práctica ya completada en `package`: el envío exige al menos
+    una que no esté descartada (`has_active_practice`)."""
+    from example.models import GoodPractice
+
+    practice = GoodPractice.objects.create(package=package, name='Práctica')
+    GoodPractice.objects.filter(pk=practice.pk).update(
+        status_id='bp_completed')
+    return practice
+
+
 class FlowSecurityTestCase(APITestCase):
     """Base: siembra el catálogo y crea dos IES con sus paquetes."""
 

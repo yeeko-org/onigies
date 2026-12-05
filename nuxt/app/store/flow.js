@@ -170,17 +170,12 @@ export const useFlowStore = defineStore('flow', () => {
   }
 
   /**
-   * Un evento es un cambio administrativo (adr-0023) si su destino no está
-   * entre los siguientes legales del origen y trae comentario. El
-   * comentario descarta los cambios de dominio que el motor escribe fuera
-   * del grafo sin texto (respuesta inicial de un observable, cascada del
-   * descarte de bp). Es una derivación: no hay bandera en el evento.
+   * Un evento es un cambio administrativo (adr-0023) cuando lo escribió la
+   * válvula de admin o una reversión de administración: lo dice su `kind`
+   * (espejo de `flow.services.is_admin_event`).
    */
   function isAdminEvent(ev) {
-    if (!ev?.to_status || !ev.from_status || !ev.comment) return false
-    const from = byName.value[ev.from_status]
-    if (!from) return false
-    return !(from.next_statuses || []).includes(ev.to_status)
+    return ev?.kind === 'admin'
   }
 
   /**
@@ -221,7 +216,9 @@ export const useFlowStore = defineStore('flow', () => {
     // Una raíz sin `flow_events` no deja ver la ronda: se queda la regla de
     // turno y lado, y el backend responde 403 si el comentario es viejo.
     if (start == null) return true
-    return Date.parse(ev.created_at) > start
+    // El evento que abre la ronda es parte de ella (el motivo con que la
+    // revisión inicia la dictaminación final con el eje en turno de la IES).
+    return Date.parse(ev.created_at) >= start
   }
 
   /**
@@ -229,10 +226,10 @@ export const useFlowStore = defineStore('flow', () => {
    * establece (destinos de las transiciones que salen de status de rol
    * reviewer) más los status de rol reviewer, para devolverle el turno;
    * aplicables al modelo y ordenados por prioridad. Se restan el actual y
-   * sus `next_statuses`: un destino legal hecho por la válvula quedaría en
-   * el timeline como transición normal (isAdminEvent no lo marcaría), así
-   * que esos van por el menú de estatus. El conjunto lo calcula el backend
-   * (`admin_targets` en cada status del catálogo); aquí solo se filtra.
+   * sus `next_statuses`: un destino legal va por el menú de estatus, que
+   * exige el rol y las entry_rules que la válvula salta. El conjunto lo
+   * calcula el backend (`admin_targets` en cada status del catálogo); aquí
+   * solo se filtra.
    */
   function getAdminTargets(currentName, appLabel, modelName) {
     const current = byName.value[currentName]

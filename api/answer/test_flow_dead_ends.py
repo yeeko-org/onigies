@@ -18,8 +18,8 @@ from answer.flow_rules import AXIS_HAS_RULED
 from answer.models import (
     AResponse, GroupResponse, ObservableResponse, SpecialResponse)
 from answer.services import (
-    CLOSED_AXIS_MESSAGE, OBSERVABLE_REVIEWED_MESSAGE, InitValueError,
-    set_init_value)
+    CLOSED_AXIS_MESSAGE, OBSERVABLE_REVIEWED_MESSAGE,
+    PRELIMINARY_PENDING_MESSAGE, InitValueError, set_init_value)
 from flow.models import Status
 from flow.permissions import user_can_edit_flow_content
 from flow.seed import seed_flow
@@ -370,6 +370,23 @@ class AuditRun2Tests(DeadEndTestCase):
         self.assertEqual(ctx.exception.args[0], [OBSERVABLE_REVIEWED_MESSAGE])
         self.o2.refresh_from_db()
         self.assertEqual(self.o2.status_id, 'cp_partial_approved')
+
+    def test_no_with_a_pending_preliminary_request(self):
+        """Tercera corrida: con la revisión preliminar pedida y el eje aún
+        sin revisar, el «No» se rechaza con su propio texto (cancelar la
+        solicitud), no con el de lo ya revisado; editar un bloque la
+        cancela y entonces el «No» pasa."""
+        self.preliminary_o1()
+        self.assertEqual(self.axis.status_id, 'cp_filling')
+        with self.assertRaises(InitValueError) as ctx:
+            set_init_value(self.ies, self.o1, 'no')
+        self.assertEqual(ctx.exception.args[0],
+                         [PRELIMINARY_PENDING_MESSAGE])
+        self.patch_a(self.ga, self.aq1, self.no)
+        self.assertEqual(self.o1.status_id, 'cp_filling')
+        set_init_value(self.ies, self.o1, 'no')
+        self.o1.refresh_from_db()
+        self.assertEqual(self.o1.status_id, 'cp_not_present')
 
     def test_ruled_group_shows_its_rulings_after_a_readjust(self):
         """Punto 4: lo formalizado sigue visible para la IES fuera de la

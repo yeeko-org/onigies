@@ -36,6 +36,11 @@ OBSERVABLE_REVIEWED_MESSAGE = (
     'bloque: mientras el eje esté en ajustes, retoma el bloque; con el eje '
     'cerrado, solicita su reajuste.')
 
+PRELIMINARY_PENDING_MESSAGE = (
+    'No puedes indicar que no cuentas con la medida mientras el '
+    'observable espera su revisión preliminar. Primero cancela la '
+    'solicitud modificando uno de sus bloques de preguntas.')
+
 
 def review_active_message(count: int) -> str:
     """Por qué no se puede negar la medida con bloques ya revisados."""
@@ -80,7 +85,14 @@ def init_value_errors(user, observable_response,
         # El status del observable también lleva la revisión: un bloque
         # que pasó por ella y se volvió a marcar «Completado» ya no la
         # muestra, pero su observable sí (p. ej. «Preliminar aprobado»).
-        if observable_response.status.review_started:
+        own_status = observable_response.status
+        if own_status.review_started:
+            # Una solicitud que espera a la revisión y que se cancela al
+            # guardar (su `on_save` sale de la revisión) no se corrige
+            # bloque por bloque: basta con retirarla.
+            on_save = own_status.on_save
+            if on_save is not None and not on_save.review_started:
+                return [PRELIMINARY_PENDING_MESSAGE]
             return [OBSERVABLE_REVIEWED_MESSAGE]
     return []
 

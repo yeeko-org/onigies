@@ -1,6 +1,7 @@
 from django.urls import reverse
 from django.utils import timezone
 
+from example.good_practice_validation import NO_ACTIVE_PRACTICE
 from example.models import (
     PACKAGE_NOT_SENT_MESSAGE, Feature, FeatureGoodPractice, FeatureOption,
     GoodPractice, GoodPracticePackage)
@@ -553,4 +554,59 @@ class EntryRulesServerTests(FlowSecurityTestCase):
         self.assertEqual(response.status_code, 400)
         practice.refresh_from_db()
         self.assertEqual(practice.status_id, 'bp_draft')
+
+    def post_transition(self, model_name, obj, target):
+        self.client.force_authenticate(self.ies_a)
+        url = reverse('flow-transitions', args=['example', model_name, obj.pk])
+        return self.client.post(url, {'target_status': target})
+
+    def test_status_of_the_other_level_answers_400(self):
+        """Pedir a mano un status del otro nivel (paquete ↔ práctica) da
+        el 400 de «no aplica»: la regla de entrada del destino no corre
+        sobre un modelo que no es el suyo."""
+        practice = self.practice()
+        cases = (
+            ('goodpracticepackage', 'bp_draft', 'bp_completed'),
+            ('goodpracticepackage', 'bp_need_changes', 'bp_adjusted'),
+            ('goodpractice', 'bp_draft', 'bp_sent'),
+            ('goodpractice', 'bp_need_changes', 'bp_resent'),
+        )
+        for model_name, origin, target in cases:
+            with self.subTest(model=model_name, target=target):
+                obj = (self.package_a if model_name == 'goodpracticepackage'
+                       else practice)
+                type(obj).objects.filter(pk=obj.pk).update(status_id=origin)
+                obj.refresh_from_db()
+                response = self.post_transition(model_name, obj, target)
+                self.assertEqual(response.status_code, 400)
+                public_name = Status.objects.get(name=target).public_name
+                self.assertIn(
+                    f"'{public_name}' no aplica a este tipo de objeto.",
+                    str(response.content.decode()))
+
+    def test_package_without_live_practice_is_not_sent(self):
+        """`has_active_practice`: ni el envío ni el reenvío pasan con
+        todas las prácticas descartadas; con una viva, sí."""
+        practice = self.practice(status_id='bp_discarded')
+        for origin, target in (('bp_draft', 'bp_sent'),
+                               ('bp_need_changes', 'bp_resent')):
+            with self.subTest(target=target):
+                GoodPracticePackage.objects.filter(
+                    pk=self.package_a.pk).update(status_id=origin)
+                self.package_a.refresh_from_db()
+                status = Status.objects.get(name=target)
+                self.assertEqual(
+                    validate_transition(self.ies_a, self.package_a, status),
+                    [NO_ACTIVE_PRACTICE])
+                response = self.post_transition(
+                    'goodpracticepackage', self.package_a, target)
+                self.assertEqual(response.status_code, 400)
+        GoodPractice.objects.filter(pk=practice.pk).update(
+            status_id='bp_completed')
+        GoodPracticePackage.objects.filter(pk=self.package_a.pk).update(
+            status_id='bp_draft')
+        self.package_a.refresh_from_db()
+        self.assertEqual(validate_transition(
+            self.ies_a, self.package_a, Status.objects.get(name='bp_sent')),
+            [])
 

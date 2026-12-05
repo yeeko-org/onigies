@@ -31,7 +31,7 @@ The cp equivalent does not follow this layout: one component tree serves both au
 
 ## IES surface
 
-`GoodPracticeList` owns the IES-only question `has_good_practices` (orthogonal to the flow; `discard`/`reopen`: `flow` → frontend), a grid of cards whose click opens `GoodPracticeEditSimple` in a `v-dialog`, and «Enviar a revisión», which the motor blocks until every práctica is `bp_completed`. The IES list re-fetches after changes.
+`GoodPracticeList` owns the IES-only question `has_good_practices` (orthogonal to the flow; `discard`/`reopen`: `flow` → frontend), a grid of cards whose click opens `GoodPracticeEditSimple` in a `v-dialog`, and «Enviar a revisión», which the motor blocks until every práctica is `bp_completed` or discarded and at least one is not discarded. A real change to a completed or adjusted práctica or to its criteria sends it back to capture (the status's `on_save`; the write returns the new status and the criterion payload carries `practice_status`), so it must be marked again. The IES list re-fetches after changes.
 
 ## Reviewer surface
 

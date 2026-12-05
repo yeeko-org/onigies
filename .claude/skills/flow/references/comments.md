@@ -15,15 +15,15 @@ One check for the three writes — post, edit, delete — `user_holds_root_turn(
 Edit and delete also require:
 
 - the event on the requester's **side** (`get_user_flow_role(event.user)` equals the requester's), never its author: any reviewer fixes any reviewer comment, any user of the institution any IES comment;
-- the event in the **current round**: created after the root last entered the requester's side, `round_started_at(root, role)` (`api/flow/permissions.py`) — the latest event on the root whose `to_status` has that role and whose `from_status` did not. Moves within one side (`cp_filling` propagated onto the axis, `cp_sent` → `cp_in_review`) do not open a round; a root that never changed side is in its first round, where everything on the side counts. What earlier rounds left is frozen once the counterpart has had it: 403 «Ese comentario es de una ronda anterior; ya no se puede modificar.».
+- the event in the **current round**: created at or after the moment the root last entered the requester's side (the event that opens the round belongs to it), `round_started_at(root, role)` (`api/flow/permissions.py`) — the latest event on the root whose `to_status` has that role and whose `from_status` did not. Moves within one side (`cp_filling` propagated onto the axis, `cp_sent` → `cp_in_review`) do not open a round; a root that never changed side is in its first round, where everything on the side counts. What earlier rounds left is frozen once the counterpart has had it: 403 «Ese comentario es de una ronda anterior; ya no se puede modificar.».
 
 Endpoints (`/flow/{app}/{model}/{pk}/…`):
 
 - `POST events/` `{ comment }` (min 1 char) → 201 with the event; 403 outside the root turn.
 - `PATCH events/<event_pk>/` `{ comment }` → 200 with the event; 403 on an admin change's reason unless `is_admin`.
-- `DELETE events/<event_pk>/` → **204 and the row is gone** for a pure comment; **200 with the blanked event** for a transition's comment — the status change stays in the log. 404 when the event carries no comment.
+- `DELETE events/<event_pk>/` → **204 and the row is gone** for a pure comment; **200 with the blanked event** for a transition's comment — the status change stays in the log; 403 on a protected comment (below). 404 when the event carries no comment.
 
-The reason of an admin change ([admin-override.md](admin-override.md)) is a transition comment: only an `is_admin` account edits it, and its `DELETE` is a 403 for everyone (`flow.services.is_admin_event`) and the frontend hides the trash, so the timeline mark survives (deleting it would turn the event into an unlabeled off-graph write).
+The reason of an admin change ([admin-override.md](admin-override.md)) is a transition comment: only an `is_admin` account edits it, and its `DELETE` is a 403 for everyone (`flow.services.is_admin_event`). The comment of a transition into a `comment_protected` status (the reason that starts the cp final ruling, the «Resuelto por dictamen» comment) is likewise corrected, never deleted. The frontend hides the trash in both cases.
 
 ## The criterion note and the calificación (bp)
 

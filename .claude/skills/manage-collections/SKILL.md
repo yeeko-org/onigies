@@ -23,7 +23,7 @@ Some endpoints are still registered by hand in `api/api/urls.py` (`collection`, 
 ## onigies defaults (`settings.PS_SCHEMA`)
 
 - `base`: keys `generic` (default → `BaseGenericViewSet`), `status` (`BaseStatusViewSet`), `viewset` (`ModelViewSet`). `base="status"` only adds `filterset_fields = ['status']`: it fits only a model with a `status` field, hence the `generic` default.
-- `permission`: keys `editor` (default → `IsFullEditorOrReadOnly`), `admin` (`IsAdminOrReadOnly`), `any` (`AllowAny`).
+- `permission`: keys `admin` (default → `IsAdminOrReadOnly`), `editor` (`IsFullEditorOrReadOnly`), `any` (`AllowAny`). A catalog is born read-only for reviewers; one they must edit declares `permission = "editor"` in its schema.
 
 ## CatalogSchema — choosing a pattern
 

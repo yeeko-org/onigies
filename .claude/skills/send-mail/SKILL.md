@@ -9,7 +9,7 @@ metadata:
 
 # send-mail
 
-The `email_send` app sends through Django's SMTP backend with no extra packages: `email_send/service.py` (the functions and their signatures), `email_send/models.py` (`EmailProfile`, `TemplateBase`, `EmailRecord`). Tests: `email_send/tests.py`.
+The `email_send` app sends through Django's SMTP backend with no extra packages — **only where `EMAIL_SEND_REAL` is on**, which defaults to production (`not DEBUG`). Locally every email goes to the console: the local database is a production restore, so a status change would otherwise write to real IES addresses. Set `EMAIL_SEND_REAL=1` only when sending itself is what is being tested; the `EmailRecord` is marked `sent` either way, and the `test_smtp` command always sends for real. Code: `email_send/service.py` (the functions and their signatures), `email_send/models.py` (`EmailProfile`, `TemplateBase`, `EmailRecord`). Tests: `email_send/tests.py`.
 
 ## Which function
 

@@ -38,7 +38,8 @@ class StatusDef:
     Flags: default (is_default), public (is_public),
     comment (comment_type=required), comment_opt (optional),
     up (propagates_up), down (propagates_down),
-    auto (auto_on_first_save), edit (content_editable).
+    auto (auto_on_first_save), edit (content_editable),
+    rule (ruling_editable), protect (comment_protected).
     Un diálogo en `confirm` implica requires_confirmation.
     """
     name: str
@@ -215,8 +216,8 @@ STATUSES = {
           "El eje se envió; sus respuestas están en revisión.",
           role="reviewer", flags={"comment_opt"},
           applies=[A], color="deep-purple", icon="send", priority=75,
-          hint="Eje enviado. Inicia la revisión cuando vayas a "
-               "dictaminarlo.",
+          hint="Eje enviado. Inicia la revisión para aprobar sus "
+               "respuestas o solicitar ajustes.",
           hint_wait="Enviaste el eje a revisión. Te avisaremos cuando "
                     "la revisión inicie.",
           confirm=("¿Enviar el eje a revisión?",
@@ -249,7 +250,8 @@ STATUSES = {
           hint="Estás corrigiendo esta respuesta; marca los ajustes "
                "como atendidos al terminar.",
           hint_wait="La institución está capturando las correcciones "
-                    "solicitadas."),
+                    "solicitadas.",
+          entry_rules=["reopen_approved_group"]),
         S("cp_adjusted", "Ajustes atendidos",
           "Marcar ajustes como atendidos",
           "La IES incorporó las correcciones; la respuesta espera "
@@ -280,52 +282,105 @@ STATUSES = {
           hint="Respuesta pospuesta. Retómala antes del cierre del "
                "periodo.",
           hint_wait="La institución pospuso esta respuesta."),
+        # Solo se pide a mano sobre un grupo, y solo con el eje cerrado;
+        # sube al observable y al eje por propagación (entry_rules).
         S("cp_voluntary_readjust", "Reajuste solicitado",
           "Solicitar reajuste",
-          "La IES pidió reabrir una respuesta ya aprobada; la "
-          "revisión debe autorizarlo.",
+          "La IES pidió reabrir una respuesta ya cerrada (aprobada o "
+          "resuelta por dictamen); la revisión debe autorizarlo.",
           role="reviewer", flags={"comment", "up"},
           applies=[A, O, G], color="pink", icon="lock_open",
           priority=85,
-          hint="La IES pidió reabrir esta respuesta aprobada. "
-               "Autoriza el reajuste solicitando los cambios.",
+          hint="La IES pidió reabrir esta respuesta. Autoriza el "
+               "reajuste solicitando los cambios, o mantén el cierre "
+               "anterior.",
           hint_wait="Pediste reabrir esta respuesta; la revisión "
                     "debe autorizar el reajuste.",
           comment_prompt="Explica qué necesitas corregir y por qué "
-                         "pides reabrir la respuesta."),
-        S("cp_partial", "Parcialmente respondido",
-          "Enviar avance parcial",
-          "Hay respuestas listas para corroborar mientras el resto "
-          "sigue en captura.",
+                         "pides reabrir la respuesta.",
+          entry_rules=["readjust_closed_axis"]),
+        S("cp_partial", "En revisión preliminar",
+          "Pedir revisión preliminar",
+          "La institución pidió que la revisión corrobore las "
+          "respuestas que ya tiene listas mientras termina de capturar "
+          "las demás.",
           role="reviewer", flags={"comment"},
           applies=[O, G], color="lime-darken-2", icon="rule",
           priority=65,
-          hint="Avance parcial enviado. Corrobora la parte entregada "
-               "o solicita ajustes.",
-          hint_wait="Enviaste un avance parcial; la revisión "
-                    "corroborará la parte entregada.",
+          hint="La institución pidió una revisión preliminar. "
+               "Corrobora las respuestas listas o solicita ajustes.",
+          hint_wait="Pediste una revisión preliminar; la revisión "
+                    "corroborará las respuestas que señalaste como "
+                    "listas.",
           comment_prompt="Describe qué respuestas están listas para "
-                         "corroborar y qué falta."),
-        S("cp_partial_approved", "Parcialmente aprobado",
-          "Aprobar parte entregada",
-          "La parte entregada se validó; el resto sigue pendiente "
-          "del lado de la IES.",
+                         "corroborar y cuáles siguen en captura."),
+        S("cp_partial_approved", "Preliminar aprobado",
+          "Aprobar respuestas preliminares",
+          "La revisión aprobó las respuestas preliminares; las demás "
+          "siguen en captura de la institución.",
           role="ies", flags={"edit"},
           applies=[O, G], color="light-green",
           icon="incomplete_circle", priority=55,
-          hint="La parte entregada fue validada. Completa lo "
-               "pendiente y envíalo.",
+          hint="La revisión aprobó tus respuestas preliminares. "
+               "Completa las que siguen pendientes y envíalas.",
           hint_wait="En espera de que la institución complete las "
                     "respuestas pendientes."),
+        # Fase extraordinaria por eje (adr-0031). Ninguna arista llega
+        # aquí: se entra solo por la acción de dominio
+        # (`answer.final_ruling`), que mueve también a los hijos no
+        # resueltos; `rule` abre los campos de dictamen.
+        S("cp_final_ruling", "En dictaminación final",
+          "Iniciar dictaminación final",
+          "La revisión está fijando el valor final de las respuestas "
+          "que lo requieren, para cerrar el eje y que pueda publicarse "
+          "la información.",
+          role="reviewer", flags={"comment", "rule"},
+          applies=[A, O, G], color="blue", icon="rate_review",
+          priority=74,
+          hint="Dictaminación final en curso. Fija el valor final solo "
+               "donde no coincida con lo declarado; aprueba lo que esté "
+               "bien o resuelve el grupo por dictamen.",
+          hint_wait="La revisión está terminando de resolver esta "
+                    "respuesta para que pueda publicarse la información; "
+                    "no necesitas hacer nada por ahora.",
+          comment_prompt="Explica a la institución por qué se inicia la "
+                         "dictaminación final de este eje.",
+          confirm=("¿Iniciar la dictaminación final del eje?",
+                   "Todas las respuestas del eje que no estén aprobadas, "
+                   "resueltas o sin la medida pasarán a la dictaminación "
+                   "final: la institución ya no podrá modificarlas y tú "
+                   "fijarás su valor final donde haga falta. La "
+                   "institución recibirá un correo con el motivo. Solo "
+                   "administración puede revertirlo.")),
         S("cp_approved", "Aprobado", "Aprobar",
           "La respuesta fue validada por la revisión.",
           role="ies", flags={"public", "comment_opt"},
           applies=[A, O, G], color="green", icon="done_all",
           priority=10,
           hint="Respuesta aprobada. Si necesitas modificarla, "
-               "solicita un reajuste.",
+               "solicita un reajuste; mientras el eje esté en ajustes, "
+               "puedes retomarla directamente.",
           hint_wait="Respuesta aprobada. La institución puede "
                     "solicitar un reajuste si lo necesita."),
+        S("cp_ruled", "Resuelto por dictamen", "Dictaminar",
+          "La revisión fijó el valor final de una o más respuestas; "
+          "la información ya puede publicarse.",
+          role="ies", flags={"public", "comment", "protect"},
+          applies=[A, O, G], color="green-darken-2", icon="verified",
+          priority=12,
+          hint="Resuelto por dictamen. No se preocupen de que no se "
+               "cerró: nosotras terminamos de resolverlo para que "
+               "pueda publicarse la información. Si necesitan modificar "
+               "algo, pueden solicitar un reajuste.",
+          hint_wait="Resuelto por dictamen. La institución puede "
+                    "solicitar un reajuste si lo necesita.",
+          comment_prompt="Explica a la institución qué valor final se "
+                         "fijó y por qué.",
+          confirm=("¿Resolver por dictamen?",
+                   "Se fijará el valor final que capturaste en las "
+                   "respuestas dictaminadas. La institución verá lo que "
+                   "declaró junto al valor final."),
+          entry_rules=["group_ruling_ready", "has_ruled_child"]),
         # Terminal por dominio, no por el motor: lo asigna
         # `answer.services.set_init_value` cuando la IES responde «No» a
         # la pregunta inicial, y lo revierte la misma vía. Vale cero en
@@ -458,8 +513,14 @@ NEXT_STATUSES = {
     "cp_adjusted": ["cp_approved", "cp_need_changes"],
     "cp_resent": ["cp_in_review"],
     "cp_postponed": ["cp_completed", "cp_partial"],
-    "cp_approved": ["cp_voluntary_readjust"],
-    "cp_voluntary_readjust": ["cp_need_changes"],
+    # Con el eje cerrado, la IES pide reajuste; con el eje abierto de su
+    # lado retoma el grupo sin autorización (entry_rules de cada destino).
+    "cp_approved": ["cp_voluntary_readjust",
+                    "cp_in_adjustment"],  # G
+    "cp_voluntary_readjust": ["cp_need_changes", "cp_approved",
+                              "cp_ruled"],
+    "cp_final_ruling": ["cp_approved", "cp_ruled"],
+    "cp_ruled": ["cp_voluntary_readjust"],
     "cp_need_changes": ["cp_in_adjustment"],
     "cp_in_adjustment": ["cp_adjusted",   # O y G
                          "cp_resent",     # A
@@ -492,30 +553,37 @@ VALID_CHILD_STATUSES = {
     # puede frenar al observable ni al eje. cp_approved también, en todo
     # lo que mueve al observable: los grupos sin captura (population)
     # nacen aprobados y tampoco pueden frenarlo.
+    #
+    # cp_ruled vale donde vale cp_approved, salvo en la regla del propio
+    # cp_approved: un padre con un hijo resuelto por dictamen no puede
+    # quedar «Aprobado» (adr-0031).
     "cp_approved": ["cp_approved", "cp_not_present"],
-    "cp_completed": ["cp_completed", "cp_approved", "cp_not_present"],
+    "cp_ruled": ["cp_approved", "cp_ruled", "cp_not_present"],
+    "cp_completed": ["cp_completed", "cp_approved", "cp_ruled",
+                     "cp_not_present"],
     "cp_adjusted": ["cp_adjusted", "cp_completed", "cp_approved",
-                    "cp_not_present"],
+                    "cp_ruled", "cp_not_present"],
     "cp_sent": ["cp_completed", "cp_postponed", "cp_partial",
                 "cp_not_present"],
     "cp_resent": ["cp_completed", "cp_adjusted", "cp_approved",
-                  "cp_postponed", "cp_partial", "cp_not_present"],
+                  "cp_ruled", "cp_postponed", "cp_partial",
+                  "cp_not_present"],
     # cp_voluntary_readjust permite bajar el eje a cp_need_changes sin
     # tener que mover antes cada hijo reajustado.
-    "cp_need_changes": ["cp_need_changes", "cp_approved",
+    "cp_need_changes": ["cp_need_changes", "cp_approved", "cp_ruled",
                         "cp_postponed", "cp_voluntary_readjust",
                         "cp_partial_approved", "cp_not_present"],
     "cp_partial": ["cp_partial", "cp_completed", "cp_postponed",
-                   "cp_approved", "cp_not_present"],
+                   "cp_approved", "cp_ruled", "cp_not_present"],
     # Sin esta regla un observable pospuesto podía viajar en cp_sent con
     # grupos que nadie tocó (cp_pre_start / cp_filling): posponer el
     # observable exige que cada grupo esté resuelto o pospuesto a su vez.
     "cp_postponed": ["cp_completed", "cp_postponed", "cp_partial",
-                     "cp_approved", "cp_not_present"],
-    # Un grupo «no cuenta con la medida» no forma parte de la entrega
-    # parcial: no puede frenar la aprobación de la parte entregada.
+                     "cp_approved", "cp_ruled", "cp_not_present"],
+    # Un grupo «no cuenta con la medida» no forma parte de la revisión
+    # preliminar: no puede frenar la aprobación de lo que se entregó.
     "cp_partial_approved": ["cp_partial_approved", "cp_approved",
-                            "cp_not_present"],
+                            "cp_ruled", "cp_not_present"],
     # Generales (espejo de bp)
     "gen_sent": ["gen_completed"],
     "gen_resent": ["gen_adjusted", "gen_completed", "gen_approved"],
@@ -615,6 +683,8 @@ def seed_flow() -> dict:
                     "propagates_down": "down" in s.flags,
                     "auto_on_first_save": "auto" in s.flags,
                     "content_editable": "edit" in s.flags,
+                    "ruling_editable": "rule" in s.flags,
+                    "comment_protected": "protect" in s.flags,
                     "hint": s.hint,
                     "hint_wait": s.hint_wait,
                     "entry_rules": s.entry_rules,

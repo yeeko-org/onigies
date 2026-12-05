@@ -64,6 +64,21 @@ def user_can_edit_flow_content(user, obj) -> bool:
     return not content_lock_errors(user, resolve_flow_root(obj))
 
 
+def user_can_edit_rulings(user, obj) -> bool:
+    """True si la persona revisora puede escribir HOY el valor final
+    (dictamen) del contenido del objeto: gemela de
+    `user_can_edit_flow_content` para la revisión. El status propio debe
+    ser `ruling_editable` y la raíz estar en su turno; la compuerta de
+    respuesta no la alcanza, como al resto de la revisión.
+    """
+    if not user or not user.is_authenticated or not user.is_reviewer:
+        return False
+    own_status = getattr(obj, 'status', None)
+    if own_status is None or not own_status.ruling_editable:
+        return False
+    return user_holds_root_turn(user, obj)
+
+
 def user_holds_root_turn(user, obj) -> bool:
     """True si la RAÍZ del objeto está del lado de la persona usuaria
     (rol del status de la raíz == su rol de flujo).

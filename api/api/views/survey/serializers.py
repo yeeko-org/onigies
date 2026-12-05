@@ -8,43 +8,71 @@ poblaciones/autoridades son filas de `PopulationQuantity`, donde también
 vive su existencia (`is_present`, adr-0012).
 Los `GeneralGroupResponse` solo llevan flujo (ver `general_serializers`).
 """
+from django.db import transaction
 from rest_framework import serializers
 
 from survey.models import (
     Survey, PopulationQuantity, GeneralQuestionResponse)
+from api.views.keyed_upsert import (
+    KeyedUpsertChildMixin, KeyedUpsertListSerializer)
 from api.views.ies.serializers import (
     AxisValueSerializer, InstitutionSimpleSerializer, PeriodSimpleSerializer)
 from api.views.survey.general_serializers import (
     GeneralPackageBriefSerializer, GeneralPackageFullSerializer)
 
 
-class PopulationQuantitySerializer(serializers.ModelSerializer):
-    """Fila de población por sector, anidada en el Survey.
+class PopulationQuantitySerializer(KeyedUpsertChildMixin,
+                                   serializers.ModelSerializer):
+    """Fila de población por sector, anidada en el Survey; upsert por
+    `(survey, sector)`.
 
     `survey` no se declara: lo fija el padre en la sincronización, y
     aceptarlo abriría la puerta a escribir en el survey de otra IES.
     """
+    upsert_key = 'sector'
+    duplicate_message = 'Hay sectores repetidos en la lista de poblaciones.'
 
     class Meta:
         model = PopulationQuantity
         fields = [
             'id', 'sector', 'no_apply', 'name', 'is_present',
             'number_women', 'number_men', 'number_non_binary']
+        list_serializer_class = KeyedUpsertListSerializer
+
+    def upsert_row(self, obj, data: dict, m2m: dict, created: bool) -> None:
+        # Una población ausente o no aplicable no puede quedarse con
+        # conteos viejos: se limpian del lado del servidor.
+        if data.get('is_present') is False or data.get('no_apply'):
+            data.update(
+                number_women=None, number_men=None, number_non_binary=None)
+        super().upsert_row(obj, data, m2m, created)
 
 
-class GeneralQuestionResponseSerializer(serializers.ModelSerializer):
+class GeneralQuestionResponseSerializer(KeyedUpsertChildMixin,
+                                        serializers.ModelSerializer):
     """Respuesta a una pregunta general, anidada en el Survey: el «No
     aplica» y el valor escalar en la columna que dicta su `q_type`.
+    Upsert por `(survey, general_question)`.
 
     `survey` no se declara, por lo mismo que en las poblaciones: lo fija
     el padre en la sincronización.
     """
     VALUE_FIELDS = ('value_integer', 'value_boolean')
+    upsert_key = 'general_question'
+    duplicate_message = 'Hay preguntas repetidas en la lista de respuestas.'
 
     class Meta:
         model = GeneralQuestionResponse
         fields = ['id', 'general_question', 'no_apply',
                   'value_integer', 'value_boolean']
+        list_serializer_class = KeyedUpsertListSerializer
+
+    def upsert_row(self, obj, data: dict, m2m: dict, created: bool) -> None:
+        # El valor y su exención viven en la misma fila: el «No aplica»
+        # limpia ahí mismo, no puede quedarse un dato viejo debajo.
+        if data.get('no_apply'):
+            data.update(value_integer=None, value_boolean=None)
+        super().upsert_row(obj, data, m2m, created)
 
     def to_internal_value(self, data: dict) -> dict:
         """La cadena vacía es un vacío, no un error de tipo: el input
@@ -82,73 +110,30 @@ class SurveySerializer(serializers.ModelSerializer):
         exclude = ['sectors_legacy']
         read_only_fields = ('institution', 'period')
 
-    def validate_population_quantities(self, value: list) -> list:
-        sectors = [row['sector'] for row in value]
-        if len(sectors) != len(set(sectors)):
-            raise serializers.ValidationError(
-                'Hay sectores repetidos en la lista de poblaciones.')
-        return value
+    NESTED = ('population_quantities', 'question_responses')
 
-    def validate_question_responses(self, value: list) -> list:
-        questions = [row['general_question'] for row in value]
-        if len(questions) != len(set(questions)):
-            raise serializers.ValidationError(
-                'Hay preguntas repetidas en la lista de respuestas.')
-        return value
-
+    @transaction.atomic
     def update(self, instance: Survey, validated_data: dict) -> Survey:
-        rows = validated_data.pop('population_quantities', None)
-        responses = validated_data.pop('question_responses', None)
+        nested = {key: validated_data.pop(key, None) for key in self.NESTED}
         survey = super().update(instance, validated_data)
-        if rows is not None:
-            self._sync_population_quantities(survey, rows)
-        if responses is not None:
-            self._sync_question_responses(survey, responses)
+        self._upsert_nested(survey, nested)
         self._clear_non_binary(survey, validated_data)
         return survey
 
+    @transaction.atomic
     def create(self, validated_data: dict) -> Survey:
-        rows = validated_data.pop('population_quantities', None)
-        responses = validated_data.pop('question_responses', None)
+        nested = {key: validated_data.pop(key, None) for key in self.NESTED}
         survey = super().create(validated_data)
-        if rows is not None:
-            self._sync_population_quantities(survey, rows)
-        if responses is not None:
-            self._sync_question_responses(survey, responses)
+        self._upsert_nested(survey, nested)
         self._clear_non_binary(survey, validated_data)
         return survey
 
-    @staticmethod
-    def _sync_population_quantities(survey: Survey, rows: list) -> None:
-        """Crea o actualiza las filas que llegan; nunca borra por
-        omisión (una fila contestada sin conteos debe sobrevivir)."""
-        for row in rows:
-            data = {k: v for k, v in row.items() if k not in ('id', 'sector')}
-            # Una población ausente o no aplicable no puede quedarse con
-            # conteos viejos: se limpian del lado del servidor.
-            if data.get('is_present') is False or data.get('no_apply'):
-                data.update(
-                    number_women=None, number_men=None,
-                    number_non_binary=None)
-            PopulationQuantity.objects.update_or_create(
-                survey=survey, sector=row['sector'], defaults=data)
-
-    @staticmethod
-    def _sync_question_responses(survey: Survey, rows: list) -> None:
-        """Upsert de las respuestas por pregunta; nunca borra por omisión.
-
-        El valor y su exención viven en la misma fila, así que el «No
-        aplica» limpia ahí mismo: no puede quedarse un dato viejo bajo
-        una respuesta que ya dice que no aplica.
-        """
-        for row in rows:
-            data = {k: v for k, v in row.items()
-                    if k not in ('id', 'general_question')}
-            if data.get('no_apply'):
-                data.update(value_integer=None, value_boolean=None)
-            GeneralQuestionResponse.objects.update_or_create(
-                survey=survey, general_question=row['general_question'],
-                defaults=data)
+    def _upsert_nested(self, survey: Survey, nested: dict) -> None:
+        """Upsert por clave natural; nunca borra por omisión (una fila
+        contestada sin conteos debe sobrevivir)."""
+        for key, rows in nested.items():
+            if rows is not None:
+                self.fields[key].upsert({'survey': survey}, rows)
 
     @staticmethod
     def _clear_non_binary(survey: Survey, validated_data: dict) -> None:

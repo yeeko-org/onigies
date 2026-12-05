@@ -116,6 +116,17 @@ class Status(models.Model):
         default=False, verbose_name="Contenido editable",
         help_text="En este status, quien tiene el turno (role) puede "
                   "editar valores; si no, solo puede transicionar")
+    ruling_editable = models.BooleanField(
+        default=False, verbose_name="Dictamen editable",
+        help_text="Gemela de content_editable para la revisión: en este "
+                  "status la revisora, con la raíz en su turno, escribe "
+                  "el valor final de las respuestas (dictaminación "
+                  "final del cuestionario)")
+    comment_protected = models.BooleanField(
+        default=False, verbose_name="Comentario protegido",
+        help_text="El comentario de la transición HACIA este status no "
+                  "se puede borrar (sí corregir), como el motivo de un "
+                  "cambio administrativo")
     hint = models.TextField(
         blank=True, null=True, verbose_name="Sugerencia (frontend)",
         help_text="Guía de siguiente paso que el frontend muestra bajo el "
@@ -125,12 +136,13 @@ class Status(models.Model):
         verbose_name="Sugerencia en espera (frontend)",
         help_text="Variante del hint para el rol que NO tiene el turno "
                   "(role); vacío = se muestra hint. Sin uso en terminales")
-    # Reglas de UX evaluadas en el frontend ANTES de transicionar a este
-    # status (lista de nombres en flowRules).
+    # Reglas que debe cumplir un objeto para ENTRAR a este status; el
+    # navegador las pre-evalúa (flowRules.js) y el motor las exige en el
+    # POST (flow/entry_rules.py), con los mismos nombres.
     entry_rules = models.JSONField(
-        default=list, blank=True, verbose_name="Reglas de entrada (frontend)",
-        help_text="Nombres de reglas del registry flowRules que deben "
-                  "cumplirse para mover un objeto a este status")
+        default=list, blank=True, verbose_name="Reglas de entrada",
+        help_text="Nombres de reglas (flowRules / flow.entry_rules) que "
+                  "deben cumplirse para mover un objeto a este status")
 
     applicable_models = models.ManyToManyField(
         ContentType, blank=True, related_name='applicable_statuses',

@@ -3,11 +3,15 @@ ViewSets de la captura del cuestionario principal (flujo `cp`).
 
 - `AxisValueViewSet` (colección `axis_value`): lectura del eje con su
   cuestionario y respuestas; la unidad de envío.
-- `ObservableResponseViewSet` (`observable_response`): PATCH del
-  booleano inicial, con la lógica de dominio de `answer.services`.
+- `ObservableResponseViewSet` (`observable_response`): PATCH de la
+  respuesta inicial, con la lógica de dominio de `answer.services`.
 - `GroupResponseViewSet` (`group_response`): PATCH de las respuestas
-  tipadas de un grupo completo; promueve a `cp_filling` en el primer
-  guardado.
+  tipadas de un grupo; promueve a `cp_filling` en el primer guardado de
+  la IES. Durante la dictaminación final, la revisora guarda por el
+  mismo PATCH su dictamen (campos `final_*`), control por control.
+  `GET history/`: el historial de las respuestas del grupo.
+- `AxisValueViewSet`: además, las acciones de dominio
+  `start-final-ruling/` y `revert-final-ruling/` (`answer.final_ruling`).
 
 Ambos PATCH devuelven, además del objeto, el status de sus ancestros
 tras la propagación (`observable_status`, `axis_status`): el cliente
@@ -17,31 +21,49 @@ Las transiciones, comentarios y adjuntos van por los endpoints
 genéricos de `flow` (`/flow/answer/<model>/<pk>/…`). Quién escribe
 contenido: la IES dueña, con el status propio editable, la raíz en su
 turno y la compuerta de respuesta abierta (`user_can_edit_flow_content`
-+ `survey.cp_gate`); la revisión solo lee, como con los adjuntos.
++ `survey.cp_gate`). La revisión solo lee, salvo el dictamen: lo escribe
+con el grupo en un status `ruling_editable` y la raíz en su turno
+(`user_can_edit_rulings`).
 """
 from django.db.models import Prefetch, Q
 from django_filters import CharFilter, FilterSet, NumberFilter
 from rest_framework import mixins, status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.decorators import action
+from rest_framework.exceptions import MethodNotAllowed, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from answer.final_ruling import (
+    FinalRulingError, revert_final_ruling, start_final_ruling)
+from answer.history import group_history
 from answer.models import GroupResponse, ObservableResponse
+from answer.rulings import rulings_visible
 from answer.services import InitValueError, set_init_value
 from api.views.answer.serializers import (
-    AxisValueFullSerializer, AxisValueSerializer,
+    AxisValueFullSerializer, CommentRequestSerializer, AxisValueSerializer,
     GroupResponseFullSerializer, ObservableResponseFullSerializer,
     ObservableResponseSerializer)
 from api.views.common_views import BaseGenericViewSet
 from flow.permissions import (
-    IsFlowInstitutionOwnerOrReviewer, user_can_edit_flow_content)
+    IsFlowInstitutionOwnerOrReviewer, user_can_edit_flow_content,
+    user_can_edit_rulings)
 from flow.services import assign_auto_status
 from indicator.models import Sector
 from survey.cp_gate import check_capture_open
 from survey.models import AxisValue, PopulationQuantity
 
 FLOW_PREFETCH = ('flow_events__user', 'flow_events__attachments')
+TYPED_PREFETCH = (
+    'a_responses', 'b_responses', 'reach_responses__sectors',
+    'reach_responses__final_sectors', 'plan_responses',
+    'special_responses')
+
+
+def _errors_response(errors: list[str]) -> Response:
+    return Response(
+        {'detail': errors[0] if len(errors) == 1 else errors},
+        status=status.HTTP_400_BAD_REQUEST)
 
 
 def absent_sector_ids(**survey_lookup) -> set:
@@ -60,8 +82,7 @@ def group_responses_prefetch(prefix: str = '') -> Prefetch:
     bloque (`QuestionType.order`)."""
     queryset = GroupResponse.objects.select_related(
         'question_type').prefetch_related(
-            'a_responses', 'b_responses', 'reach_responses__sectors',
-            'plan_responses', 'special_responses', 'flow_attachments',
+            *TYPED_PREFETCH, 'flow_attachments',
             *FLOW_PREFETCH).order_by('question_type__order')
     return Prefetch(f'{prefix}statuses', queryset=queryset)
 
@@ -139,11 +160,48 @@ class AxisValueViewSet(InstitutionScopedMixin, BaseGenericViewSet):
         'survey__institution__name', 'status__order', 'status__priority']
     ordering = ['survey__institution__name', 'axis__order']
     filterset_class = AxisValueFilter
-    http_method_names = ['get', 'head', 'options']
+    # POST solo para las acciones de dominio; el alta no existe.
+    http_method_names = ['get', 'post', 'head', 'options']
+
+    def create(self, request, *args, **kwargs):
+        raise MethodNotAllowed('POST')
+
+    def _final_ruling(self, request, run) -> Response:
+        axis_value = self.get_object()
+        payload = CommentRequestSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        try:
+            run(request.user, axis_value, payload.validated_data['comment'])
+        except FinalRulingError as exc:
+            return _errors_response(exc.args[0])
+        axis_value = self.get_queryset().get(pk=axis_value.pk)
+        return Response(AxisValueFullSerializer(
+            axis_value, context=self.get_serializer_context()).data)
+
+    @action(detail=True, methods=['post'], url_path='start-final-ruling')
+    def start_final_ruling(self, request, pk=None) -> Response:
+        """«Iniciar dictaminación final» (`{comment}` obligatorio):
+        cualquier revisora, desde cualquier status del eje; devuelve el
+        eje completo ya movido."""
+        if not request.user.is_reviewer:
+            raise PermissionDenied(
+                'Solo la revisión inicia la dictaminación final.')
+        return self._final_ruling(request, start_final_ruling)
+
+    @action(detail=True, methods=['post'], url_path='revert-final-ruling')
+    def revert_final_ruling(self, request, pk=None) -> Response:
+        """«Revertir dictaminación final» (`{comment}` obligatorio):
+        solo administración, con el eje aún en la fase."""
+        if not request.user.is_admin:
+            raise PermissionDenied(
+                'Solo una cuenta de administración revierte la '
+                'dictaminación final.')
+        return self._final_ruling(request, revert_final_ruling)
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if self.action == 'retrieve':
+        if self.action in ('retrieve', 'start_final_ruling',
+                           'revert_final_ruling'):
             return qs.select_related('survey__general_package') \
                 .prefetch_related(
                     observable_responses_prefetch(),
@@ -172,7 +230,8 @@ class AxisValueViewSet(InstitutionScopedMixin, BaseGenericViewSet):
 class ObservableResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
                                 mixins.RetrieveModelMixin,
                                 mixins.UpdateModelMixin, GenericViewSet):
-    """PATCH `{value}`: la respuesta a la pregunta inicial."""
+    """PATCH `{init_answer}` (o el `{value}` booleano de antes): la
+    respuesta a la pregunta inicial."""
     permission_classes = [IsAuthenticated, IsFlowInstitutionOwnerOrReviewer]
     queryset = ObservableResponse.objects.all().select_related(
         'survey__period', 'survey__general_package', 'axis_value__status',
@@ -209,7 +268,7 @@ class ObservableResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
         return context
 
     def update(self, request, *args, **kwargs):
-        """Guarda `value` y aplica su efecto sobre el flujo (dominio).
+        """Guarda `init_answer` y aplica su efecto sobre el flujo.
 
         No pasa por `check_content_write`: el observable en
         `cp_not_present` no es editable por status, pero la vuelta a
@@ -224,18 +283,15 @@ class ObservableResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
         check_capture_open(request.user, obj.survey)
         serializer = self.get_serializer(obj, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        if 'value' not in serializer.validated_data:
+        if 'init_answer' not in serializer.validated_data:
             return Response(
-                {'detail': 'Falta `value`.'},
+                {'detail': 'Falta `init_answer`.'},
                 status=status.HTTP_400_BAD_REQUEST)
         try:
             set_init_value(
-                request.user, obj, serializer.validated_data['value'])
+                request.user, obj, serializer.validated_data['init_answer'])
         except InitValueError as exc:
-            errors = exc.args[0]
-            return Response(
-                {'detail': errors[0] if len(errors) == 1 else errors},
-                status=status.HTTP_400_BAD_REQUEST)
+            return _errors_response(exc.args[0])
         obj = self._with_detail(self.get_queryset()).get(pk=obj.pk)
         data = ObservableResponseFullSerializer(
             obj, context=self.get_serializer_context()).data
@@ -247,8 +303,13 @@ class GroupResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
                            mixins.RetrieveModelMixin,
                            mixins.UpdateModelMixin, GenericViewSet):
     """PATCH con las respuestas tipadas del grupo; la respuesta trae el
-    grupo completo (con `completion`) más el status del observable y
-    del eje ya propagados."""
+    grupo completo (con `completion` y `ruling`) más el status del
+    observable y del eje ya propagados.
+
+    La IES escribe lo declarado (`check_content_write`); la revisora,
+    solo el dictamen y solo con el grupo en la fase
+    (`user_can_edit_rulings`), fuera de ella sigue el 403
+    `reviewer_read_only`. Lo del otro lado se descarta en silencio."""
     permission_classes = [IsAuthenticated, IsFlowInstitutionOwnerOrReviewer]
     survey_path = 'observable_response__survey'
     queryset = GroupResponse.objects.all().select_related(
@@ -256,10 +317,7 @@ class GroupResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
         'observable_response__survey__general_package',
         'observable_response__axis_value__status',
         'observable_response__observable', 'status', 'question_type',
-    ).prefetch_related(
-        'a_responses', 'b_responses', 'reach_responses__sectors',
-        'plan_responses', 'special_responses', 'flow_attachments',
-        *FLOW_PREFETCH)
+    ).prefetch_related(*TYPED_PREFETCH, 'flow_attachments', *FLOW_PREFETCH)
     serializer_class = GroupResponseFullSerializer
     http_method_names = ['get', 'patch', 'head', 'options']
 
@@ -269,14 +327,33 @@ class GroupResponseViewSet(InstitutionScopedMixin, ContentWriteMixin,
 
     def update(self, request, *args, **kwargs):
         group = self.get_object()
-        self.check_content_write(group, group.observable_response.survey)
+        user = request.user
+        if user.is_reviewer:
+            if not user_can_edit_rulings(user, group):
+                raise PermissionDenied({
+                    'detail': 'La revisión solo fija valores finales '
+                              'durante la dictaminación final.',
+                    'code': 'reviewer_read_only'})
+        else:
+            self.check_content_write(
+                group, group.observable_response.survey)
         serializer = self.get_serializer(
             group, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        assign_auto_status(request.user, group)
+        if not user.is_reviewer:
+            assign_auto_status(user, group)
         group = self.get_queryset().get(pk=group.pk)
         return Response(self._payload(group))
+
+    @action(detail=True, methods=['get'])
+    def history(self, request, pk=None) -> Response:
+        """Historial de las respuestas del grupo (django-reversion), del
+        más antiguo al más reciente. La IES no ve los cambios de dictamen
+        hasta que su grupo se resuelve."""
+        group = self.get_object()
+        return Response(group_history(
+            group, include_rulings=rulings_visible(request.user, group)))
 
     def _payload(self, group: GroupResponse) -> dict:
         data = self.get_serializer(group).data

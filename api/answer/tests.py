@@ -254,9 +254,9 @@ class InitValueTests(CpCatalogTestCase):
 
     def test_no_moves_tree_to_not_present_with_events(self):
         self.answer_a_complete()
-        set_init_value(self.ies_a, self.obs_response, False)
+        set_init_value(self.ies_a, self.obs_response, 'no')
         self.obs_response.refresh_from_db()
-        self.assertFalse(self.obs_response.value)
+        self.assertEqual(self.obs_response.init_answer, 'no')
         self.assertEqual(self.obs_response.status_id, 'cp_not_present')
         self.assertEqual(self.group_statuses(), {'cp_not_present'})
         self.assertEqual(FlowEvent.objects.filter(
@@ -268,8 +268,8 @@ class InitValueTests(CpCatalogTestCase):
         self.assertEqual(self.axis_value.status_id, 'cp_filling')
 
     def test_yes_after_no_reopens_to_filling(self):
-        set_init_value(self.ies_a, self.obs_response, False)
-        set_init_value(self.ies_a, self.obs_response, True)
+        set_init_value(self.ies_a, self.obs_response, 'no')
+        set_init_value(self.ies_a, self.obs_response, 'yes')
         self.obs_response.refresh_from_db()
         self.assertEqual(self.obs_response.status_id, 'cp_filling')
         self.assertEqual(self.group_statuses(), {'cp_filling'})
@@ -278,14 +278,14 @@ class InitValueTests(CpCatalogTestCase):
             to_status_id='cp_filling').exists())
 
     def test_null_after_no_also_reopens(self):
-        set_init_value(self.ies_a, self.obs_response, False)
+        set_init_value(self.ies_a, self.obs_response, 'no')
         set_init_value(self.ies_a, self.obs_response, None)
         self.obs_response.refresh_from_db()
-        self.assertIsNone(self.obs_response.value)
+        self.assertIsNone(self.obs_response.init_answer)
         self.assertEqual(self.obs_response.status_id, 'cp_filling')
 
     def test_first_yes_promotes_observable_and_axis(self):
-        set_init_value(self.ies_a, self.obs_response, True)
+        set_init_value(self.ies_a, self.obs_response, 'yes')
         self.obs_response.refresh_from_db()
         self.axis_value.refresh_from_db()
         self.assertEqual(self.obs_response.status_id, 'cp_filling')
@@ -303,13 +303,13 @@ class InitValueTests(CpCatalogTestCase):
         population = self.obs_response.statuses.get(
             question_type_id='population')
         self.assertEqual(population.status_id, 'cp_approved')
-        set_init_value(self.ies_a, self.obs_response, True)
+        set_init_value(self.ies_a, self.obs_response, 'yes')
         population.refresh_from_db()
         self.assertEqual(population.status_id, 'cp_approved')
-        set_init_value(self.ies_a, self.obs_response, False)
+        set_init_value(self.ies_a, self.obs_response, 'no')
         population.refresh_from_db()
         self.assertEqual(population.status_id, 'cp_not_present')
-        set_init_value(self.ies_a, self.obs_response, True)
+        set_init_value(self.ies_a, self.obs_response, 'yes')
         population.refresh_from_db()
         self.group_b.refresh_from_db()
         self.assertEqual(population.status_id, 'cp_approved')
@@ -320,30 +320,30 @@ class InitValueTests(CpCatalogTestCase):
                      'cp_approved', 'cp_partial', 'cp_partial_approved'):
             force(self.group_b, name)
             with self.assertRaises(InitValueError) as ctx:
-                set_init_value(self.ies_a, self.obs_response, False)
+                set_init_value(self.ies_a, self.obs_response, 'no')
             self.assertIn('en revisión', ctx.exception.args[0][0])
         force(self.group_b, 'cp_completed')
-        set_init_value(self.ies_a, self.obs_response, False)
+        set_init_value(self.ies_a, self.obs_response, 'no')
         self.obs_response.refresh_from_db()
         self.assertEqual(self.obs_response.status_id, 'cp_not_present')
 
     def test_blocked_when_axis_not_in_ies_turn(self):
         force(self.axis_value, 'cp_sent')
         with self.assertRaises(InitValueError):
-            set_init_value(self.ies_a, self.obs_response, False)
+            set_init_value(self.ies_a, self.obs_response, 'no')
         with self.assertRaises(InitValueError):
-            set_init_value(self.ies_a, self.obs_response, True)
+            set_init_value(self.ies_a, self.obs_response, 'yes')
 
     def test_reopen_does_not_touch_axis_in_correction(self):
-        set_init_value(self.ies_a, self.obs_response, False)
+        set_init_value(self.ies_a, self.obs_response, 'no')
         force(self.axis_value, 'cp_need_changes')
-        set_init_value(self.ies_a, self.obs_response, True)
+        set_init_value(self.ies_a, self.obs_response, 'yes')
         self.axis_value.refresh_from_db()
         self.assertEqual(self.axis_value.status_id, 'cp_need_changes')
 
     def test_reviewer_cannot_answer(self):
         with self.assertRaises(InitValueError):
-            set_init_value(self.reviewer, self.obs_response, True)
+            set_init_value(self.reviewer, self.obs_response, 'yes')
 
 
 class ObservableFlowRulesTests(CpCatalogTestCase):
@@ -361,17 +361,17 @@ class ObservableFlowRulesTests(CpCatalogTestCase):
             self.ies_a, self.obs_response, status('cp_completed'))
         self.assertEqual(
             errors, ['Falta responder la pregunta inicial del observable.'])
-        set_init_value(self.ies_a, self.obs_response, True)
+        set_init_value(self.ies_a, self.obs_response, 'yes')
         self.obs_response.refresh_from_db()
         self.assertEqual(validate_transition(
             self.ies_a, self.obs_response, status('cp_completed')), [])
 
     def test_not_present_counts_as_valid_child_for_completed_and_sent(self):
         force(self.axis_value, 'cp_filling')
-        set_init_value(self.ies_a, self.obs_response, False)
+        set_init_value(self.ies_a, self.obs_response, 'no')
         for other in ObservableResponse.objects.filter(
                 survey=self.survey_a).exclude(pk=self.obs_response.pk):
-            other.value = True
+            other.init_answer = 'yes'
             other.save()
             force(other, 'cp_filling')
             self.complete_groups(other)
@@ -389,7 +389,7 @@ class ObservableFlowRulesTests(CpCatalogTestCase):
     def test_partial_approval_accepts_not_present_groups(self):
         force(self.axis_value, 'cp_in_review')
         force(self.obs_response, 'cp_partial')
-        self.obs_response.value = True
+        self.obs_response.init_answer = 'yes'
         self.obs_response.save()
         self.obs_response.statuses.update(status_id='cp_partial_approved')
         force(self.group_reach, 'cp_not_present')
@@ -461,7 +461,7 @@ class ObservableFlowRulesTests(CpCatalogTestCase):
 
     def test_reviewer_waits_on_the_observable_too(self):
         self.obs_response.statuses.update(status_id='cp_approved')
-        self.obs_response.value = True
+        self.obs_response.init_answer = 'yes'
         self.obs_response.save()
         force(self.obs_response, 'cp_completed')
         force(self.axis_value, 'cp_filling')
@@ -480,7 +480,7 @@ class ObservableFlowRulesTests(CpCatalogTestCase):
         ObservableQuestionType.objects.create(
             observable=self.obs_std, question_type_id='population')
         self.inst_a.save()
-        self.obs_response.value = True
+        self.obs_response.init_answer = 'yes'
         self.obs_response.save()
         force(self.obs_response, 'cp_filling')
         self.obs_response.statuses.exclude(
@@ -498,6 +498,9 @@ class ObservableFlowRulesTests(CpCatalogTestCase):
         self.inst_a.save()
         group = self.obs_response.statuses.get(question_type_id='population')
         self.assertEqual(group.status_id, 'cp_approved')
+        # Con el eje cerrado, la única razón es la del grupo sin captura.
+        force(self.axis_value, 'cp_approved')
+        group.refresh_from_db()
         errors = validate_transition(
             self.ies_a, group, status('cp_voluntary_readjust'),
             comment='Quiero corregir el dato')
@@ -505,7 +508,7 @@ class ObservableFlowRulesTests(CpCatalogTestCase):
 
     def test_postponed_requires_resolved_groups(self):
         force(self.obs_response, 'cp_filling')
-        self.obs_response.value = True
+        self.obs_response.init_answer = 'yes'
         self.obs_response.save()
         errors = validate_transition(
             self.ies_a, self.obs_response, status('cp_postponed'))
@@ -880,6 +883,8 @@ class InstrumentProtectionTests(CpCatalogTestCase):
         url = f'/api/catalogs/a_question/{self.aq1.pk}/confirm-delete/'
         response = self.client.delete(url)
         self.assertEqual(response.status_code, 409)
-        self.assertIn('Respuestas a preguntas A', response.json()['detail'])
+        self.assertIn(
+            'Respuestas de armonización e institucionalización',
+            response.json()['detail'])
         self.assertTrue(
             AResponse.objects.filter(question=self.aq1).exists())

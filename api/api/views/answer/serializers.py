@@ -2,7 +2,7 @@
 Serializers de la captura del cuestionario principal (flujo `cp`).
 
 Lectura: el eje (`AxisValue`) trae sus observables en orden, cada uno
-con su `ObservableResponse` (booleano inicial + status), sus
+con su `ObservableResponse` (respuesta inicial + status), sus
 `GroupResponse` por tipo con las respuestas tipadas ya guardadas, y el
 instrumento (preguntas A/B/Reach/Plan/Special del observable) para que
 el frontend no cruce catálogos. Las preguntas viajan con serializers de
@@ -10,17 +10,23 @@ solo lectura propios: los del catálogo (`api/views/question`) son
 escritores bajo la compuerta del cuestionario y consultan el interruptor
 en cada instanciación, un costo inútil en 41 observables.
 
-Escritura: `ObservableResponse.value` (dominio en `answer.services`) y
-las respuestas tipadas de un `GroupResponse` completo, por upsert sobre
-`(group_response, question)`.
+Escritura: `ObservableResponse.init_answer` (dominio en
+`answer.services`) y las respuestas tipadas de un `GroupResponse`, por
+upsert sobre `(group_response, question)`: lo declarado por la IES y,
+durante la dictaminación final, el dictamen de la revisora.
 """
-from django.core.validators import MinValueValidator
+from django.db import transaction
 from rest_framework import serializers
 
 from answer.group_validation import gen_values, group_completion
 from answer.models import (
-    AResponse, BResponse, GroupResponse, ObservableResponse, PlanResponse,
-    ReachResponse, SpecialResponse)
+    INIT_NO, INIT_YES, AResponse, BResponse, GroupResponse,
+    ObservableResponse, PlanResponse, ReachResponse, SpecialResponse)
+from answer.rulings import (
+    M2M_RULINGS, clear_row_rulings, declared_value, group_has_ruling,
+    normalize_rulings, ruling_errors, ruling_field_names, rulings_visible)
+from api.views.keyed_upsert import (
+    KeyedUpsertChildMixin, KeyedUpsertListSerializer)
 from flow.serializers import AttachmentSerializer, FlowEventSerializer
 from indicator.models import Axis, Observable, Sector
 from question.models import (
@@ -120,75 +126,98 @@ class ObservableReadSerializer(serializers.ModelSerializer):
 # Respuestas tipadas (lectura y escritura anidada)
 # ---------------------------------------------------------------------------
 
-class AResponseSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = AResponse
-        fields = ['id', 'question', 'selected_option']
+def _request_user(serializer):
+    request = serializer.context.get('request')
+    return getattr(request, 'user', None)
 
 
-class BResponseSerializer(serializers.ModelSerializer):
-    academic_instances_complying = serializers.IntegerField(
-        required=False, allow_null=True,
-        validators=[MinValueValidator(0)])
-    admin_instances_complying = serializers.IntegerField(
-        required=False, allow_null=True,
-        validators=[MinValueValidator(0)])
+class TypedResponseSerializer(KeyedUpsertChildMixin,
+                              serializers.ModelSerializer):
+    """Base de las cinco respuestas tipadas: todos los campos de la fila
+    salvo el grupo, que fija el padre. Lo declarado lo escribe la IES; el
+    dictamen (`final_*`, adr-0034), la revisora durante la dictaminación
+    final. Cada lado ve descartados en silencio los campos del otro, como
+    en bp: así un formulario que reenvía la fila completa no choca.
 
-    class Meta:
-        model = BResponse
-        fields = ['id', 'question', 'academic_instances_complying',
-                  'admin_instances_complying']
-
-
-class ReachResponseSerializer(serializers.ModelSerializer):
-    sectors = serializers.PrimaryKeyRelatedField(
-        many=True, queryset=Sector.objects.all(), required=False)
+    Guardado por upsert sobre `(group_response, question)`. Si la IES
+    cambia lo declarado, el dictamen de la fila se borra; un dictamen
+    igual a lo declarado se normaliza a vacío (`answer.rulings`).
+    """
+    upsert_key = 'question'
+    duplicate_message = 'Hay preguntas repetidas en la lista.'
 
     class Meta:
-        model = ReachResponse
-        fields = ['id', 'question', 'not_focalized', 'sectors']
+        exclude = ('group_response',)
+        list_serializer_class = KeyedUpsertListSerializer
 
     def validate(self, attrs: dict) -> dict:
+        model = self.Meta.model
+        user = _request_user(self)
+        if user is not None and user.is_reviewer:
+            dropped = set(model.RULINGS)
+        else:
+            dropped = ruling_field_names(model)
+        for name in dropped:
+            attrs.pop(name, None)
+        return attrs
+
+    def upsert_row(self, obj, data: dict, m2m: dict, created: bool) -> None:
+        before = None if created else {
+            field: declared_value(obj, field) for field in obj.RULINGS}
+        for name, value in data.items():
+            setattr(obj, name, value)
+        for declared, (final, flag) in M2M_RULINGS.items():
+            # Mandar la lista del dictamen es dictaminar; la bandera en
+            # falso es volver a «se acepta».
+            if final in m2m and data.get(flag) is not False:
+                setattr(obj, flag, True)
+        obj.save()
+        for name, value in m2m.items():
+            getattr(obj, name).set(value)
+        for declared, (final, flag) in M2M_RULINGS.items():
+            if declared in obj.RULINGS and not getattr(obj, flag):
+                getattr(obj, final).clear()
+        if before is not None and before != {
+                field: declared_value(obj, field) for field in obj.RULINGS}:
+            clear_row_rulings(obj)
+        normalize_rulings(obj)
+
+
+class AResponseSerializer(TypedResponseSerializer):
+    class Meta(TypedResponseSerializer.Meta):
+        model = AResponse
+
+
+class BResponseSerializer(TypedResponseSerializer):
+    class Meta(TypedResponseSerializer.Meta):
+        model = BResponse
+
+
+class ReachResponseSerializer(TypedResponseSerializer):
+    class Meta(TypedResponseSerializer.Meta):
+        model = ReachResponse
+
+    def validate(self, attrs: dict) -> dict:
+        attrs = super().validate(attrs)
         question = attrs.get('question')
-        if (attrs.get('not_focalized') and question is not None
-                and not question.has_general_planning):
-            raise serializers.ValidationError({
-                'not_focalized': 'Esta pregunta no ofrece la opción de '
-                                 'planeación general.'})
+        if question is None or question.has_general_planning:
+            return attrs
+        for name in ('not_focalized', 'final_not_focalized'):
+            if attrs.get(name):
+                raise serializers.ValidationError({
+                    name: 'Esta pregunta no ofrece la opción de '
+                          'planeación general.'})
         return attrs
 
 
-class PlanResponseSerializer(serializers.ModelSerializer):
-    media_plans = serializers.IntegerField(
-        required=False, allow_null=True,
-        validators=[MinValueValidator(0)])
-    technical_plans = serializers.IntegerField(
-        required=False, allow_null=True,
-        validators=[MinValueValidator(0)])
-    superior_plans = serializers.IntegerField(
-        required=False, allow_null=True,
-        validators=[MinValueValidator(0)])
-    postgraduate_plans = serializers.IntegerField(
-        required=False, allow_null=True,
-        validators=[MinValueValidator(0)])
-
-    class Meta:
+class PlanResponseSerializer(TypedResponseSerializer):
+    class Meta(TypedResponseSerializer.Meta):
         model = PlanResponse
-        fields = ['id', 'question', 'media_plans', 'technical_plans',
-                  'superior_plans', 'postgraduate_plans']
 
 
-class SpecialResponseSerializer(serializers.ModelSerializer):
-    total = serializers.IntegerField(
-        required=False, allow_null=True,
-        validators=[MinValueValidator(0)])
-    complying = serializers.IntegerField(
-        required=False, allow_null=True,
-        validators=[MinValueValidator(0)])
-
-    class Meta:
+class SpecialResponseSerializer(TypedResponseSerializer):
+    class Meta(TypedResponseSerializer.Meta):
         model = SpecialResponse
-        fields = ['id', 'question', 'total', 'complying']
 
 
 # (clave del payload, serializer, tipo de pregunta al que pertenece)
@@ -208,7 +237,8 @@ class GroupResponseSerializer(serializers.ModelSerializer):
 
     En escritura solo se acepta la lista del tipo del grupo, y cada
     pregunta debe pertenecer al observable del grupo: así una fila no
-    puede colgarse del grupo equivocado.
+    puede colgarse del grupo equivocado. La IES no recibe los campos de
+    dictamen hasta que su grupo se resuelve (`rulings_visible`).
     """
     a_responses = AResponseSerializer(many=True, required=False)
     b_responses = BResponseSerializer(many=True, required=False)
@@ -235,52 +265,51 @@ class GroupResponseSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({
                     key: f'Este grupo es de tipo «{group.question_type_id}»; '
                          f'no admite {key}.'})
-            questions = [row['question'] for row in rows]
-            if len(questions) != len({q.pk for q in questions}):
-                raise serializers.ValidationError({
-                    key: 'Hay preguntas repetidas en la lista.'})
-            foreign = [q for q in questions
-                       if q.observable_id != observable_id]
+            foreign = [row['question'] for row in rows
+                       if row['question'].observable_id != observable_id]
             if foreign:
                 raise serializers.ValidationError({
                     key: 'Una de las preguntas no pertenece a este '
                          'observable.'})
         return attrs
 
+    @transaction.atomic
     def update(self, instance: GroupResponse, validated_data: dict):
         for key, _, _ in TYPED_RESPONSES:
             rows = validated_data.pop(key, None)
             if rows is not None:
-                self._sync_rows(instance, key, rows)
+                self.fields[key].upsert({'group_response': instance}, rows)
         return instance
 
-    @staticmethod
-    def _sync_rows(group: GroupResponse, key: str, rows: list) -> None:
-        """Upsert por (grupo, pregunta); nunca borra por omisión: la IES
-        captura en varias sesiones."""
-        manager = getattr(group, key)
-        for row in rows:
-            sectors = row.pop('sectors', None)
-            data = {k: v for k, v in row.items()
-                    if k not in ('id', 'question')}
-            obj, _ = manager.update_or_create(
-                question=row['question'], defaults=data)
-            if sectors is not None:
-                obj.sectors.set(sectors)
+    def to_representation(self, instance: GroupResponse) -> dict:
+        data = super().to_representation(instance)
+        if rulings_visible(_request_user(self), instance):
+            return data
+        for key, serializer_class, _ in TYPED_RESPONSES:
+            hidden = ruling_field_names(serializer_class.Meta.model)
+            data[key] = [
+                {k: v for k, v in row.items() if k not in hidden}
+                for row in data[key]]
+        return data
 
 
 class GroupResponseFullSerializer(GroupResponseSerializer):
     """`completion` {errors, warnings}: la compuerta de contenido, para
     que el frontend anticipe el «Marcar como completado» sin otra
-    llamada. Con `context['gen_values']` (lectura del eje) no consulta
-    las generales por grupo."""
+    llamada. `ruling` {has_rulings, errors}: si el grupo tiene algún
+    dictamen (la advertencia de «Aprobar») y qué topes rebasan sus
+    valores finales (lo que frena «Dictaminar»); nulo para la IES
+    mientras no vea el dictamen. Con `context['gen_values']` (lectura
+    del eje) no consulta las generales por grupo."""
     flow_events = FlowEventSerializer(many=True, read_only=True)
     flow_attachments = AttachmentSerializer(many=True, read_only=True)
     completion = serializers.SerializerMethodField()
+    ruling = serializers.SerializerMethodField()
 
     class Meta(GroupResponseSerializer.Meta):
         fields = GroupResponseSerializer.Meta.fields + [
-            'value', 'flow_events', 'flow_attachments', 'completion']
+            'value', 'flow_events', 'flow_attachments', 'completion',
+            'ruling']
         read_only_fields = GroupResponseSerializer.Meta.read_only_fields + [
             'value']
 
@@ -289,16 +318,49 @@ class GroupResponseFullSerializer(GroupResponseSerializer):
         return {'errors': completion.errors,
                 'warnings': completion.warnings}
 
+    def get_ruling(self, obj: GroupResponse) -> dict | None:
+        if not rulings_visible(_request_user(self), obj):
+            return None
+        return {'has_rulings': group_has_ruling(obj),
+                'errors': ruling_errors(obj, self.context.get('gen_values'))}
+
+
+class CommentRequestSerializer(serializers.Serializer):
+    """Payload de las acciones de dominio del eje: el motivo."""
+    comment = serializers.CharField(
+        required=False, allow_blank=True, default='')
+
+
+# Compatibilidad mientras el frontend publicado siga mandando y leyendo el
+# booleano `value` (API y Netlify se despliegan por separado, adr-0033).
+LEGACY_INIT_VALUES = {True: INIT_YES, False: INIT_NO, None: None}
+
 
 class ObservableResponseSerializer(serializers.ModelSerializer):
-    """Escritura del booleano inicial: solo `value` es editable, y su
-    efecto sobre el flujo lo aplica la vista vía `answer.services`."""
+    """Escritura de la pregunta inicial: solo `init_answer` (`yes`,
+    `partial`, `no` o nulo) es editable, y su efecto sobre el flujo lo
+    aplica la vista vía `answer.services`. Durante la transición acepta
+    también `value` booleano y lo devuelve derivado (`partial` → true)."""
 
     class Meta:
         model = ObservableResponse
         fields = ['id', 'survey', 'observable', 'axis_value', 'status',
-                  'value']
+                  'init_answer']
         read_only_fields = ['survey', 'observable', 'axis_value', 'status']
+
+    def to_internal_value(self, data) -> dict:
+        if 'init_answer' not in data and 'value' in data:
+            legacy = data['value']
+            if not isinstance(legacy, (bool, type(None))):
+                raise serializers.ValidationError(
+                    {'value': 'Debe ser verdadero, falso o nulo.'})
+            data = {'init_answer': LEGACY_INIT_VALUES[legacy]}
+        return super().to_internal_value(data)
+
+    def to_representation(self, instance: ObservableResponse) -> dict:
+        data = super().to_representation(instance)
+        data['value'] = instance.has_measure
+        return data
 
 
 class ObservableResponseFullSerializer(ObservableResponseSerializer):

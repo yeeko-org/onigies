@@ -206,7 +206,9 @@ class FlowEventDetailView(FlowObjectMixin, APIView):
     DELETE — borra el comentario: la fila si es un comentario puro; solo
              el texto si es el comentario de una transición (el cambio de
              status se queda en la bitácora). El motivo de un cambio
-             administrativo no se borra (403), solo se edita.
+             administrativo y el comentario de una transición hacia un
+             status con `comment_protected` no se borran (403), solo se
+             editan.
 
     Lo puede tocar cualquiera del mismo lado que quien lo escribió (la
     autoría no importa), solo dentro de la ronda en curso: la raíz está
@@ -222,7 +224,7 @@ class FlowEventDetailView(FlowObjectMixin, APIView):
         obj = self._get_flow_object(app_label, model_name, pk)
         self._check_ownership(request, obj)
         event = (FlowEvent.objects
-                 .select_related('user')
+                 .select_related('user', 'to_status')
                  .filter(content_type=self._get_content_type(obj),
                          object_id=obj.pk, pk=event_pk)
                  .first())
@@ -266,6 +268,10 @@ class FlowEventDetailView(FlowObjectMixin, APIView):
             raise PermissionDenied(
                 "El motivo de un cambio administrativo no se borra; solo "
                 "se puede corregir.")
+        if event.to_status is not None and event.to_status.comment_protected:
+            raise PermissionDenied(
+                f"El comentario de «{event.to_status.public_name}» no se "
+                "borra; solo se puede corregir.")
         if event.to_status_id is None:
             event.delete()
             return Response(status=status.HTTP_204_NO_CONTENT)

@@ -131,8 +131,12 @@ class AQuestion(models.Model):
 
 
 class AOption(models.Model):
+    """Escala global de las preguntas de institucionalización: Sí (1),
+    Parcialmente (.5), No (0). El valor no se le muestra a nadie
+    (adr-0033) y no se edita desde el dashboard: es la escala del
+    puntaje."""
     text = models.CharField(max_length=255)
-    value = models.IntegerField()
+    value = models.DecimalField(max_digits=3, decimal_places=2)
 
     def __str__(self):
         return f"Opción de respuesta: {self.text} (Valor: {self.value})"

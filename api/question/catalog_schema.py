@@ -10,7 +10,7 @@ from question.models import (
 from api.views.confirm_delete import NoDeleteMixin
 from api.views.content_gate import ContentGateMixin, SingleRowMixin
 from api.views.question.serializers import (
-    AQuestionCatalogSerializer, BQuestionCatalogSerializer,
+    AOptionSerializer, AQuestionCatalogSerializer, BQuestionCatalogSerializer,
     GeneralQuestionCatalogSerializer, ObservableQuestionTypeSerializer,
     PlanQuestionCatalogSerializer, QuestionTypeCatalogSerializer,
     QuestionnaireSettingsSerializer, ReachQuestionCatalogSerializer,
@@ -28,10 +28,21 @@ class ObservableQuestionSchema(CatalogSchema):
     cat_params = {"hide_create": True}
 
 
+class TextOnlyMixin:
+    """Filas fijas: ni alta ni baja desde la API, solo se corrige el
+    texto."""
+    http_method_names = ['get', 'put', 'patch', 'head', 'options']
+
+
 @catalog_registry.register
 class AOptionSchema(CatalogSchema):
+    """La escala Sí / Parcialmente / No es la del puntaje (adr-0033):
+    las revisoras corrigen el texto, nunca el valor ni las filas."""
     model = AOption
     level = "category_subtype"
+    serializer_class = AOptionSerializer
+    extra_mixins = [TextOnlyMixin]
+    cat_params = {"hide_create": True}
 
 
 @catalog_registry.register

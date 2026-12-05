@@ -10,6 +10,7 @@ API pública:
 - execute_admin_transition(user, obj, target, comment) → FlowEvent
 - assign_auto_status(user, obj) → FlowEvent | None
 - assign_status_tree(user, obj, status) → list[FlowEvent]
+- record_status(user, obj, target, comment) → FlowEvent
 """
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
@@ -19,7 +20,7 @@ from flow.entry_rules import entry_rule_errors
 from flow.models import FlowEvent, Status
 from flow.permissions import root_turn_errors
 from flow.registry import get_children, get_parent, is_flow_participant
-from flow.signals import transition_executed
+from flow.signals import status_recorded, transition_executed
 
 
 def get_user_flow_role(user) -> str | None:
@@ -45,6 +46,30 @@ def _save_status(obj) -> None:
     corre dentro de esa misma transacción.
     """
     obj.save()
+
+
+def record_status(user, obj, target: Status,
+                  comment: str | None = None) -> FlowEvent:
+    """Única escritura de status con evento: crea el `FlowEvent` desde el
+    status actual, guarda el objeto (`_save_status`) y emite
+    `status_recorded`. No valida nada ni propaga: eso es de quien llama
+    (el motor, la válvula de admin, las puertas de dominio). Lo que
+    cuelga de cada cambio de status —hoy, el historial de respuestas—
+    se engancha a la señal, no a cada puerta.
+    """
+    event = FlowEvent.objects.create(
+        content_type=_ct(obj),
+        object_id=obj.pk,
+        from_status=obj.status,
+        to_status=target,
+        user=user,
+        comment=comment or None,
+    )
+    obj.status = target
+    _save_status(obj)
+    status_recorded.send(
+        sender=type(obj), user=user, obj=obj, event=event)
+    return event
 
 
 def _check_children_rule(obj, target: Status) -> str | None:
@@ -168,16 +193,7 @@ def _apply_transition(user, obj, locked, target: Status,
     """Efectos de una transición ya validada, compartidos por la normal y
     la válvula de admin: evento, status, propagación y señal."""
     from_status = locked.status
-    event = FlowEvent.objects.create(
-        content_type=_ct(locked),
-        object_id=locked.pk,
-        from_status=from_status,
-        to_status=target,
-        user=user,
-        comment=comment or None,
-    )
-    locked.status = target
-    _save_status(locked)
+    event = record_status(user, locked, target, comment)
 
     if target.propagates_up:
         parent = get_parent(locked)
@@ -323,15 +339,7 @@ def _propagate_up(user, obj, status: Status) -> None:
     if obj.status_id == status.name:
         return
 
-    FlowEvent.objects.create(
-        content_type=ct,
-        object_id=obj.pk,
-        from_status=obj.status,
-        to_status=status,
-        user=user,
-    )
-    obj.status = status
-    _save_status(obj)
+    record_status(user, obj, status)
 
     if status.propagates_up:
         parent = get_parent(obj)
@@ -356,15 +364,7 @@ def _propagate_down(user, parent, status: Status) -> None:
             continue
         if child.status_id == status.name:
             continue
-        FlowEvent.objects.create(
-            content_type=ct,
-            object_id=child.pk,
-            from_status=child.status,
-            to_status=status,
-            user=user,
-        )
-        child.status = status
-        _save_status(child)
+        record_status(user, child, status)
         _propagate_down(user, child, status)
 
 
@@ -409,15 +409,7 @@ def assign_auto_status(user, obj) -> FlowEvent | None:
     if current is not None and current.name == auto.name:
         return None
 
-    event = FlowEvent.objects.create(
-        content_type=ct,
-        object_id=obj.pk,
-        from_status=current,
-        to_status=auto,
-        user=user,
-    )
-    obj.status = auto
-    _save_status(obj)
+    event = record_status(user, obj, auto)
 
     if auto.propagates_up:
         parent = get_parent(obj)
@@ -453,16 +445,7 @@ def _force_status(user, obj, status: Status, comment, events: list) -> None:
     ct = _ct(obj)
     if (status.applicable_models.filter(id=ct.id).exists()
             and obj.status_id != status.name):
-        events.append(FlowEvent.objects.create(
-            content_type=ct,
-            object_id=obj.pk,
-            from_status=obj.status,
-            to_status=status,
-            user=user,
-            comment=comment or None,
-        ))
-        obj.status = status
-        _save_status(obj)
+        events.append(record_status(user, obj, status, comment))
     children = get_children(obj)
     if children is None:
         return

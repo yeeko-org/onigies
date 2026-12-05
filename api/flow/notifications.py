@@ -77,11 +77,15 @@ def _subject(obj, target) -> str:
 
 def _build_context(obj, target, comment) -> dict:
     base = (settings.FRONTEND_SITE_URL or "").rstrip("/")
+    # El correo lo lee la IES: si el turno queda en la revisión, su guía
+    # es la de quien espera.
+    guidance = ((target.hint_wait or target.hint)
+                if target.role == "reviewer" else target.hint)
     return {
         "institution": obj.survey.institution,
         "object_label": _object_label(obj, target.group),
         "state": target.public_name,
-        "guidance": target.hint,
+        "guidance": guidance,
         "comment": comment or None,
         "destination_url": f"{base}/respuestas/{obj.survey.period_id}",
         "cta_label": "Ir a mis respuestas",
@@ -105,6 +109,14 @@ def on_transition_executed(
 def _schedule_notification(user, obj, from_status, target, comment) -> None:
     if not _should_notify(obj, from_status, target):
         return
+    schedule_ies_notification(user, obj, target, comment)
+
+
+def schedule_ies_notification(user, obj, target, comment=None) -> None:
+    """Programa, tras el commit, el correo a la IES dueña de la raíz
+    `obj` sobre su llegada a `target`. Sin filtro de turno: lo usan
+    también las puertas de dominio que avisan aunque el turno no vuelva
+    a la IES (el inicio de la dictaminación final)."""
     recipients = _recipients(obj)
     if not recipients:
         return

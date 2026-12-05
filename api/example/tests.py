@@ -1,4 +1,5 @@
 from django.urls import reverse
+from django.utils import timezone
 
 from example.models import (
     Feature, FeatureGoodPractice, FeatureOption, GoodPractice,
@@ -7,6 +8,7 @@ from flow.models import Status
 from flow.services import validate_transition
 from flow.tests.base import FlowSecurityTestCase
 from ies.models import User
+from indicator.models import Axis
 
 
 class PracticeReviewTurnTests(FlowSecurityTestCase):
@@ -478,3 +480,78 @@ class AdminBpExemptionTests(FlowSecurityTestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.practice.refresh_from_db()
         self.assertEqual(self.practice.final_value, 9)
+
+
+class EntryRulesServerTests(FlowSecurityTestCase):
+    """El motor exige en el POST las `entry_rules` del destino."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.feature = Feature.objects.create(name='Criterio 1', order=1)
+        cls.other = Feature.objects.create(
+            name='Otra', order=2, is_other=True)
+        cls.option = FeatureOption.objects.create(
+            feature=cls.feature, name='Alto', value=3)
+        cls.axis = Axis.objects.create(name='Eje', color='blue', order=1)
+
+    def practice(self, **fields) -> GoodPractice:
+        practice = GoodPractice.objects.create(
+            package=self.package_a, name='P', **fields)
+        practice.refresh_from_db()
+        return practice
+
+    def complete(self, practice) -> None:
+        year = timezone.now().year
+        GoodPractice.objects.filter(pk=practice.pk).update(
+            axis=self.axis, description='d', results='r',
+            start_year=year - 1, end_year=year)
+        FeatureGoodPractice.objects.filter(
+            good_practice=practice).update(has_attribute=True)
+        practice.refresh_from_db()
+
+    def test_practice_complete_blocks_and_then_passes(self):
+        practice = self.practice()
+        target = Status.objects.get(name='bp_completed')
+        errors = validate_transition(self.ies_a, practice, target)
+        self.assertEqual(errors, [
+            'Falta completar: Eje y componente',
+            'Falta completar: Descripción',
+            'Falta completar: Resultados obtenidos',
+            'Falta completar: Periodo de vigencia',
+            'Falta completar: Al menos un criterio marcado'])
+        self.complete(practice)
+        GoodPractice.objects.filter(pk=practice.pk).update(
+            start_year=timezone.now().year + 1)
+        practice.refresh_from_db()
+        self.assertEqual(validate_transition(self.ies_a, practice, target),
+                         ['Falta completar: Periodo de vigencia'])
+        self.complete(practice)
+        self.assertEqual(
+            validate_transition(self.ies_a, practice, target), [])
+
+    def test_features_rated_ignores_other(self):
+        practice = self.practice(status_id='bp_completed')
+        self.complete(practice)
+        GoodPracticePackage.objects.filter(pk=self.package_a.pk).update(
+            status_id='bp_sent')
+        target = Status.objects.get(name='bp_for_ruling')
+        self.assertEqual(
+            validate_transition(self.reviewer, practice, target),
+            ['Falta calificar el criterio: Criterio 1'])
+        FeatureGoodPractice.objects.filter(
+            good_practice=practice, feature=self.feature).update(
+            final_option=self.option)
+        self.assertEqual(
+            validate_transition(self.reviewer, practice, target), [])
+
+    def test_post_returns_400(self):
+        practice = self.practice()
+        self.client.force_authenticate(self.ies_a)
+        url = reverse('flow-transitions',
+                      args=['example', 'goodpractice', practice.pk])
+        response = self.client.post(url, {'target_status': 'bp_completed'})
+        self.assertEqual(response.status_code, 400)
+        practice.refresh_from_db()
+        self.assertEqual(practice.status_id, 'bp_draft')
+

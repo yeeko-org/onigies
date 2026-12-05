@@ -172,7 +172,7 @@ class AdminOverrideChildrenRuleTests(CpCatalogTestCase):
     def test_children_rule_still_applies(self):
         force(self.axis_value, 'cp_sent')
         ObservableResponse.objects.filter(pk=self.obs_response.pk).update(
-            value=True, status_id='cp_partial')
+            init_answer='yes', status_id='cp_partial')
         force(self.group_a, 'cp_filling')
         force(self.group_b, 'cp_approved')
         force(self.group_reach, 'cp_approved')

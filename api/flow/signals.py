@@ -36,6 +36,13 @@ logger = logging.getLogger(__name__)
 # La escucha flow.notifications para avisar a la IES por correo.
 transition_executed = Signal()
 
+# Emitida por `flow.services.record_status` tras CADA escritura de status
+# con evento —transición manual, propagación, válvula de admin y puertas
+# de dominio—, ya guardado el objeto y aplicados los efectos de su
+# `save()`. kwargs: user, obj, event. La escucha `answer.history` para
+# fotografiar las respuestas (django-reversion).
+status_recorded = Signal()
+
 
 def assign_default_status(sender, instance, created, **kwargs) -> None:
     """Asigna el default del grupo al crear un participante sin status."""

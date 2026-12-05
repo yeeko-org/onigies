@@ -8,6 +8,15 @@ from question.models import (
 from survey.models import Survey
 from flow.registry import FlowParticipant
 
+INIT_YES = 'yes'
+INIT_PARTIAL = 'partial'
+INIT_NO = 'no'
+INIT_ANSWER_CHOICES = [
+    (INIT_YES, 'Sí'),
+    (INIT_PARTIAL, 'Parcialmente'),
+    (INIT_NO, 'No'),
+]
+
 
 class ObservableResponse(FlowParticipant, models.Model):
     flow_parent = 'axis_value'
@@ -22,10 +31,19 @@ class ObservableResponse(FlowParticipant, models.Model):
     status = models.ForeignKey(
         'flow.Status', on_delete=models.PROTECT, blank=True, null=True,
         related_name='+')
-    value = models.BooleanField(
-        blank=True, null=True, verbose_name='Respuesta a pregunta inicial')
+    init_answer = models.CharField(
+        max_length=10, choices=INIT_ANSWER_CHOICES, blank=True, null=True,
+        verbose_name='Respuesta a pregunta inicial')
     flow_events = GenericRelation('flow.FlowEvent')
     flow_attachments = GenericRelation('flow.Attachment')
+
+    @property
+    def has_measure(self) -> bool | None:
+        """Lectura booleana de la pregunta inicial: «Parcialmente» sigue
+        la rama del «Sí» (adr-0033); nulo = sin responder."""
+        if self.init_answer is None:
+            return None
+        return self.init_answer != INIT_NO
 
     def validate_flow_transition(self, user, target) -> list[str]:
         """Gancho del motor: sin la pregunta inicial respondida el
@@ -35,7 +53,7 @@ class ObservableResponse(FlowParticipant, models.Model):
         from survey.cp_gate import capture_lock_errors
 
         errors = capture_lock_errors(user, self.survey)
-        if target.name in VALIDATED_TARGETS and self.value is None:
+        if target.name in VALIDATED_TARGETS and self.init_answer is None:
             errors.append(
                 'Falta responder la pregunta inicial del observable.')
         return errors
@@ -70,6 +88,17 @@ class GroupResponse(FlowParticipant, models.Model):
     flow_events = GenericRelation('flow.FlowEvent')
     flow_attachments = GenericRelation('flow.Attachment')
 
+    def save(self, *args, **kwargs) -> None:
+        """Un grupo aprobado no conserva dictámenes (adr-0031): «Aprobar»
+        acepta lo declarado tal cual, llegue desde la dictaminación final,
+        desde un reajuste o por la válvula de admin. El motor guarda cada
+        cambio de status con un `save()` completo, así que esta es la
+        única puerta por la que pasa toda llegada a `cp_approved`."""
+        super().save(*args, **kwargs)
+        if self.status_id == CP_APPROVED_STATUS:
+            from answer.rulings import clear_group_rulings
+            clear_group_rulings(self)
+
     def validate_flow_transition(self, user, target) -> list[str]:
         """Gancho del motor: un grupo vacío no se da por completado ni
         por API directa (`answer.group_validation`), y con la compuerta
@@ -101,10 +130,11 @@ class GroupResponse(FlowParticipant, models.Model):
 
 
 CP_INITIAL_STATUS = 'cp_pre_start'
+CP_APPROVED_STATUS = 'cp_approved'
 # Los grupos cuyo tipo no tiene modelo de respuesta (hoy `population`, cuyo
 # dato vive en información base) no tienen nada que capturar ni revisar:
 # nacen aprobados.
-CP_WITHOUT_CAPTURE_STATUS = 'cp_approved'
+CP_WITHOUT_CAPTURE_STATUS = CP_APPROVED_STATUS
 WITHOUT_CAPTURE_MESSAGE = (
     'Este bloque no lleva captura ni revisión: su dato se registra en la '
     'información base.')
@@ -172,102 +202,186 @@ def approve_groups_without_capture(groups) -> int:
     ).update(status_id=CP_WITHOUT_CAPTURE_STATUS)
 
 
-class AResponse(models.Model):
+
+
+# ---------------------------------------------------------------------------
+# Respuestas tipadas: lo declarado por la IES y, en la misma fila, el
+# dictamen de la revisora (adr-0034). Dictamen vacío = se acepta lo
+# declarado; las reglas viven en `answer.rulings`.
+# ---------------------------------------------------------------------------
+
+def _count(verbose_name: str) -> models.PositiveSmallIntegerField:
+    return models.PositiveSmallIntegerField(
+        blank=True, null=True, verbose_name=verbose_name)
+
+
+class TypedResponse(models.Model):
+    """Base de las cinco respuestas tipadas: una fila por (grupo,
+    pregunta), clave natural del upsert de la captura."""
+    # {campo declarado: campo de dictamen}; ver `answer.rulings`.
+    RULINGS: dict[str, str] = {}
+
+    def __str__(self):
+        return f"Respuesta a '{self.question.text}'"
+
+    class Meta:
+        abstract = True
+
+
+class AResponse(TypedResponse):
+    RULINGS = {'selected_option': 'final_option'}
+
     group_response = models.ForeignKey(
         GroupResponse, on_delete=models.CASCADE,
         related_name='a_responses')
     question = models.ForeignKey(
         AQuestion, on_delete=models.PROTECT, related_name='responses')
+    # Anulable: la revisora puede dictaminar una pregunta que la IES no
+    # respondió, y la fila nace con su dictamen.
     selected_option = models.ForeignKey(
-        AOption, on_delete=models.PROTECT,
-        related_name='a_responses')
-
-    def __str__(self):
-        return f"Response to '{self.question.text}'"
+        AOption, on_delete=models.PROTECT, blank=True, null=True,
+        related_name='a_responses', verbose_name='Respuesta')
+    final_option = models.ForeignKey(
+        AOption, on_delete=models.PROTECT, blank=True, null=True,
+        related_name='ruled_a_responses', verbose_name='Dictamen')
 
     class Meta:
-        verbose_name = 'Respuesta a pregunta A'
-        verbose_name_plural = 'Respuestas a preguntas A'
+        verbose_name = 'Respuesta de armonización e institucionalización'
+        verbose_name_plural = (
+            'Respuestas de armonización e institucionalización')
+        constraints = [
+            models.UniqueConstraint(
+                fields=['group_response', 'question'],
+                name='unique_a_response_per_question'),
+        ]
 
 
-class ReachResponse(models.Model):
+class ReachResponse(TypedResponse):
+    RULINGS = {'not_focalized': 'final_not_focalized',
+               'sectors': 'final_sectors'}
+
     group_response = models.ForeignKey(
         GroupResponse, on_delete=models.CASCADE,
         related_name='reach_responses')
     question = models.ForeignKey(
         ReachQuestion, on_delete=models.PROTECT, related_name='responses')
     not_focalized = models.BooleanField(
-        verbose_name='No focalizado en sectores específicos',
-        default=False)
+        verbose_name='Cubierto por la planeación general', default=False)
     sectors = models.ManyToManyField(
-        Sector, related_name='reach_responses', blank=True)
-
-    def __str__(self):
-        return f"Response to '{self.question.text}'"
+        Sector, related_name='reach_responses', blank=True,
+        verbose_name='Sectores')
+    final_not_focalized = models.BooleanField(
+        blank=True, null=True,
+        verbose_name='Dictamen: cubierto por la planeación general')
+    # Un M2M no puede ser nulo: la bandera separa «se acepta lo
+    # declarado» (falso) de «dictaminado», que admite quedar sin sectores.
+    final_sectors_ruled = models.BooleanField(
+        default=False, verbose_name='Sectores dictaminados')
+    final_sectors = models.ManyToManyField(
+        Sector, related_name='ruled_reach_responses', blank=True,
+        verbose_name='Dictamen: sectores')
 
     class Meta:
-        verbose_name = 'Respuesta de población'
-        verbose_name_plural = 'Respuestas de población'
+        verbose_name = 'Respuesta de transversalidad sectorial'
+        verbose_name_plural = 'Respuestas de transversalidad sectorial'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['group_response', 'question'],
+                name='unique_reach_response_per_question'),
+        ]
 
 
-class PlanResponse(models.Model):
+class PlanResponse(TypedResponse):
+    RULINGS = {
+        'media_plans': 'final_media_plans',
+        'technical_plans': 'final_technical_plans',
+        'superior_plans': 'final_superior_plans',
+        'postgraduate_plans': 'final_postgraduate_plans',
+    }
+
     group_response = models.ForeignKey(
         GroupResponse, on_delete=models.CASCADE,
         related_name='plan_responses')
     question = models.ForeignKey(PlanQuestion, on_delete=models.PROTECT)
-    media_plans = models.IntegerField(
-        blank=True, null=True, verbose_name='Planes de nivel medio superior')
-    technical_plans = models.IntegerField(
-        blank=True, null=True,
-        verbose_name='Planes de nivel técnico superior')
-    superior_plans = models.IntegerField(
-        blank=True, null=True, verbose_name='Planes de nivel superior')
-    postgraduate_plans = models.IntegerField(
-        blank=True, null=True, verbose_name='Planes de nivel posgrado')
-    percentage = models.DecimalField(
-        max_digits=5, decimal_places=2, blank=True, null=True,
-        verbose_name='Porcentaje general')
-
-    def __str__(self):
-        return f"Plan Response to '{self.question.text}'"
+    media_plans = _count('Planes de nivel medio superior')
+    technical_plans = _count('Planes de nivel técnico superior')
+    superior_plans = _count('Planes de nivel superior')
+    postgraduate_plans = _count('Planes de posgrado')
+    final_media_plans = _count('Dictamen: planes de nivel medio superior')
+    final_technical_plans = _count(
+        'Dictamen: planes de nivel técnico superior')
+    final_superior_plans = _count('Dictamen: planes de nivel superior')
+    final_postgraduate_plans = _count('Dictamen: planes de posgrado')
 
     class Meta:
-        verbose_name = 'Respuesta a pregunta de Planes'
-        verbose_name_plural = 'Respuestas a preguntas de Planes'
+        verbose_name = 'Respuesta de planes de estudio'
+        verbose_name_plural = 'Respuestas de planes de estudio'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['group_response', 'question'],
+                name='unique_plan_response_per_question'),
+        ]
 
 
-class BResponse(models.Model):
+class BResponse(TypedResponse):
+    RULINGS = {
+        'academic_instances_complying': 'final_academic_instances_complying',
+        'admin_instances_complying': 'final_admin_instances_complying',
+    }
+
     group_response = models.ForeignKey(
         GroupResponse, on_delete=models.CASCADE,
         related_name='b_responses')
     question = models.ForeignKey(
         BQuestion, on_delete=models.PROTECT, related_name='responses')
-    academic_instances_complying = models.IntegerField(blank=True, null=True)
-    admin_instances_complying = models.IntegerField(blank=True, null=True)
-    percentage = models.DecimalField(
-        max_digits=5, decimal_places=2,
-        blank=True, null=True, verbose_name='Porcentaje general')
-
-    def __str__(self):
-        return f"Response to '{self.question.text}'"
+    academic_instances_complying = _count(
+        'Instancias académicas que cumplen')
+    admin_instances_complying = _count(
+        'Instancias administrativas que cumplen')
+    final_academic_instances_complying = _count(
+        'Dictamen: instancias académicas que cumplen')
+    final_admin_instances_complying = _count(
+        'Dictamen: instancias administrativas que cumplen')
 
     class Meta:
-        verbose_name = 'Respuesta a pregunta B'
-        verbose_name_plural = 'Respuestas a preguntas B'
+        verbose_name = 'Respuesta de transversalidad orgánica'
+        verbose_name_plural = 'Respuestas de transversalidad orgánica'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['group_response', 'question'],
+                name='unique_b_response_per_question'),
+        ]
 
 
-class SpecialResponse(models.Model):
+class SpecialResponse(TypedResponse):
+    RULINGS = {'total': 'final_total', 'complying': 'final_complying'}
+
     group_response = models.ForeignKey(
         GroupResponse, on_delete=models.CASCADE,
         related_name='special_responses')
     question = models.ForeignKey(
         SpecialQuestion, on_delete=models.PROTECT,
         related_name='responses')
-    total = models.IntegerField(blank=True, null=True)
-    complying = models.IntegerField(blank=True, null=True)
-    compliance_percentage = models.DecimalField(
-        max_digits=5, decimal_places=2, blank=True, null=True)
+    total = _count('Total')
+    complying = _count('Cumplen')
+    final_total = _count('Dictamen: total')
+    final_complying = _count('Dictamen: cumplen')
 
     class Meta:
         verbose_name = 'Respuesta a pregunta especial'
         verbose_name_plural = 'Respuestas a preguntas especiales'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['group_response', 'question'],
+                name='unique_special_response_per_question'),
+        ]
+
+
+# Modelo de respuesta tipada por tipo de pregunta (`QuestionType.name`).
+TYPED_RESPONSE_MODELS = {
+    'a_questions': ('a_responses', AResponse),
+    'b_questions': ('b_responses', BResponse),
+    'reach': ('reach_responses', ReachResponse),
+    'plans': ('plan_responses', PlanResponse),
+    'special': ('special_responses', SpecialResponse),
+}

@@ -3,13 +3,17 @@
 QuestionType NO se define aquí: ya se siembra en question/initial_data.py
 (comando migrate_initial_data). Los sectores viven en load_sectors.
 """
+from decimal import Decimal
 
 # Escala global de respuesta para las preguntas de institucionalización
 # (AQuestion). En el cuestionario original cada opción tenía una columna
 # "Sí" constante: la respuesta es marcar o no cada opción.
+# «Parcialmente» (adr-0033) vale la mitad y va en medio; el valor no se
+# muestra.
 A_OPTIONS = [
-    {"text": "Sí", "value": 1},
-    {"text": "No", "value": 0},
+    {"text": "Sí", "value": Decimal("1")},
+    {"text": "Parcialmente", "value": Decimal("0.5")},
+    {"text": "No", "value": Decimal("0")},
 ]
 
 # POB-ESTÁNDAR (13 poblaciones) = los 11 sectores is_main=True más estos

@@ -70,7 +70,12 @@ INSTALLED_APPS = [
     'email_send',
     'flow',
     'documents',
+    'reversion',
 ]
+
+# Formato del historial de respuestas (django-reversion): JSON con los
+# M2M ordenados, ver `answer/history_serializer.py`.
+SERIALIZATION_MODULES = {'json_sorted_m2m': 'answer.history_serializer'}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

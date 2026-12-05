@@ -34,6 +34,7 @@ class AOptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = AOption
         fields = '__all__'
+        read_only_fields = ['value']
 
 
 class QuestionTypeCatalogSerializer(serializers.ModelSerializer):

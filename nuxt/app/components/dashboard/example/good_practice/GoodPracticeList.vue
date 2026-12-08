@@ -387,10 +387,11 @@ function reopenPackage() {
       tu respuesta.
     </v-alert>
     <!-- Periodo cerrado con la IES aún en turno: perdió la ventana de
-         envío. El candado real vive en el backend; esto solo lo comunica. -->
+         envío. Incluye a la que nunca contestó el Sí/No, que ya no ve las
+         opciones. El candado real vive en el backend; esto solo lo
+         comunica. -->
     <v-alert
-      v-if="!isReviewer && hasResponse && !periodOpen
-        && packageStatus?.role === 'ies'"
+      v-if="!isReviewer && !periodOpen && packageStatus?.role === 'ies'"
       type="warning"
       variant="tonal"
       class="my-3 mx-3"

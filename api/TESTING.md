@@ -91,6 +91,7 @@ Más sondas, contra la base local, desde `api/`:
 | `question/tests.py` · `FinalWeightTests` | ponderación efectiva: la propia; la del tipo solo cuando el observable tiene exactamente el trío estándar (A + orgánica + sectorial); `None` sin fila puente |
 | `ies/tests.py` · `LoginPayloadInstitutionTests` | `is_test` viaja en el payload de `/login/` |
 | `ies/tests.py` · `AdminOnlyCatalogTests` | adr-0043: una revisora sin `is_staff` lee el catálogo de periodos (sin permiso declarado: el de administración por defecto) y al escribirlo recibe 403 sin cambios; administración sí lo escribe |
+| `ies/tests.py` · `UserCatalogAdminTests` | el catálogo `user` de `/catalogs/all/` incluye las cuentas de administración (superusuaria sin `reviewer` ni institución), para la revisora y para la IES: el timeline muestra su nombre en vez de «Revisora» |
 | `ies/tests.py` · `InvitationEmailUniquenessTests` | alta de invitación: un correo ya registrado o con invitación sin usar da 400 en `email`; uno cuya invitación ya se usó, 201 |
 | `ies/test_recovery.py` · `PasswordRecoveryTokenModelTest` | token de recuperación: expiración automática, validez (nuevo, expirado, usado), `mark_used` |
 | `ies/test_recovery.py` · `PasswordRecoveryRequestViewTest` | solicitud: siempre 200 sin revelar si el correo existe, usuarias inactivas ignoradas, correo sin distinguir mayúsculas, la nueva solicitud invalida los tokens previos, 400 sin `email` |

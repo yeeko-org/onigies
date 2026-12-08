@@ -15,7 +15,6 @@ const { is_full_editor } = storeToRefs(authStore);
 // const { fetchCatalogs } = mainStore
 const { logout } = authStore
 const admin_url = config.public.adminUrl
-// console.log('ADMIN URL:', config.public.adminUrl, admin_url)
 // const route = useRoute()
 
 // onBeforeMount(() => {
@@ -290,7 +289,7 @@ watch(
         <v-divider></v-divider>
 
         <v-list-item
-          :href="`${admin_url}/profile_auth/user/`"
+          :href="`${admin_url}/ies/user/`"
           target="_blank"
           title="Gestión de personas usuarias"
         >

@@ -131,3 +131,32 @@ class AdminOnlyCatalogTests(APITestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.period.refresh_from_db()
         self.assertEqual(self.period.cp_open_at, opens)
+
+
+class UserCatalogAdminTests(APITestCase):
+    """El catálogo `user` de `/catalogs/all/` incluye las cuentas de
+    administración (sin `reviewer` ni institución): firman eventos del
+    flujo y sin ellas el timeline mostraba «Revisora» en vez del nombre."""
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.institution = Institution.objects.create(
+            name='IES Real', acronym='REAL')
+        cls.ies_user = User.objects.create_user(
+            'ies', password='x', institution=cls.institution)
+        cls.reviewer = User.objects.create_user(
+            'rev', password='x', reviewer=True)
+        cls.admin = User.objects.create_superuser(
+            'adm', password='x', email='adm@x.mx')
+
+    def user_ids(self, requester: User) -> set:
+        self.client.force_authenticate(requester)
+        response = self.client.get(reverse('catalogs_all'))
+        self.assertEqual(response.status_code, 200)
+        return {row['id'] for row in response.data['user']}
+
+    def test_reviewer_sees_admin(self) -> None:
+        self.assertIn(self.admin.pk, self.user_ids(self.reviewer))
+
+    def test_ies_sees_admin(self) -> None:
+        self.assertIn(self.admin.pk, self.user_ids(self.ies_user))

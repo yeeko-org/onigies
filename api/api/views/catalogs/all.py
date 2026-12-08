@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import permissions
@@ -26,7 +27,10 @@ class CatalogsView(APIView):
         # Dump de catálogos por snake_name (institution, period, axis, ...).
         catalogs.update(catalog_registry.get_catalog_dump())
         if request.user.is_authenticated:
-            reviewer_users = User.objects.filter(reviewer=True)
+            # Administración también: firma eventos del flujo (válvula,
+            # reparaciones de datos) y el timeline necesita su nombre.
+            reviewer_users = User.objects.filter(
+                Q(reviewer=True) | Q(is_superuser=True) | Q(is_staff=True))
             if request.user.institution:
                 ies_users = User.objects.filter(
                     institution=request.user.institution)

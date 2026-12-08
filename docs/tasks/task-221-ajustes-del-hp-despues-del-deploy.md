@@ -5,7 +5,7 @@ title: "Ajustes del HP después del deploy de la dictaminación final: hallazgos
 state: open
 date: 2026-12-07
 owner: ricardo
-source: ["[[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]"]
+source: ["[[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]", "[[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]"]
 related: ["[[task-218]]", "[[task-219]]", "[[task-167]]"]
 ---
 
@@ -47,6 +47,17 @@ Preguntarle cuál era antes de proponer nada.
 - **La presentación del plan de deploy.** La skill `deploy-api` (§Data-writing management commands) pide que el inventario de escrituras de cada comando de datos se presente «before Ricardo approves it». Ricardo, P14 del 7 de diciembre: «Espera (FB: creo que no aporta mucho valor que me des el plan de deploy, no estoy seguro)», y para la sesión de deploy: «según yo ya no me tendría que preguntar nada». El lado global quedó como feedback en `~/.claude`; aquí, decidir si la skill sigue pidiendo su aprobación o basta con dejar el inventario y las cifras esperadas en la task del deploy.
 - **Los doce patrones de código sin acuerdo de Ricardo** viven en [[task-219]], sección «Propuestos, sin acuerdo de Ricardo»; se presentan uno por uno.
 
+## 5. Lo que verificó o contradijo el deploy del 8 de diciembre
+
+Propuestas del cierre de esa sesión ([[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]); ninguna se aplicó, porque el HP se edita con el ok de Ricardo.
+
+- **El árbol «limpio» del servidor solo lo es en lo versionado.** La skill `deploy-api` (paso 1 del runbook del servidor) pide `git status --short` con el árbol limpio. En el servidor salen sin versionar `api/_backups/`, `api/files/`, `api/migrate_s3_report.json`, `api/migrate_s3_upload.json` y `api/onigies`, y el coordinador usó `git status --short --untracked-files=no`. Propuesta: que la skill diga «limpio en lo versionado» y nombre esos cinco como esperados. <!-- nopath: rutas del servidor -->
+- **La revisión de migraciones compara contra la rama que se despliega, no contra `main` antes del fast-forward.** La skill escribe `<deployed-ref>..<target-ref>`; el runbook de [[task-218]] (paso 2) lo concretó como `a0ea527..main`, y antes del fast-forward el `main` local solo llevaba commits de documentación, así que el diff habría salido limpio con 8 migraciones fuera. El coordinador corrió `a0ea527..dictaminacion-final`. Propuesta: que la skill diga que `<target-ref>` es la rama que se va a desplegar, o que la revisión va después del fast-forward local.
+- **«El admin» es ambiguo para Ricardo.** La skill `deployment` ya dice que `onigies.unam.mx/admin` es el Django viejo, y el coordinador la tenía cargada; aun así le contestó sobre el admin nuevo cuando Ricardo hablaba del viejo («Ya está y ya estaba, no entendí por qué dices que no»), y solo su captura lo resolvió. Ricardo tiene cuenta en los dos sistemas, con datos distintos. Propuesta: una línea en el CLAUDE.md del proyecto o en la skill `deployment`: cuando Ricardo hable del admin o de su cuenta, preguntar o comprobar en cuál de los dos sistemas (`onigies.unam.mx/admin` el viejo, `apionigies.yeeko.org/admin` el nuevo) antes de afirmar nada.
+- **Reiniciar en cuanto el esquema cambia.** En la skill `deploy-api` el reinicio va al final, después de los comandos de datos, y lo mismo el runbook de [[task-218]] (paso 13). El 8 de diciembre el código viejo sirvió unos dos minutos sobre el esquema migrado (12:11:17–12:13:28), y el log de accesos de nginx registra dos 500 a las 12:12:26: `GET /api/flow/statuses/ 500` y `GET /api/login/ 500`. Propuesta: reiniciar justo después de `migrate` y `seed_flow`, antes de los comandos de reparación y de foto.
+- **Un chequeo de 5xx en el log de accesos dentro del smoke.** La fila «`tail ~/unam/logs/onigies_api/error.log` → no new tracebacks» no puede ver los 500 de Django. Es inferencia: el proyecto no define `LOGGING` y en producción `DEBUG=False`, así que los 500 de las peticiones no llegan al `error.log` de gunicorn. Propuesta: agregar al smoke posterior al deploy un grep de respuestas 5xx de onigies en el log de accesos de nginx, desde el `migrate` hasta el final del smoke. <!-- nopath: ruta del servidor -->
+- **Una frase de la skill `flow` que `674431c` dejó desactualizada.** `.claude/skills/flow/references/comments.md:34` dice que la IES solo recibe a su gente y a las revisoras («anyone else is staff»). Desde `674431c`, `catalogs/all` también le manda a la IES las cuentas de superusuario y staff. El comentario de `eventSide` en `nuxt/app/store/flow.js:161-166` repite la frase. Propuesta: corregir la línea de la skill, y el comentario de código junto con el siguiente cambio de código.
+
 ## Criterios de aceptación
 
 - [ ] Ricardo dijo a qué «confusiones» se refería y lo que pidió para evitarlas está aplicado
@@ -60,3 +71,4 @@ Preguntarle cuál era antes de proponer nada.
 - [ ] Ricardo decidió el punto 12 (catálogo de las pruebas del frontend)
 - [ ] Ricardo decidió el punto 7 (línea de depuración del panel genérico)
 - [ ] Ricardo decidió si `deploy-api` sigue pidiendo su aprobación del inventario de escrituras
+- [ ] Ricardo decidió las seis propuestas del deploy del 8 de diciembre (árbol limpio del servidor, rama de la revisión de migraciones, los dos admins, reinicio tras `migrate`, 5xx en el log de accesos, frase desactualizada de `flow`)

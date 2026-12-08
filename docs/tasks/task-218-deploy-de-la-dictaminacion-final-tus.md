@@ -4,15 +4,17 @@ id: task-218
 title: "Deploy de la dictaminación final: runbook sin preguntas abiertas, el aviso a las IES y el mensaje a Rubén"
 state: open
 date: 2026-12-05
-owner: ai
+owner: ricardo
 parent: "[[task-204]]"
-source: ["[[2026-12-04-sesion-implementacion-dictaminacion-final]]", "[[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]"]
+source: ["[[2026-12-04-sesion-implementacion-dictaminacion-final]]", "[[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]", "[[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]"]
 related: ["[[task-165]]", "[[task-169]]", "[[task-186]]", "[[task-219]]", "[[task-220]]", "[[task-221]]", "[[adr-0001]]", "[[adr-0044]]", "[[adr-0045]]", "[[adr-0046]]", "[[adr-0047]]", "[[adr-0043]]"]
 ---
 
 # Deploy de la dictaminación final: runbook sin preguntas abiertas, el aviso a las IES y el mensaje a Rubén
 
 La dictaminación final del cuestionario principal ([[task-204]]) está implementada en la rama `dictaminacion-final` y no tiene push ni deploy. Nació el 5 de diciembre como la lista de lo que Ricardo tenía que decidir antes de desplegar ([[2026-12-04-sesion-implementacion-dictaminacion-final]]). El 7 de diciembre ([[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]) se decidió todo, y Ricardo dejó el deploy para la sesión siguiente: «el deploy no será en esta sesión, para que tenga el cierre bien antes del deploy, para que nada se nos escape». Y su instrucción para esa sesión: «Que la sesión de deploy sea muy agil, según yo ya no me tendría que preguntar nada».
+
+**Estado al 8 de diciembre ([[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]):** desplegada. API y frontend en producción desde las 12:14 (hora de México), sin ninguna condición de paro, y un segundo deploy chico a las 15:21 (`f354bc7`) para que los comentarios de la reparación muestren el nombre de quien los firmó. Lo único abierto es de Ricardo: si el aviso llegó a las IES y si la nota a UNAM, CIAD y UAZ se manda o basta con los comentarios que dejó la reparación. Por eso el `owner` pasó a `ricardo`.
 
 **Cómo se usa:** la sesión de deploy ejecuta los pasos de abajo y regresa a Ricardo solo por una condición de paro escrita en el paso (una cifra que no coincide, una prueba roja, un error del servidor) o por la única pregunta que puede quedar, la de abajo. El procedimiento general del servidor y del build vive en la skill `deploy-api`; aquí va lo propio de este deploy.
 
@@ -123,11 +125,13 @@ Leído del código por el coordinador el 7 de diciembre (mensaje «Inventario de
 > 5. **El reajuste se pide por bloque.** Con el eje ya cerrado, si necesitan corregir algo, soliciten el reajuste desde el bloque de preguntas que quieren modificar. Mientras el eje esté en ajustes, pueden retomar directamente un bloque aprobado.
 > 6. **Dictaminación final.** Cuando una respuesta no queda cerrada en las rondas de revisión, el equipo de revisión termina de resolverla: fija el valor final donde haga falta y el bloque queda «Resuelto por dictamen». Junto a lo que ustedes declararon verán la columna «Dictamen» con el valor final. No se preocupen de que no se cerró: nosotras terminamos de resolverlo para que pueda publicarse la información. Si necesitan una nueva revisión, pueden solicitarla desde el bloque; la revisión decide si mantiene el dictamen, acepta lo que ustedes declararon o vuelve a dictaminar.
 
+**8 de diciembre:** Ricardo le mandó a Rubén este borrador sin el punto 4: «Borrador envíado a Rubén sin El punto 4 (no lo vi necesario)». Sobre el punto 5 preguntó si podía agregar «aunque su status se pasará a 'en llenado'»; el coordinador contestó, por `api/flow/seed.py`, que el bloque pasa a «En ajustes», y propuso: «Mientras el eje esté en ajustes, pueden retomar directamente un bloque aprobado: pasará a «En ajustes» y, cuando lo terminen, la revisión tendrá que aprobarlo de nuevo.» No consta qué texto quedó ni si ya llegó a las IES.
+
 Notas para Ricardo: quién firma el aviso y en qué voz va lo decides tú al mandarlo. La frase de calma del punto 6 es la de Rubén, con su «nosotras», y solo funciona si firma la CIGU; si firmas tú, esa frase cambia. El texto de ayuda de la plataforma ya va en «tú» (P3 de la primera ronda), y aquí el aviso les habla de «ustedes». El punto 4 resume la advertencia que aprobaste (P8).
 
 ## Borrador de la nota aparte a UNAM, CIAD y UAZ
 
-**BORRADOR; la manda Ricardo, a cada una con su variante.** Los motivos que la reparación deja en la línea de tiempo de cada bloque dicen lo mismo.
+**BORRADOR; la manda Ricardo, a cada una con su variante.** Los motivos que la reparación deja en la línea de tiempo de cada bloque dicen lo mismo. **8 de diciembre:** los 100 comentarios ya están en producción, firmados por `rickrebel`, y desde el segundo deploy muestran su autor. Ricardo preguntó «La nota a UNAM, CIAD y UAZ, no eran comentarios a mi nombre que debían estar ya en producción?»; se le contestó que la nota es un correo opcional que dice lo mismo, y no dijo si la manda.
 
 > **Asunto:** Sus bloques en «Parcialmente respondido» ya se pueden trabajar
 >
@@ -142,7 +146,7 @@ Notas para Ricardo: quién firma el aviso y en qué voz va lo decides tú al man
 
 ## Borrador del mensaje a Rubén
 
-**BORRADOR; lo manda Ricardo.** Rubén es persona no binaria: las palabras con género en «-e».
+**BORRADOR; lo manda Ricardo.** Rubén es persona no binaria: las palabras con género en «-e». **8 de diciembre:** no se mandó. Ricardo: «El mensaje a Rubén no se lo envié, solo le avisé en whatsapp de los primeros 8 puntos». Los dos cambios para las revisoras y las correcciones de texto del instrumento siguen pendientes en [[task-165]].
 
 > Hola, Rubén:
 >
@@ -192,9 +196,10 @@ Notas para Ricardo: la lista sale de la clasificación de diciembre ([[task-213]
 - [x] Ricardo decidió el punto 13 — «déjalo así»
 - [x] Ricardo decidió el punto 14 — en «tú»
 - [x] Ricardo recibió la explicación de la corrección de [[adr-0012]] — 7 de diciembre
-- [ ] Suites, revisión de migraciones y ensayo completo con el código final sobre un dump nuevo, con las cifras esperadas
-- [ ] `main` y `production` con push por fast-forward, sin colapsar los commits: 16 por delante de `origin/production` (13 de la rama, más `c43bfea`, `ef7579e` y `ec0467b`) más los del cierre
-- [ ] API desplegado: `pip install`, `migrate`, `seed_flow`, `repair_preliminary_groups --apply --user 1` y `snapshot_answer_history --apply`, con los conteos antes y después iguales a los esperados
-- [ ] Netlify publicado (id del build nuevo en los dos hosts) y smoke completo
+- [x] Suites, revisión de migraciones y ensayo completo con el código final sobre un dump nuevo, con las cifras esperadas — 8 de diciembre: 320 de API, 56 unitarias y 44 de Playwright en verde, build de Netlify emulado; dump `~/databases/onigies-prod-2026-12-08-antes-dictaminacion.dump`; ensayo en `onigies_prod_20261208_ensayo` sin condición de paro. Los datos se habían movido desde el 7 de diciembre: `cp_filling` 234 → 329, eventos 11 571 → 11 671, 5 411 revisiones y 10 909 versiones; lo demás, igual
+- [x] `main` y `production` con push por fast-forward, sin colapsar los commits: 16 por delante de `origin/production` (13 de la rama, más `c43bfea`, `ef7579e` y `ec0467b`) más los del cierre — 8 de diciembre: 17 commits, `a0ea527..bd8d37e`
+- [x] API desplegado: `pip install`, `migrate`, `seed_flow`, `repair_preliminary_groups --apply --user 1` y `snapshot_answer_history --apply`, con los conteos antes y después iguales a los esperados — 8 de diciembre: conteos previos y posteriores idénticos a los del ensayo del mismo día (reparación 95 / 5 / 0 no tocados); `apionigies` reiniciado
+- [x] Netlify publicado (id del build nuevo en los dos hosts) y smoke completo — 8 de diciembre: build `3369e7ff` en `onigies.netlify.app` y en `onigies.unam.mx` (antes `9d01ac92`); smoke sin navegador en verde (catálogos y raíz del API 200, descarga anónima de adjunto 404, URL firmada de S3 200, log sin trazas nuevas, UNAM 2025 con 91 bloques en «En llenado», «No acreditada» con `unpublished` café). En navegador, con la cuenta de administración de Ricardo y en solo lectura: los ejes abren, «Aprobar» y «Solicitar ajustes» aparecen bloqueados con su motivo, los bloques reparados de UNAM, CIAD y UAZ muestran el motivo en su línea de tiempo y no hubo respuestas 4xx ni 5xx. Sin verificar: «Dictaminar» (ningún eje está en dictaminación final) y la confirmación del «No» (exige una cuenta de IES «De prueba»; con cuenta de revisión la pregunta inicial es de solo lectura); que los bloques de UNAM 2025 sean «editables» (solo se contaron desde el shell); `/respuestas` como IES; un paquete de buenas prácticas; una IES «De prueba» con el mensaje de la compuerta. Hallazgo: el evento de la reparación está firmado por `rickrebel` en la base, pero la línea de tiempo lo muestra como «Revisora», porque el catálogo de personas usuarias solo trae revisoras y personas de IES. Ricardo dio por no necesaria la verificación del «No» (P4: «Déjalo así. No es necesario»); «Dictaminar» no se puede verificar hasta que un eje entre a la fase. El hallazgo se corrigió con el segundo deploy (`674431c`, catálogo con las cuentas de administración, y `f354bc7`), build `048dd28d` en `onigies.unam.mx`
 - [ ] Ricardo mandó el aviso a las IES y la nota a UNAM, CIAD y UAZ
-- [ ] Rubén está avisade ([[task-165]])
+- [x] Rubén está avisade ([[task-165]]) — 8 de diciembre: le llegaron por WhatsApp los ocho puntos numerados del mensaje y el borrador del aviso a las IES sin su punto 4; lo que no le llegó (los dos cambios para las revisoras y las correcciones de texto) sigue en [[task-165]]. La casilla se apoya en una inferencia: ni los ocho puntos ni el borrador dicen literalmente que ya está en producción. Falta que Ricardo lo confirme; se le preguntó en el mensaje de cierre del 8 de diciembre
+- [ ] Ricardo decidió qué se hace con las cinco bases locales con copia de producción (`onigies_prod_20261207`, `onigies_prod_20261207_ensayo2`, `onigies_prod_20261207_migrated`, `onigies_incident_0812`, `onigies_prod_20261208_ensayo`), las capturas del smoke con datos de producción (`.claude/tmp/deploy-2026-12-08/smoke/`) y las capturas de Playwright del 8 de diciembre en `.playwright-mcp/`. Una de ellas, `page-2026-12-08T18-29-09-645Z.yml`, guarda en claro la contraseña de su cuenta de administración de producción; recomendación: cambiarla. Borrar es decisión suya

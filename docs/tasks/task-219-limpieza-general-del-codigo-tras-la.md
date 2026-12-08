@@ -5,7 +5,7 @@ title: "Limpieza general del código tras la dictaminación final: cinco reestru
 state: open
 date: 2026-12-05
 owner: ai
-source: ["[[2026-12-04-sesion-implementacion-dictaminacion-final]]"]
+source: ["[[2026-12-04-sesion-implementacion-dictaminacion-final]]", "[[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]"]
 related: ["[[task-204]]", "[[task-218]]"]
 ---
 
@@ -57,6 +57,12 @@ Hallazgos del crítico del cierre del 7 de diciembre, que **todavía no tienen e
 - **Trabajo repetido en los serializadores de respuestas** (`api/api/views/answer/serializers.py`), sin medir. Para la IES, `ruling_in_force` se calcula dos veces por grupo: una dentro de `rulings_visible` y otra para `in_force`. `group_completion` corre dos veces por grupo, una sobre lo declarado y otra sobre lo otorgado, y lee los sectores de cada fila con un `.all()` aparte. `revert_errors` se calcula en cada lectura completa de un eje que está en la fase, también para la IES.
 - **Una referencia vieja en la auditoría del seed:** `api/.claude/seed-audit/cp_model.py:23` todavía cita `answer.rulings.group_was_ruled`, que se borró.
 - **`test_repro.py` y `test_repro2.py`** de `api/.claude/seed-audit/` fallan a propósito (4 y 5 fallos): afirman huecos que se cerraron hace tiempo. Esto se suma a lo de `test_repro3.py` de la lista de arriba.
+
+## Agregado el 8 de diciembre
+
+De la sesión del 8 de diciembre ([[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]), para el siguiente cambio de código:
+
+- **Docstrings de pruebas con historial.** Los de `UserCatalogAdminTests` y `UserFullnameTests` (`api/ies/tests.py`) cuentan el comportamiento anterior: «sin ellas el timeline mostraba «Revisora»» y «Con `source='full_name'`… DRF omitía el campo sin error». La regla global de comentarios pide no dejar historial de cambios en el código. Reescribirlos para que digan solo qué garantiza cada prueba.
 
 Los doce patrones de arriba se presentan a Ricardo en la sesión del HP después del deploy, [[task-221]].
 

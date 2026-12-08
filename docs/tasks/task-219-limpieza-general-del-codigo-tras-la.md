@@ -62,7 +62,8 @@ Hallazgos del crítico del cierre del 7 de diciembre, que **todavía no tienen e
 
 De la sesión del 8 de diciembre ([[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]), para el siguiente cambio de código:
 
-- **Docstrings de pruebas con historial.** Los de `UserCatalogAdminTests` y `UserFullnameTests` (`api/ies/tests.py`) cuentan el comportamiento anterior: «sin ellas el timeline mostraba «Revisora»» y «Con `source='full_name'`… DRF omitía el campo sin error». La regla global de comentarios pide no dejar historial de cambios en el código. Reescribirlos para que digan solo qué garantiza cada prueba.
+- ~~**Docstrings de pruebas con historial** en `UserCatalogAdminTests` y `UserFullnameTests` (`api/ies/tests.py`)~~ — hecho el mismo 8 de diciembre en `e90d6c4`: ya dicen solo qué garantiza cada prueba.
+- **Copias locales de datos de producción** (viene de [[task-218]], cerrada): cinco bases en el PostgreSQL de Ricardo (`onigies_prod_20261207`, `onigies_prod_20261207_ensayo2`, `onigies_prod_20261207_migrated`, `onigies_incident_0812`, `onigies_prod_20261208_ensayo`) y las capturas del smoke del 8 de diciembre en `.claude/tmp/deploy-2026-12-08/smoke/`, con datos de producción. Borrarlas es decisión de Ricardo; casilla abajo.
 
 Los doce patrones de arriba se presentan a Ricardo en la sesión del HP después del deploy, [[task-221]].
 
@@ -71,3 +72,4 @@ Los doce patrones de arriba se presentan a Ricardo en la sesión del HP después
 - [ ] Las cinco reestructuras acordadas están hechas, con las suites en verde
 - [ ] Cada patrón propuesto se le presentó a Ricardo y quedó resuelto, movido a su propia task o descartado con su razón
 - [ ] Las dos sondas de `api/.claude/` corregidas o retiradas, y `api/TESTING.md` al día
+- [ ] Ricardo decidió qué se hace con las cinco bases locales con copia de producción y las capturas del smoke del 8 de diciembre

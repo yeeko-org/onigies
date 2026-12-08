@@ -1,16 +1,16 @@
 ---
 type: record
 id: 2026-12-08-sesion-deploy-de-la-dictaminacion-final
-title: Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción y un deploy chico el mismo día por los nombres en la línea de tiempo
+title: Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción y dos deploys chicos el mismo día por los nombres en la línea de tiempo y el recorte del catálogo de personas
 date: 2026-12-08
 session: 8b69fcae-63e1-490a-a35d-911aac1bcbe8
 source: ["[[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]"]
-related: ["[[task-218]]", "[[task-204]]", "[[task-165]]", "[[task-169]]", "[[task-186]]", "[[task-221]]", "[[task-222]]", "[[task-219]]", "[[global:fb-1971]]", "[[global:fb-1975]]", "[[global:fb-1996]]", "[[global:fb-1997]]", "[[global:fb-1998]]", "[[global:fb-1999]]"]
+related: ["[[task-218]]", "[[task-204]]", "[[task-165]]", "[[task-169]]", "[[task-186]]", "[[task-221]]", "[[task-222]]", "[[task-219]]", "[[global:fb-1971]]", "[[global:fb-1975]]", "[[global:fb-1996]]", "[[global:fb-1997]]", "[[global:fb-1998]]", "[[global:fb-1999]]", "[[global:fb-2000]]", "[[global:fb-2001]]", "[[global:fb-2002]]", "[[global:fb-2003]]", "[[global:fb-2004]]"]
 ---
 
-# Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción y un deploy chico el mismo día por los nombres en la línea de tiempo
+# Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción y dos deploys chicos el mismo día por los nombres en la línea de tiempo y el recorte del catálogo de personas
 
-Corrió el 8 de diciembre de 2026, de las 12:04 a las 15:32 (hora de México), en modo automático. Empezó en la rama `dictaminacion-final` en `bd8d37e` y terminó en `catalogo-personas-admin`, con `main` = `production` = `origin/main` = `origin/production` = `f354bc7`. Bitácora: `8b69fcae-63e1-490a-a35d-911aac1bcbe8`. Al escribir este registro, lo único sin commit es la documentación del cierre (este registro y los nodos que toca); `.claude/tmp/deploy-2026-12-08/` guarda las salidas crudas del ensayo y las capturas del smoke, sin versionar.
+Corrió el 8 de diciembre de 2026, de las 12:04 a las 15:32 (hora de México) hasta el primer cierre y de las 16:32 en adelante tras él, en modo automático. Empezó en la rama `dictaminacion-final` en `bd8d37e`; al primer cierre estaba en `catalogo-personas-admin`, con `main` = `production` = `origin/main` = `origin/production` = `f354bc7`; tras el tercer deploy, en `catalogo-personas-recorte`, con los cuatro en `e90d6c4`. Bitácora: `8b69fcae-63e1-490a-a35d-911aac1bcbe8`. Al escribir este registro, lo único sin commit es la documentación del cierre (este registro y los nodos que toca); `.claude/tmp/deploy-2026-12-08/` guarda las salidas crudas del ensayo y las capturas del smoke, sin versionar.
 
 ## Cómo empezó y cómo terminó
 
@@ -79,6 +79,8 @@ El ejecutor encontró, además, cuatro situaciones donde las marcas no se ven o 
 
 ## Lo que queda abierto
 
+Esta lista es la del primer cierre (15:32). Lo que cambió después está en «Después del primer cierre», abajo: casi todo se resolvió o se mudó esa misma tarde.
+
 - [[task-218]], con una casilla: si el aviso llegó a las IES y si la nota a UNAM, CIAD y UAZ se manda o se da por cubierta con los comentarios. La tiene Ricardo.
 - [[task-165]]: lo que no llegó a Rubén (los dos cambios para las revisoras, el resto de lo decidido tras su validación y las correcciones de texto del instrumento) y su respuesta al punto 7 («Quiero confirmar que estás de acuerdo»).
 - [[task-221]]: los hechos de la skill `deploy-api` y la confusión de los dos admins que verificó este deploy.
@@ -87,3 +89,49 @@ El ejecutor encontró, además, cuatro situaciones donde las marcas no se ven o 
 - La captura de Playwright `.playwright-mcp/page-2026-12-08T18-29-09-645Z.yml` (carpeta ignorada por git) contiene en claro la contraseña de la cuenta de administración de producción que se tecleó al iniciar sesión; la contraseña está también en la bitácora. Recomendación: cambiarla. Borrar la captura es decisión de Ricardo ([[task-218]]).
 - Desde `674431c` el navegador de cada persona de IES con sesión recibe las cuentas de administración con `username` (el de Rubén es su correo), `is_staff` e `is_superuser`. El efecto que se le describió a Ricardo en P5 no lo mencionaba. Es decisión suya: dejarlo así, o recortar los campos que se sirven a quien pide desde una IES.
 - `dictaminacion-final`, `catalogo-personas-admin` y `mantenimiento-grafo` están contenidas en `main`; su borrado sigue en [[task-186]].
+
+## Después del primer cierre (16:32 en adelante)
+
+El primer cierre se hizo commit en `41d4ebb`, solo documentación. El mensaje final del coordinador le hizo cinco preguntas (P15 a P19) y le contestó el FB de las 15:31. A las 16:32 Ricardo contestó todo en un mensaje, con seis correcciones más.
+
+### Sus respuestas
+
+- **P15**, borrar las capturas de Playwright del día en `.playwright-mcp/`: «Sí». Se borraron las 26 capturas del 8 de diciembre, incluida la que guardaba en claro la contraseña de su cuenta de administración de producción; ningún otro archivo la contiene. La contraseña sigue en la bitácora; se le recomendó cambiarla.
+- **P16**, si Rubén sabe que la dictaminación final ya está en producción y que las revisoras pueden empezar: «Sí sabe». Las casillas de avisarle en [[task-218]] y [[task-165]] quedan firmes, sin la nota de inferencia del primer cierre.
+- **P17**, qué recibe una persona de IES en el catálogo de personas usuarias desde `674431c`: «Sí recortar y recortaría también el username».
+- **P18**, si corre el auditor de congruencia por la frase de la skill `flow` que `674431c` dejó desactualizada: «Basta corregir, sin auditor».
+- **P19**, push del commit de documentación: «Sí, ahora que hagas p17 haces nuevo deploy».
+
+### Deploy 3: el recorte del catálogo (16:33–16:38)
+
+Rama `catalogo-personas-recorte`, un commit escrito por un ejecutor y revisado por el coordinador: `e90d6c4`. Push por fast-forward de `main` y `production`, `f354bc7..e90d6c4`, que lleva también el commit del primer cierre (`41d4ebb`). Al escribir esto, `main` = `production` = `origin/main` = `origin/production` = `e90d6c4`.
+
+- **El recorte.** Quien pide `catalogs/all` desde una IES recibe el catálogo `user` en una fila de cinco claves: `id`, `first_name`, `last_name`, `full_name` y `reviewer`. `reviewer` colapsa superusuario, staff y revisora (`User.is_reviewer`), así que la IES no distingue administración de revisión, y `full_name` nunca cae al `username`. La revisión y la administración siguen recibiendo la fila completa.
+- **Lo verificado en el servidor tras el reinicio:** pedido como IES, 14 filas con exactamente esas cinco claves; como administración, 79 filas con las claves completas. Sin migraciones. Cero respuestas 5xx de ONIGIES en el log de accesos de nginx desde las 14:00 (hora de México). En producción no hay ninguna cuenta de IES sin nombre, así que el respaldo de una autora sin nombre no ocurre ahí. Suites: 324 de API, 56 unitarias y 44 de Playwright en verde.
+- **Netlify:** build `0142f762` publicado en `onigies.netlify.app` y en `onigies.unam.mx` (antes `048dd28d`).
+- **En el mismo commit**, lo que el primer cierre había dejado como pendiente: la frase de `.claude/skills/flow/references/comments.md` y el comentario de `eventSide` en `nuxt/app/store/flow.js` ya describen la fila recortada (P18), y los docstrings de `UserCatalogAdminTests` y `UserFullnameTests` (`api/ies/tests.py`) ya dicen solo qué garantiza cada prueba, sin historial. Con eso quedan cumplidas la propuesta de la frase de `flow` en [[task-221]] §5 y la línea del 8 de diciembre en [[task-219]].
+- **Su nombre en los comentarios.** La cuenta de Ricardo en el sistema nuevo ya tiene nombre («Ricardo Sanginés», leído en la base), así que los 100 comentarios de la reparación lo muestran.
+
+### Sus seis correcciones
+
+Textuales, en el orden en que las escribió:
+
+> FB: siempre siempre intentemos cerrar las tareas, por ejemplo, que la task-218 que es de deploy se quede abierta por una casilla que no propiamente del deploy, es una absoluta estupidez acumulativa. Tú deberías: o bien insistir en que se complete y si no es posible de mi lado, ponerla en algún otro lugar y de preferencia no una nueva tarea para algo tan mínimo, lo ideal es buscar otro lugar. Este diálogo de cierre de tareas y de reorganización del grafo, creo que es algo que podríamos dialogarlo luego del cierre y es algo que en principio debería reportar el doc-closer, con todo y las propuestas de lo que podría cerrar fácil (aunque no haya sido tocado por la sesión), para que el grafo cada vez esté más claro (pocas tareas abiertas y casi ninguna con criterios a medias).
+
+> FB2: en el mismo sentido, no deberían anotarse nuevas tareas que el en el diálogo no haya pedido o aceptado. La task-222, por ejemplo, nadie la pidió, fue una libertad completa de no sé quién que nunca debió crearse sin mi visto bueno.
+
+> FB3: los ajustes al HP que se encuentren en la sesión deberían ser ofrecidos para corregir en la misma sesión, ya si los pido yo modificar después, pues hacer la tarea. Una tarea no debería llevar mejoras al HP que pudieron resolverse en la sesión y que no pedí explícitamente por su complejidad o por mi falta de tiempo.
+
+> FB4: El concepto "cierre de sesión" tiene un problema: crees que ya no voy a seguir dialogando, cuando debería ser un corte claro para continuar después con los ajustes que se encuentren.
+
+> FB5: En general, veo una tendencia que no me gusta a "abrir" el nodo, en lugar de ir cerrando lo más posible.
+
+> FB6: No me gusta para nada tu actitud general de tomar tanta iniciativa de lo que se registra nuevo y a dejar cosas inconclusas, en lugar de cerrar y resolver.
+
+El coordinador contestó que las guardaba para el resto de la sesión. Después escribió todavía tres líneas de estado mientras corrían los agentes (16:33, 16:37 y 16:38). Quedaron como feedback global: [[global:fb-2000]], [[global:fb-2001]], [[global:fb-2002]], [[global:fb-2003]] y [[global:fb-2004]]; las líneas de estado, en [[global:fb-1996]].
+
+### Cómo quedó el grafo con esas correcciones
+
+- [[task-218]] se cerró. Sus dos casillas abiertas no eran del deploy: el aviso a las IES y la nota a UNAM, CIAD y UAZ pasaron a [[task-165]], con los borradores donde estaban; las cinco bases locales con copia de producción y las capturas del smoke pasaron a [[task-219]].
+- [[task-222]] nació en el primer cierre sin que Ricardo la pidiera ni la aceptara (FB2). No se borra sin su palabra: se le pregunta. Lo que guarda que no está en otro lado está en esta sección: las propuestas de P11 (agregar superusuario y staff al formulario de alta del admin; la fila propia en «Personas staff y revisoras», con las casillas deshabilitadas y el motivo, o editable salvo superusuario y activo; el admin en español), que Ricardo no eligió; que, desde el recorte, una cuenta de administración se ve en la línea de tiempo bajo el rol «Revisora», sin etiqueta propia; y que en la columna «Nombre» de «Personas staff y revisoras» una cuenta de staff sin nombre ni apellido muestra su usuario o correo.
+- Las propuestas que quedaban de [[task-221]] §5 se le ofrecen en esta misma sesión (FB3).

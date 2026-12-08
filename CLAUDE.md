@@ -17,6 +17,8 @@ Each subproject has its own `CLAUDE.md` with stack-specific conventions. Tests �
 
 The original ONIGIES (Python 2 + Vue 2) still serves the public site and is **not** in this repo. This monorepo is the new system — the `api/` backend plus the `nuxt/` authenticated app (dashboard + IES survey flows). The legacy public site stays live until it is rebuilt.
 
+Both systems have a Django admin, with separate databases and accounts: `onigies.unam.mx/admin` is the legacy one, `apionigies.yeeko.org/admin` the new one. Ricardo has an account in each, with different data; when he speaks of «the admin» or of his account, confirm which system before reasoning about it.
+
 STIG (`~/dev/unam/stig`) is a sister project for the same client (CIGU) but a fully independent system: separate repo, servers, tickets with Cómputo UNAM and roadmap. Nothing said about one applies to the other.
 
 The new dashboard owns six routes (`/dashboard`, `/respuestas`, `/login`, `/register`, `/forgot-password`, `/recover-password`); everything else under `onigies.unam.mx` is still the legacy public site. Deployment topology — currently a temporary nginx bridge to Netlify — lives in the `deployment` skill.

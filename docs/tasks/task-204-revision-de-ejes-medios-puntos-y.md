@@ -2,7 +2,7 @@
 type: task
 id: task-204
 title: "Dictaminación final del cuestionario principal: plan de implementación de los medios puntos y el «no acreditado»"
-state: open
+state: closed
 date: 2026-11-26
 owner: ai
 parent: "[[task-2]]"
@@ -16,7 +16,7 @@ Los dos ajustes que Rubén pidió para la revisión de los ejes —medios puntos
 
 **Estado (2026-12-05):** implementado en la rama `dictaminacion-final`, con las suites en verde y la auditoría del seed en cero callejones. Falta el deploy, que abre con las decisiones que quedaron para Ricardo: [[task-218]]. Rubén validó el diseño a media implementación; lo decidido después de su validación está en su agenda ([[task-165]]).
 
-**Estado (2026-12-08):** en producción desde el 8 de diciembre ([[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]): migraciones, `seed_flow`, reparación de los bloques en «Parcialmente respondido» y foto del historial aplicados con las cifras del ensayo, y el frontend publicado. Ese día ningún eje de producción estaba en la fase, así que «Dictaminar» no se ha visto en producción. [[task-218]] se cerró ese mismo día; los avisos pasaron a la agenda con Rubén ([[task-165]]). Lo único que esta task sigue llevando es el punto de las dos revisoras, en «Lo que sigue abierto».
+**Estado (2026-12-08):** en producción desde el 8 de diciembre ([[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]): migraciones, `seed_flow`, reparación de los bloques en «Parcialmente respondido» y foto del historial aplicados con las cifras del ensayo, y el frontend publicado. Ese día ningún eje de producción estaba en la fase, así que «Dictaminar» no se ha visto en producción. [[task-218]] se cerró ese mismo día; los avisos pasaron a la agenda con Rubén ([[task-165]]). Lo único que esta task seguía llevando era el punto de las dos revisoras; se mudó a [[task-165]] y la task se cerró el 8 de diciembre.
 
 ## Lo decidido
 
@@ -48,7 +48,7 @@ Fuera del plan, ligadas: el presupuesto ([[task-215]]), la agenda con Rubén ([[
 ## Lo que sigue abierto
 
 - ~~**Los avisos tras el deploy** (a las IES y la nota a UNAM, CIAD y UAZ)~~ — en la agenda con Rubén, [[task-165]], desde el cierre de [[task-218]] (2026-12-08).
-- **Un punto que el coordinador señaló el 3 de diciembre y nunca se discutió:** dos revisoras (de IES distintas) pueden dictaminar distinto lo mismo, sin un listado por pregunta con el que Rubén pueda auditarlo.
+- ~~**Un punto que el coordinador señaló el 3 de diciembre y nunca se discutió:** dos revisoras (de IES distintas) pueden dictaminar distinto lo mismo, sin un listado por pregunta con el que Rubén pueda auditarlo.~~ — mudado a la agenda con Rubén, [[task-165]], sección «Revisión de ejes» (2026-12-08), al cerrar esta task.
 - **Lo que se le avisa a Rubén** tras el deploy, incluidos los cambios posteriores a su validación: [[task-165]].
 
 ## ADR

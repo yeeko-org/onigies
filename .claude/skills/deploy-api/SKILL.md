@@ -28,7 +28,7 @@ When the working tree has uncommitted changes you don't want to carry (another s
    git diff --stat <deployed-ref>..<target-ref> -- '*/models.py' '*/migrations/*'
    ```
 
-   The trailing `*` matters: `'*/migrations/'` matches no migration file, so the check would look clean with migrations missing from the list. Any `models.py` change without an accompanying migration in the same range is a stop-the-line signal. Do NOT trust local `pytest` or `makemigrations --check` run from the working tree for this: they see migration files on disk even when those files sit on the wrong side of the branch cut.
+   The trailing `*` matters: `'*/migrations/'` matches no migration file, so the check would look clean with migrations missing from the list. Any `models.py` change without an accompanying migration in the same range is a stop-the-line signal. Do NOT trust local `pytest` or `makemigrations --check` run from the working tree for this: they see migration files on disk even when those files sit on the wrong side of the branch cut. `<target-ref>` is the branch being deployed, not local `main` before its fast-forward: until then `main` may lack the new migrations and the diff reads clean.
 
    > **Incident 2026-07-29:** `Observable.reach_instances_question` was committed in June without its migration; the migration arrived a month later in a commit excluded from production. The deploy passed pytest and a root-URL smoke test, then every endpoint touching `Observable` returned 500 (`UndefinedColumn`). See `docs/records/2026-07-29-incidente-500-migracion-faltante.md`.
 
@@ -61,7 +61,7 @@ Since `adr-0015` `load_questionnaire` is a one-shot and it already ran on produc
 SSH: `ssh -o IdentityAgent=none -o IdentitiesOnly=yes -i ~/.ssh/servers/yeeko.pem ubuntu@api.yeeko.org` (without `IdentityAgent=none` the session hangs on the local ssh-agent; a local `git fetch` that hangs the same way takes `GIT_SSH_COMMAND="ssh -o IdentityAgent=none"`) — repo at `~/unam/onigies`, venv at `api/venv`, passwordless sudo.
 
 ```bash
-cd ~/unam/onigies && git status --short     # 1. working tree must be clean
+cd ~/unam/onigies && git status --short --untracked-files=no   # 1. tracked tree must be clean
 cd api && mkdir -p _backups                 # 2. backup before schema changes
 # pg_dump -Fc with the .env creds: DATABASE_NAME, DATABASE_USER,
 # DATABASE_PASSWORD, DATABASE_HOST, DATABASE_PORT (lines carry \r — read them
@@ -90,7 +90,10 @@ venv/bin/python manage.py makemigrations --check --dry-run   # 6. MUST say "No c
 sudo supervisorctl restart apionigies       # 8. reload (brief downtime, seconds)
 ```
 
+Step 1 checks tracked files only: the server clone always carries untracked paths (backups, uploaded files, S3 migration reports).
+
 Reload gotchas (multi-tenant box, ~20 client apps under one supervisord):
+- Reload right after `migrate` and the seeds, before any one-off data command (repairs, history snapshots): until the reload, the old workers serve on the migrated schema. On 2026-12-08 that window lasted about two minutes and returned two 500s.
 - `supervisorctl` needs **sudo** (plain `supervisorctl` fails with `Permission denied` — do not misread it as a missing socket).
 - Zero-downtime alternative to restart: `sudo kill -HUP $(pgrep -f "unam/onigies/api/venv/bin/gunicorn" -P $(pgrep -x supervisord))` — reloads workers in place (the master also runs as root).
 - **Never** `systemctl restart supervisor` or `supervisorctl stop/restart all` — it takes every client app down. Only ever touch `apionigies` (port `6018`; the old `[program:onigies]` on `:6005` with venv `~/env/onigies` is NOT this app — this app's venv is `~/unam/onigies/api/venv`).
@@ -106,6 +109,7 @@ Hit endpoints that exercise real models:
 | Anonymous GET on a real private attachment's download endpoint (`/api/flow/<app>/<model>/<pk>/attachments/<id>/download/`) | 404 (existence hidden) |
 | From `manage.py shell`: `Attachment.objects.exclude(file="").first().file.url` fetched with urllib | 200 — proves S3 signing works end-to-end (with `USE_S3_FILES=0`, the old `/files/<name>` → 200 check applies instead) |
 | `tail ~/unam/logs/onigies_api/error.log` | no new tracebacks |
+| `sudo grep onigies /var/log/nginx/access.log`, lines with a 5xx status from the `migrate` time on (the log is shared by every client app on the box) | none — Django request 500s never reach gunicorn's `error.log` (the project sets no `LOGGING`) |
 | Manual: login on the dashboard, open /respuestas and a BP package | works |
 | Manual (from the cp release on): as reviewer, «Ejes del cuestionario» lists and opens an axis; as a test IES (`is_test`), /respuestas shows the cp questionnaire with the gate message while `cp_open_at` is empty | works |
 

@@ -92,6 +92,7 @@ Más sondas, contra la base local, desde `api/`:
 | `ies/tests.py` · `LoginPayloadInstitutionTests` | `is_test` viaja en el payload de `/login/` |
 | `ies/tests.py` · `AdminOnlyCatalogTests` | adr-0043: una revisora sin `is_staff` lee el catálogo de periodos (sin permiso declarado: el de administración por defecto) y al escribirlo recibe 403 sin cambios; administración sí lo escribe |
 | `ies/tests.py` · `UserCatalogAdminTests` | el catálogo `user` de `/catalogs/all/` incluye las cuentas de administración (superusuaria sin `reviewer` ni institución), para la revisora y para la IES: el timeline muestra su nombre en vez de «Revisora» |
+| `ies/tests.py` · `UserFullnameTests` | `fullname` llega igual a `get_full_name()` en la fila de la lista de personas staff (`/user/`) y en el payload de sesión: sin él, la columna «Nombre» del panel mostraba siempre «—» |
 | `ies/tests.py` · `InvitationEmailUniquenessTests` | alta de invitación: un correo ya registrado o con invitación sin usar da 400 en `email`; uno cuya invitación ya se usó, 201 |
 | `ies/test_recovery.py` · `PasswordRecoveryTokenModelTest` | token de recuperación: expiración automática, validez (nuevo, expirado, usado), `mark_used` |
 | `ies/test_recovery.py` · `PasswordRecoveryRequestViewTest` | solicitud: siempre 200 sin revelar si el correo existe, usuarias inactivas ignoradas, correo sin distinguir mayúsculas, la nueva solicitud invalida los tokens previos, 400 sin `email` |

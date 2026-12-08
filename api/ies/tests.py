@@ -160,3 +160,31 @@ class UserCatalogAdminTests(APITestCase):
 
     def test_ies_sees_admin(self) -> None:
         self.assertIn(self.admin.pk, self.user_ids(self.ies_user))
+
+
+class UserFullnameTests(APITestCase):
+    """`fullname` sale de `User.get_full_name()` en la lista de personas
+    staff y en el payload de sesión. Con `source='full_name'` (atributo que
+    no existe) DRF omitía el campo sin error y la columna «Nombre» del
+    panel mostraba siempre «—»."""
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.admin = User.objects.create_superuser(
+            'adm', password='x', email='adm@x.mx')
+        cls.reviewer = User.objects.create_user(
+            'rev', password='x', reviewer=True,
+            first_name='Ana', last_name='Ruiz')
+
+    def test_staff_list_row(self) -> None:
+        self.client.force_authenticate(self.admin)
+        response = self.client.get(reverse('user-list'))
+        self.assertEqual(response.status_code, 200)
+        data = response.data
+        rows = data['results'] if isinstance(data, dict) else data
+        row = next(r for r in rows if r['id'] == self.reviewer.pk)
+        self.assertEqual(row.get('fullname'), self.reviewer.get_full_name())
+
+    def test_login_payload(self) -> None:
+        data = UserDataSerializer(self.reviewer).data
+        self.assertEqual(data.get('fullname'), self.reviewer.get_full_name())

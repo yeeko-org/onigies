@@ -24,7 +24,7 @@ class UserLoginSerializer(serializers.Serializer):
 
 
 class UserDataSerializer(serializers.ModelSerializer):
-    fullname = serializers.ReadOnlyField(source="full_name")
+    fullname = serializers.ReadOnlyField(source="get_full_name")
     token = serializers.ReadOnlyField(source="auth_token.key")
     institution = InstitutionSimpleSerializer(read_only=True)
     institution_details = InstitutionFullSerializer(
@@ -189,7 +189,7 @@ class UserListSerializer(serializers.ModelSerializer):
     expone las banderas de permisos que el panel puede alternar.
     """
 
-    fullname = serializers.ReadOnlyField(source='full_name')
+    fullname = serializers.ReadOnlyField(source='get_full_name')
 
     class Meta:
         model = User

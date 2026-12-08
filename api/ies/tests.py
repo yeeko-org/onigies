@@ -135,8 +135,13 @@ class AdminOnlyCatalogTests(APITestCase):
 
 class UserCatalogAdminTests(APITestCase):
     """El catálogo `user` de `/catalogs/all/` incluye las cuentas de
-    administración (sin `reviewer` ni institución): firman eventos del
-    flujo y sin ellas el timeline mostraba «Revisora» en vez del nombre."""
+    administración (sin `reviewer` ni institución), que firman eventos del
+    flujo y el timeline debe nombrar. A la IES le llegan en la fila
+    recortada, sin `username` (a veces es el correo) ni banderas de staff,
+    con `reviewer` verdadero para que el lado del evento se resuelva; la
+    revisión recibe la fila completa."""
+
+    TRIMMED_KEYS = {'id', 'first_name', 'last_name', 'full_name', 'reviewer'}
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -149,24 +154,30 @@ class UserCatalogAdminTests(APITestCase):
         cls.admin = User.objects.create_superuser(
             'adm', password='x', email='adm@x.mx')
 
-    def user_ids(self, requester: User) -> set:
+    def user_rows(self, requester: User) -> dict:
         self.client.force_authenticate(requester)
         response = self.client.get(reverse('catalogs_all'))
         self.assertEqual(response.status_code, 200)
-        return {row['id'] for row in response.data['user']}
+        return {row['id']: row for row in response.data['user']}
 
     def test_reviewer_sees_admin(self) -> None:
-        self.assertIn(self.admin.pk, self.user_ids(self.reviewer))
+        rows = self.user_rows(self.reviewer)
+        self.assertIn(self.admin.pk, rows)
+        self.assertEqual(rows[self.admin.pk]['username'], 'adm')
 
     def test_ies_sees_admin(self) -> None:
-        self.assertIn(self.admin.pk, self.user_ids(self.ies_user))
+        rows = self.user_rows(self.ies_user)
+        self.assertIn(self.admin.pk, rows)
+        for row in rows.values():
+            self.assertEqual(set(row), self.TRIMMED_KEYS)
+        self.assertTrue(rows[self.admin.pk]['reviewer'])
 
 
 class UserFullnameTests(APITestCase):
-    """`fullname` sale de `User.get_full_name()` en la lista de personas
-    staff y en el payload de sesión. Con `source='full_name'` (atributo que
-    no existe) DRF omitía el campo sin error y la columna «Nombre» del
-    panel mostraba siempre «—»."""
+    """`fullname` llega igual a `User.get_full_name()` en la fila de la
+    lista de personas staff y en el payload de sesión: de él lee la columna
+    «Nombre» del panel, y un `source` que no resuelve hace que DRF omita
+    el campo sin error."""
 
     @classmethod
     def setUpTestData(cls) -> None:

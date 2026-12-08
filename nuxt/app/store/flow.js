@@ -159,10 +159,11 @@ export const useFlowStore = defineStore('flow', () => {
   }
 
   /**
-   * Lado de un evento: el rol de quien lo escribió. El catálogo de personas
-   * usuarias de la IES solo trae a las suyas y a las revisoras, y el de la
-   * revisión a todas las de institución: una persona ausente del catálogo
-   * es staff sin institución, o sea del lado de la revisión.
+   * Lado de un evento: el rol de quien lo escribió. La IES recibe a sus
+   * personas, a las revisoras y a las cuentas de administración en una fila
+   * recortada (sin `username` ni banderas de staff) cuyo `reviewer` colapsa
+   * las tres banderas; la revisión y la administración, la fila completa.
+   * Una persona ausente del catálogo se trata como del lado de la revisión.
    */
   function eventSide(ev) {
     const user = useMainStore().users_by_id[ev?.user]

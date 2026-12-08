@@ -7,7 +7,8 @@ from ies.models import User
 from flow.models import ROLE_CHOICES
 from ps_schema.models import LEVEL_CHOICES
 from ps_schema.registry import catalog_registry, collection_registry
-from api.views.auth.serializers import UserProfileSerializer
+from api.views.auth.serializers import (
+    UserProfileSerializer, UserTrimmedSerializer)
 
 
 class CatalogsView(APIView):
@@ -37,8 +38,10 @@ class CatalogsView(APIView):
             else:
                 ies_users = User.objects.filter(institution__isnull=False)
             all_users = (reviewer_users | ies_users).distinct()
-            catalogs["user"] = UserProfileSerializer(
-                all_users, many=True).data
+            serializer_class = (
+                UserTrimmedSerializer if request.user.institution
+                else UserProfileSerializer)
+            catalogs["user"] = serializer_class(all_users, many=True).data
         else:
             catalogs["institution"] = []
         return Response(catalogs)

@@ -58,12 +58,20 @@ const USERS = [
     first_name: '', last_name: '', reviewer: true, full_name: 'Revisora' },
 ]
 
+// Lo que recibe una sesión de IES: la fila recortada de `/catalogs/all/`.
+const IES_USERS = [
+  { id: 1, first_name: 'IES', last_name: '', full_name: 'IES',
+    reviewer: false },
+  { id: 2, first_name: 'Revisora', last_name: '', full_name: 'Revisora',
+    reviewer: true },
+]
+
 // Catálogos para /respuestas: los de las fichas más los que lee la captura.
 export const cpIesCatalogs = {
   ...mockRespuestasCatalogs,
   question_type: QUESTION_TYPES,
   a_option: A_OPTIONS,
-  user: USERS,
+  user: IES_USERS,
   flow_roles: { reviewer: 'Revisora', ies: 'Institución' },
 }
 

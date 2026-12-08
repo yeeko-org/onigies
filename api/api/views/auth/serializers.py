@@ -64,6 +64,28 @@ class UserProfileSerializer(serializers.ModelSerializer):
         ]
 
 
+class UserTrimmedSerializer(serializers.ModelSerializer):
+    """Fila del catálogo `user` que recibe una persona de IES: solo lo que
+    el timeline del flujo necesita para nombrar al autor de un evento.
+
+    Sin `username` (a veces es el correo) ni las banderas de staff: la IES
+    no distingue a la administración de las revisoras. `reviewer` colapsa
+    las tres banderas (`User.is_reviewer`) para que `flowRoleOf` siga
+    resolviendo el lado. `full_name` es solo el nombre real, vacío si no
+    hay: `get_full_name()` caería al username o al correo.
+    """
+
+    full_name = serializers.SerializerMethodField()
+    reviewer = serializers.ReadOnlyField(source="is_reviewer")
+
+    def get_full_name(self, obj: User) -> str:
+        return " ".join(filter(None, [obj.first_name, obj.last_name]))
+
+    class Meta:
+        model = User
+        fields = ["id", "first_name", "last_name", "full_name", "reviewer"]
+
+
 class UserSerializer(serializers.Serializer):
     name = serializers.CharField(required=True)
     password = serializers.CharField(

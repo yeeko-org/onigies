@@ -19,10 +19,19 @@ Reglas por tipo (skill `cp-questionnaire`):
 
 Donde la regla depende de información base y esta no tiene el dato, no
 se bloquea: la falta viaja como advertencia (`warnings`), no como error.
-"""
 
-# Transiciones que comprometen el contenido del grupo ante la revisión.
-VALIDATED_TARGETS = ('cp_completed', 'cp_adjusted')
+La compuerta completa también frena la llegada a un status que publica
+lo declarado tal cual (`clears_rulings`: «Aprobar»), venga de donde
+venga: desde la dictaminación final, un reajuste o la válvula de
+administración, lo declarado puede no haber pasado por «Completado».
+«Aprobado» significa completo y dentro de los topes.
+
+Con `granted=True` las mismas reglas leen el valor otorgado (el dictamen
+y, si no hay, lo declarado; `answer.rulings.granted_values`): es lo que
+exige «Dictaminar», donde la revisión completa lo que falte dictaminando.
+En sectorial, un dictamen explícito sin sectores es un valor (la medida
+puede quedar sin población alcanzada).
+"""
 
 MAX_LISTED_ISSUES = 8
 
@@ -69,12 +78,28 @@ def short_text(text: str, limit: int = 80) -> str:
     return text if len(text) <= limit else text[:limit - 1] + '…'
 
 
-def _a_issues(group, observable, result: Completion) -> None:
-    answered = {
-        r.question_id for r in group.a_responses.all()
-        if r.selected_option_id is not None}
+def _row_values(row, granted: bool) -> dict:
+    """{campo declarado: valor} de una fila tipada: lo declarado o, con
+    `granted`, el valor otorgado. Los M2M, como conjunto de ids; sin
+    fila, vacío (todo falta)."""
+    from answer.rulings import declared_value, granted_values
+
+    if row is None:
+        return {}
+    if granted:
+        return granted_values(row, as_ids=True)
+    return {field: declared_value(row, field) for field in row.RULINGS}
+
+
+def _by_question(rows) -> dict:
+    return {row.question_id: row for row in rows}
+
+
+def _a_issues(group, observable, result: Completion, granted: bool) -> None:
+    rows = _by_question(group.a_responses.all())
     for question in observable.aquestion_set.all():
-        if question.id not in answered:
+        values = _row_values(rows.get(question.id), granted)
+        if values.get('selected_option') is None:
             result.errors.append(
                 f'Falta responder: {short_text(question.text)}')
 
@@ -94,16 +119,17 @@ def _count_within(value, name, label, gen: dict, what: str,
             f'en información base ({gen[name][0]}).')
 
 
-def _b_issues(group, observable, gen: dict, result: Completion) -> None:
-    responses = {r.question_id: r for r in group.b_responses.all()}
+def _b_issues(group, observable, gen: dict, result: Completion,
+              granted: bool) -> None:
+    rows = _by_question(group.b_responses.all())
     for question in observable.bquestion_set.all():
-        response = responses.get(question.id)
+        values = _row_values(rows.get(question.id), granted)
         fields = ['academic_instances_complying']
         if question.includes_admin:
             fields.append('admin_instances_complying')
         for field in fields:
             gen_name, label = B_DENOMINATORS[field]
-            value = getattr(response, field, None)
+            value = values.get(field)
             if value is None:
                 result.errors.append(
                     f'Falta el número de instancias {label} que cumplen.')
@@ -111,24 +137,25 @@ def _b_issues(group, observable, gen: dict, result: Completion) -> None:
             _count_within(value, gen_name, label, gen, 'instancias', result)
 
 
-def _reach_issues(group, observable, result: Completion) -> None:
-    responses = {r.question_id: r for r in group.reach_responses.all()}
+def _reach_issues(group, observable, result: Completion,
+                  granted: bool) -> None:
+    rows = _by_question(group.reach_responses.all())
     for question in observable.reachquestion_set.all():
-        response = responses.get(question.id)
-        if response is None:
-            result.errors.append(
-                'Falta indicar a qué poblaciones alcanza la medida.')
-            continue
-        escape = question.has_general_planning and response.not_focalized
-        if not escape and not response.sectors.exists():
+        row = rows.get(question.id)
+        values = _row_values(row, granted)
+        escape = question.has_general_planning and values.get(
+            'not_focalized')
+        ruled = granted and row is not None and row.final_sectors_ruled
+        if not (escape or values.get('sectors') or ruled):
             result.errors.append(
                 'Falta indicar a qué poblaciones alcanza la medida.')
 
 
-def _plan_issues(group, observable, gen: dict, result: Completion) -> None:
-    responses = {r.question_id: r for r in group.plan_responses.all()}
+def _plan_issues(group, observable, gen: dict, result: Completion,
+                 granted: bool) -> None:
+    rows = _by_question(group.plan_responses.all())
     for question in observable.planquestion_set.all():
-        response = responses.get(question.id)
+        values = _row_values(rows.get(question.id), granted)
         for field, (gen_name, label) in PLAN_LEVELS.items():
             declared = gen.get(gen_name)
             if declared is None or declared[0] is None:
@@ -140,7 +167,7 @@ def _plan_issues(group, observable, gen: dict, result: Completion) -> None:
                 continue
             if declared[1]:
                 continue
-            value = getattr(response, field, None)
+            value = values.get(field)
             if value is None:
                 result.errors.append(
                     f'Falta el conteo de {label} en: '
@@ -152,12 +179,12 @@ def _plan_issues(group, observable, gen: dict, result: Completion) -> None:
                     f'{short_text(question.text)}')
 
 
-def _special_issues(group, observable, result: Completion) -> None:
-    responses = {r.question_id: r for r in group.special_responses.all()}
+def _special_issues(group, observable, result: Completion,
+                    granted: bool) -> None:
+    rows = _by_question(group.special_responses.all())
     for question in observable.specialquestion_set.all():
-        response = responses.get(question.id)
-        total = getattr(response, 'total', None)
-        complying = getattr(response, 'complying', None)
+        values = _row_values(rows.get(question.id), granted)
+        total, complying = values.get('total'), values.get('complying')
         if total is None:
             result.errors.append(
                 f'Falta el total en: {short_text(question.text)}')
@@ -171,8 +198,10 @@ def _special_issues(group, observable, result: Completion) -> None:
                 f'en: {short_text(question.text)}')
 
 
-def group_completion(group_response, gen: dict | None = None) -> Completion:
-    """Qué le falta al grupo para poder darse por completado.
+def group_completion(group_response, gen: dict | None = None,
+                     granted: bool = False) -> Completion:
+    """Qué le falta al grupo para poder darse por completado; con
+    `granted`, sobre el valor otorgado (lo que exige «Dictaminar»).
 
     `gen` (salida de `gen_values`) se pasa cuando quien llama ya tiene
     las generales del survey a la mano —el eje completo las resuelve
@@ -188,29 +217,34 @@ def group_completion(group_response, gen: dict | None = None) -> Completion:
             observable_response.survey)
 
     if type_name == 'a_questions':
-        _a_issues(group_response, observable, result)
+        _a_issues(group_response, observable, result, granted)
     elif type_name == 'b_questions':
-        _b_issues(group_response, observable, gen_or_query(), result)
+        _b_issues(group_response, observable, gen_or_query(), result,
+                  granted)
     elif type_name == 'reach':
-        _reach_issues(group_response, observable, result)
+        _reach_issues(group_response, observable, result, granted)
     elif type_name == 'plans':
-        _plan_issues(group_response, observable, gen_or_query(), result)
+        _plan_issues(group_response, observable, gen_or_query(), result,
+                     granted)
     elif type_name == 'special':
-        _special_issues(group_response, observable, result)
+        _special_issues(group_response, observable, result, granted)
     return result
 
 
-def completion_errors(group_response, target) -> list[str]:
-    """Errores del gancho del motor para la transición pedida. Solo al
-    entrar a los status que comprometen el grupo ante la revisión."""
-    if target.name not in VALIDATED_TARGETS:
-        return []
-    issues = group_completion(group_response).errors
-    if not issues:
-        return []
+def listed(issues: list[str]) -> list[str]:
+    """Los primeros `MAX_LISTED_ISSUES` y un resumen del resto."""
     hidden = len(issues) - MAX_LISTED_ISSUES
     errors = issues[:MAX_LISTED_ISSUES]
     if hidden > 0:
         errors.append(
             f'… y {hidden} pendiente{"" if hidden == 1 else "s"} más.')
     return errors
+
+
+def completion_errors(group_response, target) -> list[str]:
+    """Errores del gancho del motor para la transición pedida: todo lo
+    que falta al entrar a los status que comprometen el grupo ante la
+    revisión o que publican lo declarado tal cual (`clears_rulings`)."""
+    if not (target.commits_content or target.clears_rulings):
+        return []
+    return listed(group_completion(group_response).errors)

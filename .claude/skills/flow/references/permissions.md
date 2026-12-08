@@ -25,10 +25,10 @@ Content writes check it on the server in the three sections. gen: the `Survey` P
 `validate_flow_transition(user, target) → list[str]`, read by both `validate_transition` and `validate_admin_transition`. Domain vetoes only — the turn rules are the motor's. What each participant vetoes today:
 
 - `GoodPracticePackage`, `GeneralPackage`: the send when the period is closed (`Period.is_bp_submission_closed` / `is_gen_submission_closed`); reviewers and test institutions are exempt.
-- `GeneralGroupResponse`: completeness of the group's answers for `gen_completed` (`survey.general_validation`).
+- `GeneralGroupResponse`: completeness of the group's answers for the statuses with `Status.commits_content` (`gen_completed`, `gen_adjusted`; `survey.general_validation`).
 - `AxisValue`: the answer gate for the IES (`capture_lock_errors`), plus the send and resend (`cp_sent`, `cp_resent`) when the period is closed (`Period.is_cp_submission_closed`); reviewers and test institutions are exempt from the latter.
-- `ObservableResponse`: gate + the initial question answered for the validated targets.
-- `GroupResponse`: a group without capture refuses every menu transition (it sits in `cp_approved`, an IES-role status that would offer a readjust of nothing); then gate + `answer.group_validation.completion_errors`.
+- `ObservableResponse`: gate + the initial question answered for the statuses with `commits_content`.
+- `GroupResponse`: a group without capture refuses every menu transition (it sits in `cp_approved`, an IES-role status that would offer a readjust of nothing); then gate + `answer.group_validation.completion_errors`, which checks the statuses with `commits_content` and every `clears_rulings` arrival.
 
 The bp package's `discard/` and `reopen/` actions check the period and the IES turn themselves before calling `execute_transition`.
 

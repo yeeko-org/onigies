@@ -1,27 +1,52 @@
 """Abstract model of the cp hierarchy under the real seed and the engine
-rules as coded at HEAD 2a01453 (run 3, 2026-12-05; run 2 at 7329bcc is
-kept in out/run2_scripts/). Mirrors:
+rules as coded at HEAD 4926424 plus the working tree of 2026-12-07, third
+pass (run 6: the start+revert macro only from a state where no group holds
+ruled_hist, `revert_allowed`; run 5 in out/run5/cp_model_run5_backup.py;
+run 4 is kept in out/run4/cp_model_run4_backup.py, run 3 at
+2a01453 in out/run3/cp_model_run3_backup.py, run 2 at 7329bcc in
+out/run2_scripts/). Run 5 changes: «ruling in force» = ruling bit (index
+2: a ruling that differs from the declared value) AND ruled_hist (index
+3: formalized by an arrival at cp_ruled that no revert undid and no later
+approval cleared, `answer.rulings.ruling_in_force`); entering a
+clears_rulings status drops both bits; nothing_ruled_in_axis refuses
+only while some group holds a ruling in force (no status name read);
+every arrival of a group at a clears_rulings status needs the declared
+content complete (the hook, menu and valve alike); an IES save on a group
+with a stored ruling may leave the ruling equal to the declared value
+(ruling bit falls, extra save outcome); the start+revert macro also lets
+a complete moved group be approved inside the reverted phase (both bits
+fall). Run 4 changes: the «No» door has
+no review guard (only turn, closed axis, gate); cp_partial carries the
+entry rule has_postponed_group and the edge cp_partial -> cp_approved
+(from the seed); nothing_ruled_in_axis also reads the ruling history
+(group bit «ruled_hist», index 3: the group reached cp_ruled and no
+admin revert of the phase undid it, `answer.rulings.group_was_ruled`);
+an IES save never clears a ruling (no `clear_ruling` save move any
+more). Mirrors:
 - flow.services.validate_transition / _apply_transition / _propagate_up /
   _propagate_down / assign_auto_status (now `Status.on_save`, applied to
   the object and to each ancestor independently, no propagation) /
   assign_status_tree
 - flow.permissions.root_turn_errors / user_can_edit_flow_content /
   user_can_edit_rulings
-- answer.flow_rules (5 entry rules; run 3: nothing_ruled_in_axis looks
-  only at cp_ruled statuses, not at stored rulings), the
+- answer.flow_rules (6 entry rules; nothing_ruled_in_axis reads cp_ruled
+  statuses and ruled_hist, not stored rulings), the
   GroupResponse / ObservableResponse / AxisValue hooks, GroupResponse.save
   (a status with `clears_rulings` empties the rulings)
 - answer.services.init_value_errors / set_init_value (closed axis = any
-  public axis status; review-active = `review_started` capture groups,
-  and since run 3 also the observable's own status)
+  public axis status; run 4: no review-active refusal)
 - answer.final_ruling.start_final_ruling and revert_final_ruling (the
   revert as a macro move, see `revert_moves`)
 - flow.services.validate_admin_transition (valve; targets need an
   incoming edge)
 Assumptions (the model's simplifications): answer gate open; cp submission
 period open (variant flag send_closed); ruling caps (ruling_errors) always
-satisfiable; a group's content completeness is one boolean the IES sets on
-any save; rulings are one boolean per group; «Parcialmente» is the «Sí»
+satisfiable and a ruling move leaves the granted values complete (so
+«Dictaminar» needs only the ruling bit; run 5: `ruling_errors` is the
+whole completion gate on granted values); declared values within the
+capture caps; a group's content completeness is one boolean the IES sets
+on any save, and run 5 reads it for «Aprobar» too; rulings are one
+boolean per group; «Parcialmente» is the «Sí»
 branch: the stored value is the same abstract 'yes', and the move
 `init=partial` from 'yes' is the yes<->partial switch (a content save of
 the observable).
@@ -100,9 +125,9 @@ class Tree:
             elif self.M[i] == 'O':
                 s.append(['cp_pre_start', None])
             elif self.nocap[i]:
-                s.append([APPROVED, True, False])
+                s.append([APPROVED, True, False, False])
             else:
-                s.append(['cp_pre_start', False, False])
+                s.append(['cp_pre_start', False, False, False])
         return self.freeze(s)
 
     def freeze(self, s):
@@ -123,7 +148,12 @@ class Tree:
     def set_status(self, s, i, t):
         s[i][0] = t
         if self.M[i] == 'G' and flag(t, 'clear'):
-            s[i][2] = False          # GroupResponse.save: clears_rulings
+            # GroupResponse.save clears the rulings; the approval also ends
+            # the formalization (ruling_formalized reads arrivals after it)
+            s[i][2] = False
+            s[i][3] = False
+        if self.M[i] == 'G' and t == RULED:
+            s[i][3] = True           # an arrival event at cp_ruled
 
     def prop_up(self, s, i, t):
         if not applies(t, LBL[self.M[i]]):
@@ -178,8 +208,12 @@ class Tree:
                 or any(s[g][0] == RULED or s[g][2] for g in self.groups))
 
     def anything_ruled(self, s):
-        """Run 3 rule (nothing_ruled_in_axis): only cp_ruled statuses."""
-        return any(s[i][0] == RULED for i in range(self.n))
+        """Run 5 rule (nothing_ruled_in_axis): some group holds a ruling in
+        force (ruling bit and ruled_hist)."""
+        return any(s[g][2] and s[g][3] for g in self.groups)
+
+    def in_force(self, s, g):
+        return bool(s[g][2] and s[g][3])
 
     def entry_errors(self, s, i, t):
         errs = []
@@ -206,6 +240,11 @@ class Tree:
             elif r == 'group_ruling_ready':
                 if self.M[i] == 'G' and not s[i][2]:
                     errs.append('entry:no_ruling')
+            elif r == 'has_postponed_group':
+                if self.M[i] != 'G' and not any(
+                        s[c][0] == 'cp_postponed'
+                        for c in self.children[i] if not self.nocap[c]):
+                    errs.append('entry:no_postponed_group')
             elif r == 'has_ruled_child':
                 if self.M[i] != 'G' and not any(
                         s[c][0] == RULED for c in self.children[i]):
@@ -226,7 +265,7 @@ class Tree:
         else:
             if s[i][0] == APPROVED and self.nocap[i]:
                 return ['hook:nocap']
-            if t in VALIDATED and not s[i][1]:
+            if (t in VALIDATED or flag(t, 'clear')) and not s[i][1]:
                 errs.append('hook:incomplete')
         return errs
 
@@ -273,12 +312,6 @@ class Tree:
             return ['init:not_ies_turn']
         if is_public(axis):
             return ['init:closed_axis']
-        if answer == 'no' and s[oi][1] != 'no':
-            if any(review_started(s[g][0]) for g in self.children[oi]
-                   if not self.nocap[g]):
-                return ['init:review_active']
-            if review_started(s[oi][0]):
-                return ['init:observable_reviewed']
         return []
 
     def init_effect(self, s, oi, answer):
@@ -321,16 +354,20 @@ class Tree:
         for gi in self.groups:
             if not self.can_edit_content(s0, gi):
                 continue
+            # run 5: with a stored ruling, the new declared value may equal
+            # it, and a ruling equal to the declared value does not count
+            equal = (False, True) if s0[gi][2] else (False,)
             for complete in (True, False):
-                for clear in ((False, True) if s0[gi][2] else (False,)):
+                for now_equal in equal:
                     s = self.thaw(s0)
                     s[gi][1] = complete
-                    if clear:
+                    if now_equal:
                         s[gi][2] = False
                     self.assign_auto(s, gi)
+                    tag = ',ruling_now_equal' if now_equal else ''
                     out.append(('ies', 'save',
                                 f'{self.name(gi)}:save(complete={complete}'
-                                f'{",clear_ruling" if clear else ""})'
+                                f'{tag})'
                                 f'(from {s0[gi][0].replace("cp_", "")})',
                                 self.freeze(s)))
         # IES initial answer
@@ -386,6 +423,15 @@ class Tree:
     def moved_by_start(self, s0):
         return [i for i in self.tree_order if s0[i][0] not in RESOLVED]
 
+    def revert_allowed(self, s0):
+        """Run 6 (Ricardo, option 1): the revert exists only when no group
+        held a ruling in force when the phase started from s0. The engine
+        reads it as «formalized just before the start event»
+        (`answer.final_ruling.revert_rule_errors`), i.e. ruled_hist alone;
+        hunts3 HR checks that no reachable start state has ruled_hist
+        without the ruling bit, where the two readings would differ."""
+        return not any(s0[g][3] for g in self.groups)
+
     def revert_moves(self, s0):
         """Macro move (my label «start+revert»): the reviewer starts the
         final ruling from s0, writes rulings / approves / rules inside the
@@ -394,23 +440,33 @@ class Tree:
         (adr-0031); the objects the start left alone cannot move inside
         the phase (approved/ruled have role ies, not_present is terminal).
         So the outcome is s0 with any ruling bits on the capture groups
-        the start moved: rule toggles freely in the phase, approving
-        clears, ruling keeps True."""
-        if s0[0][0] == PHASE:
+        the start moved: rule toggles freely in the phase, ruling keeps
+        True and its arrival is undone (ruled_hist as in s0). Run 5: a
+        complete moved group may also be approved inside the phase, which
+        clears its rulings and ends its formalization (both bits False,
+        tag «A»); the revert puts its status back."""
+        if s0[0][0] == PHASE or not self.revert_allowed(s0):
             return []
         moved = [g for g in self.moved_by_start(s0)
                  if self.M[g] == 'G' and not self.nocap[g]]
+        options = []
+        for g in moved:
+            opts = [('-', False, s0[g][3]), ('R', True, s0[g][3])]
+            if s0[g][1]:
+                opts.append(('A', False, False))
+            options.append(opts)
         out = []
         seen = set()
-        for bits in product((False, True), repeat=len(moved)):
+        for picks in product(*options):
             s = self.thaw(s0)
-            for g, b in zip(moved, bits):
-                s[g][2] = b
+            for g, (_, ruling, hist) in zip(moved, picks):
+                s[g][2] = ruling
+                s[g][3] = hist
             ns = self.freeze(s)
             if ns == s0 or ns in seen:
                 continue
             seen.add(ns)
-            tag = ''.join('R' if b else '-' for b in bits)
+            tag = ''.join(p[0] for p in picks)
             out.append(('admin', 'revert',
                         f'A:start+revert(from {s0[0][0]};rulings={tag})',
                         ns))
@@ -455,7 +511,8 @@ class Tree:
             if self.M[i] == 'O':
                 parts.append(f'{self.name(i)}={st}[{x[1]}]')
             elif self.M[i] == 'G' and not self.nocap[i]:
-                extra = ('c' if x[1] else '') + ('R' if x[2] else '')
+                extra = (('c' if x[1] else '') + ('R' if x[2] else '')
+                         + ('H' if len(x) > 3 and x[3] else ''))
                 parts.append(f'{self.name(i)}={st}'
                              + (f'[{extra}]' if extra else ''))
             else:

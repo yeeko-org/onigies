@@ -9,7 +9,13 @@ model and differential found. Labels are mine:
      asserts the 400.
   HPA «preliminar todo aprobado»: an observable in cp_partial whose
      blocks are all approved cannot be approved by the reviewer; the axis
-     has to go back to the IES and come again.
+     has to go back to the IES and come again. CLOSED in run 4 (decision
+     of 2026-12-07: edge cp_partial -> cp_approved, and the request needs
+     a postponed block): test_hpa_round_trip now asserts the direct close.
+  F3 «revisado que se olvida»: the «No» door passes over a block the
+     review already decided. ACCEPTED in run 4 (decision of 2026-12-07:
+     with the axis open and in the IES's turn «No» always passes):
+     test_f3 now asserts «No» over a block still approved.
 Each test asserts the behaviour found, so it FAILS once it changes.
 Run from the repo root:
 TOX_PARALLEL_ENV=seedaudit3r_repro3 api/venv/bin/pytest -c api/pytest.ini \
@@ -82,6 +88,7 @@ class PreliminaryAllApprovedTests(APITestCase):
         seed_flow()
         InitQuestionTypes()
         cls.yes = AOption.objects.create(text='Sí', value=1)
+        cls.no = AOption.objects.create(text='No', value=0)
         axis = Axis.objects.create(name='Eje 1', color='blue', order=1)
         comp = Component.objects.create(name='C1', axis=axis)
         cls.ob1 = Observable.objects.create(
@@ -113,6 +120,10 @@ class PreliminaryAllApprovedTests(APITestCase):
         obj.refresh_from_db()
 
     def test_hpa_round_trip(self):
+        """Run 4: a request without a postponed block is refused; with
+        the postponed block completed after the request, the reviewer
+        approves the observable directly and the axis closes without a
+        round trip through the IES."""
         A = AxisValue.objects.get(survey=self.survey)
         O1 = ObservableResponse.objects.get(axis_value=A,
                                             observable=self.ob1)
@@ -127,40 +138,37 @@ class PreliminaryAllApprovedTests(APITestCase):
                                             'selected_option': self.yes.pk}]},
                           format='json')
         self.go(self.ies, G2, 'cp_completed')
+        O2.refresh_from_db()
+        refused = validate_transition(self.ies, O2, S('cp_partial'), 'x')
+        print(f'\n--- HPA run 4: request with no postponed block: '
+              f'{refused or "ALLOWED"}')
+        self.assertTrue(refused)
+        # The block goes back to capture by a save, then is postponed.
+        self.client.patch(reverse('group_response-detail', args=[G2.pk]),
+                          {'a_responses': [{'question': self.aq2.pk,
+                                            'selected_option': self.no.pk}]},
+                          format='json')
+        self.go(self.ies, G2, 'cp_postponed')
         self.go(self.ies, O2, 'cp_partial', 'Revisen esto.')
+        self.go(self.ies, G2, 'cp_completed')
         self.go(self.ies, A, 'cp_sent')
         self.go(self.rev, A, 'cp_in_review')
         self.go(self.rev, G2, 'cp_approved')
-        print('\n--- HPA observable in cp_partial, its block approved, '
-              'axis in review')
-        res = {}
-        for obj, target in ((O2, 'cp_approved'), (O2, 'cp_partial_approved'),
-                            (O2, 'cp_need_changes'), (A, 'cp_approved')):
-            obj.refresh_from_db()
-            errs = validate_transition(self.rev, obj, S(target), 'motivo')
-            res[(type(obj).__name__, target)] = errs
-            print(f'    rev {type(obj).__name__}:{obj.status_id} -> '
-                  f'{target}: {errs or "ALLOWED"}')
-        # the shortest close: partial_approved, the axis back to the IES,
-        # the IES marks the observable completed and resends
-        self.go(self.rev, O2, 'cp_partial_approved')
-        self.go(self.rev, A, 'cp_need_changes', 'Marca el observable.')
-        self.go(self.ies, O2, 'cp_completed')
-        self.go(self.ies, A, 'cp_in_adjustment')
-        self.go(self.ies, A, 'cp_resent')
-        self.go(self.rev, A, 'cp_in_review')
+        O2.refresh_from_db()
+        errs = validate_transition(self.rev, O2, S('cp_approved'), 'x')
+        print(f'    rev O2:{O2.status_id} -> cp_approved: '
+              f'{errs or "ALLOWED"}')
+        self.assertEqual(errs, [])
         self.go(self.rev, O2, 'cp_approved')
         self.go(self.rev, A, 'cp_approved')
-        print(f'    closed after the round trip: A={A.status_id} '
-              f'O2={O2.status_id} G2={G2.status_id}')
-        self.assertTrue(res[('ObservableResponse', 'cp_approved')])
+        print(f'    closed directly: A={A.status_id} O2={O2.status_id} '
+              f'G2={G2.status_id}')
         self.assertEqual(A.status_id, 'cp_approved')
 
     def test_f3_approved_block_negated(self):
-        """F3 residual (my label «revisado que se olvida», run 3 shape):
-        a block the reviewer APPROVED, reopened and postponed by the IES
-        in the adjustment round, under an observable postponed again:
-        nothing today carries `review_started`, so «No» goes through."""
+        """F3, run 4: with the axis back in the IES's turn, «No» passes
+        over a block the reviewer approved and nobody reopened (run 3
+        refused this shape; only a block reopened and postponed passed)."""
         A = AxisValue.objects.get(survey=self.survey)
         O1 = ObservableResponse.objects.get(axis_value=A,
                                             observable=self.ob1)
@@ -175,19 +183,17 @@ class PreliminaryAllApprovedTests(APITestCase):
                                             'selected_option': self.yes.pk}]},
                           format='json')
         self.go(self.ies, G2, 'cp_completed')
-        self.go(self.ies, O2, 'cp_postponed')
+        self.go(self.ies, O2, 'cp_completed')
         self.go(self.ies, A, 'cp_sent')
         self.go(self.rev, A, 'cp_in_review')
         self.go(self.rev, G2, 'cp_approved')
-        self.go(self.rev, A, 'cp_need_changes', 'Lo pospuesto.')
-        self.go(self.ies, G2, 'cp_in_adjustment')
-        self.go(self.ies, G2, 'cp_postponed')
-        self.go(self.ies, O2, 'cp_postponed')
+        self.go(self.rev, O2, 'cp_need_changes', 'Revisa el observable.')
+        self.go(self.rev, A, 'cp_need_changes', 'Revisa el observable.')
         A.refresh_from_db()
         before = f'A={A.status_id} O2={O2.status_id} G2={G2.status_id}'
         set_init_value(self.ies, O2, 'no')
         for obj in (A, O2, G2):
             obj.refresh_from_db()
-        print(f'\n--- F3 residual: before «No»: {before}; after: '
+        print(f'\n--- F3 run 4: before «No»: {before}; after: '
               f'A={A.status_id} O2={O2.status_id} G2={G2.status_id}')
         self.assertEqual(G2.status_id, 'cp_not_present')

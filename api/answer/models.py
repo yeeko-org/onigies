@@ -49,11 +49,10 @@ class ObservableResponse(FlowParticipant, models.Model):
         """Gancho del motor: sin la pregunta inicial respondida el
         observable no se da por completado, y con la compuerta cerrada la
         IES no lo transiciona."""
-        from answer.group_validation import VALIDATED_TARGETS
         from survey.cp_gate import capture_lock_errors
 
         errors = capture_lock_errors(user, self.survey)
-        if target.name in VALIDATED_TARGETS and self.init_answer is None:
+        if target.commits_content and self.init_answer is None:
             errors.append(
                 'Falta responder la pregunta inicial del observable.')
         return errors
@@ -101,8 +100,9 @@ class GroupResponse(FlowParticipant, models.Model):
             clear_group_rulings(self)
 
     def validate_flow_transition(self, user, target) -> list[str]:
-        """Gancho del motor: un grupo vacío no se da por completado ni
-        por API directa (`answer.group_validation`), y con la compuerta
+        """Gancho del motor: un grupo incompleto o con topes rebasados
+        no se da por completado ni se aprueba, por el menú o por la válvula
+        de administración (`answer.group_validation`), y con la compuerta
         cerrada la IES no lo transiciona. Un grupo sin captura nace
         aprobado y ahí se queda: `cp_approved` tiene rol ies y ofrecería
         un reajuste de algo que nadie capturó."""

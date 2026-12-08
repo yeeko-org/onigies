@@ -78,4 +78,32 @@ test.describe('Cuestionario principal — dictaminación final', () => {
         { question: CP_QUESTION_ID, final_option: OPTION_NO }] })
       await expect(page.getByText(CP_QUESTION_TEXT)).toBeVisible()
     })
+
+  test('administración ve la reversión bloqueada con el motivo del eje',
+    async ({ page, context }) => {
+      const reason = 'Este eje ya tenía respuestas con un dictamen vigente.'
+      const axis = { ...makeCpAxis({ axisStatus: 'cp_final_ruling',
+        observableStatus: 'cp_final_ruling',
+        groupStatus: 'cp_final_ruling', initAnswer: 'yes',
+        selected: OPTION_YES }), revert_errors: [reason] }
+      const admin = { ...mockCpReviewerUser, is_staff: true }
+      await setAuthCookie(context, admin.token)
+      await mockCurrentUser(page, admin)
+      await mockCatalogs(page, cpReviewerCatalogs)
+      await mockFlowStatuses(page, CP_FLOW_STATUSES)
+      await mockGet(page, AXIS_URL, axis)
+      await mockGet(page, AXIS_LIST_URL, { results: [axis], total: 1 })
+
+      await page.goto('/dashboard/axis_value')
+      await page.getByText('Institucional').first().click()
+      await expect(page.getByRole('button', { name: OBSERVABLE }))
+        .toBeVisible()
+      // El chip-menú del eje en el detalle (el del renglón no despliega).
+      await page.locator('.v-chip').filter({ hasText: 'expand_more' })
+        .filter({ hasText: 'En dictaminación final' }).click()
+      const item = page.getByTestId('flow-extra-revert-final-ruling')
+      await expect(item).toBeVisible()
+      await expect(item).toContainText(reason)
+      await expect(item).toHaveClass(/v-list-item--disabled/)
+    })
 })

@@ -32,6 +32,8 @@ import FlowStatusActions from
   '~/components/dashboard/flow/FlowStatusActions.vue'
 import FlowTransitionDialogs from
   '~/components/dashboard/flow/FlowTransitionDialogs.vue'
+import ConfirmActionDialog from
+  '~/components/dashboard/common/dialog/ConfirmActionDialog.vue'
 import TitleCommon from '~/components/dashboard/common/utils/TitleCommon.vue'
 import YesNoRadio from '~/components/dashboard/common/select/YesNoRadio.vue'
 import CpGroupIcons from './CpGroupIcons.vue'
@@ -111,8 +113,8 @@ const titleColor = computed(
 
 // La respuesta inicial la da la IES en el turno del eje y mientras el eje no
 // esté cerrado (público en el catálogo): cerrado, «Sin la medida» y lo
-// demás ya contaron. El backend decide el resto (revisión activa) y
-// responde 400 con el motivo.
+// demás ya contaron. El backend decide el resto (la compuerta de
+// respuesta) y responde 400 con el motivo.
 const canAnswer = computed(() => {
   const axisStatus = flowStore.getStatus(props.axis.status)
   return props.captureOpen && !authStore.is_reviewer
@@ -130,15 +132,45 @@ const showFlow = computed(() => props.review || props.captureOpen)
 
 const savingInit = ref(false)
 
+// Pasar a «No» desde una respuesta ya dada se confirma: arrastra el
+// observable y todos sus bloques a «Sin la medida». Desde «sin responder»
+// no hay nada que perder y no se pregunta.
+const NO_CONFIRM_TEXT = 'Al indicar que no cuentas con la medida, el '
+  + 'observable y todos sus bloques pasan a «Sin la medida» y el observable '
+  + 'vale cero. Tus respuestas se conservan, pero dejan de contar. Si '
+  + 'después vuelves a «Sí», los bloques regresan a «En llenado» y la '
+  + 'revisión tendrá que aprobarlos de nuevo. ¿Quieres continuar?'
+const confirmNo = ref(false)
+// El clic ya marcó el radio en el DOM aunque el modelo no cambie: al
+// cancelar, una clave nueva lo vuelve a pintar con el valor previo.
+const initKey = ref(0)
+
 // Apagada mientras la IES aún no puede responder (compuerta cerrada); de
 // solo lectura para quien ya no tiene el turno o revisa.
 const initDisabled = computed(
   () => (!props.review && !props.captureOpen) || savingInit.value)
 
-async function onInitChange(value) {
+function onInitChange(value) {
   // Volver a «sin responder» no se ofrece.
   if (value === null || value === undefined) return
   if (value === observable.value.init_answer) return
+  if (value === 'no' && observable.value.init_answer != null) {
+    confirmNo.value = true
+    return
+  }
+  saveInit(value)
+}
+
+function onConfirmNo() {
+  confirmNo.value = false
+  saveInit('no')
+}
+
+watch(confirmNo, (open, wasOpen) => {
+  if (!open && wasOpen && !savingInit.value) initKey.value++
+})
+
+async function saveInit(value) {
   savingInit.value = true
   try {
     const res = await mainStore.patchSimple(
@@ -231,6 +263,7 @@ const previewTypes = computed(() => groups.value.map((g) => ({
         <div class="d-flex align-start flex-wrap ga-6 mb-4">
           <div class="cp-init">
             <YesNoRadio
+              :key="initKey"
               :model-value="observable.init_answer ?? null"
               :options="INIT_OPTIONS"
               :radios-width="300"
@@ -322,6 +355,15 @@ const previewTypes = computed(() => groups.value.map((g) => ({
       </div>
 
       <FlowTransitionDialogs :actions="obsActions" />
+      <ConfirmActionDialog
+        v-model="confirmNo"
+        title="¿Indicar que no cuentas con la medida?"
+        confirm-label="Continuar"
+        confirm-icon="toggle_off"
+        @confirm="onConfirmNo"
+      >
+        {{ NO_CONFIRM_TEXT }}
+      </ConfirmActionDialog>
     </v-expansion-panel-text>
   </v-expansion-panel>
 </template>

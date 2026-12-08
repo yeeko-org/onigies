@@ -27,6 +27,7 @@ El .docx de cada uno se regenera desde su record con `node docs/scripts/informes
 - [x] Texto del informe de diciembre leído por Ricardo
 - [x] Fecha y periodo del informe de diciembre ajustados en su record y su .docx regenerado
 - [x] Informe de diciembre entregado
+- [ ] Ricardo dijo si el periodo del informe de diciembre sigue «del 1 al 11 de diciembre de 2026» con el oficio fechado el 4 de enero de 2027
 
 ## 2026-11-23, tras leer el correo de administración
 
@@ -35,3 +36,7 @@ Ricardo leyó el texto del informe de diciembre y lo aceptó («P3. Ok»). El co
 ## 2026-12-03, fecha y periodo de diciembre
 
 Ricardo fijó el periodo del 1 al 11 de diciembre y el oficio fechado el 11 de diciembre de 2026: «Me dijeron que tenía que coincidir con el cronograma», que sombrea solo las dos primeras semanas de diciembre. El record quedó ajustado, el .docx regenerado y el PDF generado con `soffice --headless --convert-to pdf --outdir docs/records/assets <archivo.docx>`. Ricardo avisó que el tercer pago ya llegó. Ricardo lo envió ese mismo día («Listo, ya lo envié»). De octubre y noviembre el grafo sigue sin registrar la entrega: sus casillas quedan abiertas hasta que Ricardo lo confirme.
+
+## 2026-12-07, el oficio de diciembre pasa al 4 de enero de 2027
+
+En la sesión del 7 de diciembre ([[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]) Ricardo pidió desde el celular los tres informes («No eran los informes que quería, eran los administrativos»: el coordinador le había mandado primero otros) y después: «Puedes cambiar la fecha del último al 4 de enero de 2027 y enviarlo de nuevo?». El oficio de [[2026-12-11-informe-de-actividades-diciembre-2026]] quedó «Ciudad de México a 4 de enero de 2027», con el .docx y el PDF regenerados y enviados a Ricardo. Cambió solo esa fecha: el periodo sigue «del 1 al 11 de diciembre de 2026» en sus dos menciones, que Ricardo había fijado el 3 de diciembre para que coincidiera con el cronograma. El coordinador le preguntó si el periodo también cambia y no hubo respuesta. El record conserva su id con `2026-12-11` para no romper enlaces. No consta si Ricardo vuelve a entregarlo a la CIGU con la fecha nueva; el correo de administración fijaba la entrega de diciembre para el 5 de enero de 2027.

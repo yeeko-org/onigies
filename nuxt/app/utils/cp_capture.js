@@ -366,3 +366,13 @@ export function buildRulingPayload(typeName, questionId, fields) {
   if (!spec) return null
   return { [spec.responses]: [{ question: Number(questionId), ...fields }] }
 }
+
+/**
+ * Motivos que pre-bloquean una transición del grupo y que el servidor aplica
+ * en el gancho del modelo, no en una entry_rule: «Aprobar» (el destino con
+ * `clears_rulings`) publica lo declarado tal cual, así que exige lo mismo que
+ * «Marcar como completado» (`completion.errors` del servidor).
+ */
+export function groupTransitionBlockers(group, t) {
+  return t?.clears_rulings ? group?.completion?.errors || [] : []
+}

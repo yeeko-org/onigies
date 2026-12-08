@@ -2,7 +2,7 @@
 type: task
 id: task-55
 title: Candado de periodo para la edición de los datos base del Survey
-state: open
+state: closed
 date: 2026-08-03
 owner: ai
 source: ["[[2026-07-28-reunion-flujo-bp-e-informacion-base]]"]
@@ -25,13 +25,15 @@ Se separa de [[task-193]] (antes [[task-10]], absorbida) —que cubre el mismo a
 
 **Actualización (2026-12-05, sesión de implementación de la dictaminación final):** cambió el punto de partida. Desde `2a01453` el PATCH del `Survey` ya revisa el turno y `content_editable` para la IES (`api/api/views/survey/serializers.py`, código `not_editable`, prueba `GeneralContentTurnLockTests` en `api/survey/tests.py`): con el paquete fuera de su turno, o un grupo ya aprobado, responde 403 y no guarda nada. Lo único que falta es la mitad del periodo —el 403 cuando `is_gen_submission_closed`— y el mismo candado en los adjuntos. El ejecutor lo dejó para esta task y lo devolvió como pregunta: Ricardo decide antes del deploy si se hace ya o se queda aquí ([[task-218]], punto 5).
 
+**Actualización (2026-12-07, absorbida por [[task-220]]):** el coordinador propuso cerrar aquí el candado por fecha en la sesión del 7 de diciembre ([[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]). Ricardo (P17): «Me parece bien, pero hagamos esto: que sean dos fechas: para enviar la información completa y otra fecha para enviar las correcciones, el problema es que este cambio implica ver dónde se despliega para las IES y dónde del dashboard, así que mejor mover todo esto a una nueva tarea». Todo lo pendiente de esta task, el candado de los adjuntos incluido, sigue en [[task-220]].
+
 Es el respaldo técnico de [[adr-0007]]: si las IES pueden mover los datos base después de validados, cambian los denominadores de los indicadores.
 
 ## Criterios de aceptación
 
 - [x] Ricardo definió cómo se modela el cierre de la información base — `Period.gen_submission_deadline` + `is_gen_submission_closed` (sesión del 2026-08-04, migración `ies/0012`; ver «Actualización (2026-08-06)»)
-- [ ] Una petición de actualización del Survey con la información base cerrada responde 403
-- [ ] La revisora conserva la capacidad de corregir después del cierre, si así se definió — la pregunta de si las revisoras corrigen datos de generales está en la agenda con Rubén, [[task-165]], «Información base»; sin su respuesta se mantiene el 403 de hoy
-- [ ] Hay un test que lo cubre
+- ~~Una petición de actualización del Survey con la información base cerrada responde 403~~ — se muda a [[task-220]], con dos fechas
+- ~~La revisora conserva la capacidad de corregir después del cierre, si así se definió~~ — se muda a [[task-220]] — la pregunta de si las revisoras corrigen datos de generales está en la agenda con Rubén, [[task-165]], «Información base»; sin su respuesta se mantiene el 403 de hoy
+- ~~Hay un test que lo cubre~~ — se muda a [[task-220]]
 
 **2026-11-26:** colgaba de [[task-41]] (la sección de información base capturable por las IES), cerrada ese día con sus criterios cumplidos; queda sin padre.

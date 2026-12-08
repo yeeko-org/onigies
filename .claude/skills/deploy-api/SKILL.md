@@ -71,7 +71,8 @@ git pull origin production                  # 3. bring the code
 venv/bin/pip install -r requirements.txt    # 4. only if requirements changed
 venv/bin/python manage.py migrate           # 5. schema
 venv/bin/python manage.py makemigrations --check --dry-run   # 6. MUST say "No changes detected" — if not, do NOT reload; a model shipped without its migration
-# 7. idempotent seeds if their source changed: seed_flow, migrate_ps_schemas.
+# 7. idempotent seeds if their source changed: seed_flow (overwrites admin
+#    edits of the catalog: skill `flow`), migrate_ps_schemas.
 #    load_questionnaire is retired (see above): the dashboard owns the
 #    instrument, so a seed_data/ change no longer reaches production.
 #    load_sectors is NOT part of a deploy either: the client edits the sector

@@ -26,7 +26,7 @@ class HistoryProbe(FinalRulingTestCase):
     def test_flow(self):
         row = BResponse.objects.create(
             group_response=self.group_b, question=self.bq,
-            academic_instances_complying=3)
+            academic_instances_complying=3, admin_instances_complying=1)
         row.academic_instances_complying = 4
         row.save()
         self.assertEqual(Revision.objects.count(), 0)

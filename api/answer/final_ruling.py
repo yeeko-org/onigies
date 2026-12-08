@@ -16,21 +16,34 @@ pasan por rol, grafo ni regla de hijos.
   (`FlowEvent.kind`), y la fase lo protege (`comment_protected`): se
   corrige, no se borra. Correo a la IES.
 - Reversión: solo administración, mientras el eje siga en la fase, con
-  motivo. Lee los eventos que dejó el último inicio y devuelve cada
-  objeto movido a su status anterior, también los ya resueltos dentro
-  de la fase. Los dictámenes se conservan; la IES solo los ve en los
-  grupos que lleguen a «Resuelto por dictamen». Cada evento queda como cambio administrativo. Si el turno del
-  eje vuelve a la IES, le llega el correo de siempre.
+  motivo, y solo si ningún grupo del eje tenía un dictamen vigente al
+  iniciarla (`revert_rule_errors`): deshace una dictaminación iniciada
+  por error sobre un eje nunca cerrado por dictamen. Una fase iniciada
+  tras un reajuste se cierra con «Dictaminar» o «Aprobar». Lee los
+  eventos que dejó el último inicio y devuelve cada objeto movido a su
+  status anterior, también los ya resueltos dentro de la fase. Los
+  dictámenes se conservan, pero la IES deja de verlos aunque el grupo se
+  hubiera resuelto por dictamen dentro de la fase revertida, hasta que
+  vuelva a resolverse así (`rulings_visible`). Cada evento queda como
+  cambio administrativo. Si el turno del eje vuelve a la IES, le llega
+  el correo de siempre.
 """
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 
 from answer.models import GroupResponse, ObservableResponse
+from answer.rulings import ruled_candidates, ruling_formalized
 from flow.models import KIND_ADMIN, KIND_DOMAIN, FlowEvent, Status
 from flow.services import record_status
 from flow.signals import transition_executed
 
 PHASE = 'cp_final_ruling'
+
+HAD_RULINGS_IN_FORCE = (
+    'Este eje ya tenía respuestas con un dictamen vigente cuando se inició '
+    'la dictaminación final, así que no se revierte. Ciérrala desde la '
+    'fase: «Dictaminar» para mantener el cierre por dictamen o «Aprobar» '
+    'para aceptar lo declarado.')
 
 
 def is_resolved(status: Status) -> bool:
@@ -100,16 +113,37 @@ def _start_event(axis_value) -> FlowEvent | None:
             .order_by('-created_at', '-pk').first())
 
 
+def revert_rule_errors(axis_value) -> list[str]:
+    """Lo que impide revertir la fase en curso, sea quien sea: el eje
+    no está en ella, no se encuentra su inicio, o algún grupo tenía un
+    dictamen vigente al iniciarla. Vigente al inicio = formalizado justo
+    antes del evento de inicio (`ruling_formalized` con `until`). Basta
+    la formalización: llegar a «Resuelto por dictamen» exige un dictamen,
+    y mientras siga formalizado nadie lo vacía fuera de una fase (nada
+    vuelve a la IES y la revisora solo dictamina en la fase). La reversión
+    los devolvería a un status del que la fase los sacó con un dictamen
+    que la revisora pudo vaciar o rehacer: la vuelta queda en sus manos,
+    con «Dictaminar» o «Aprobar»."""
+    if axis_value.status_id != PHASE:
+        return ['Solo se revierte mientras el eje siga en dictaminación '
+                'final.']
+    start = _start_event(axis_value)
+    if start is None:
+        return ['No se encontró el inicio de la dictaminación final de '
+                'este eje.']
+    if any(ruling_formalized(group, until=start)
+           for group in ruled_candidates(axis_value)):
+        return [HAD_RULINGS_IN_FORCE]
+    return []
+
+
 def revert_errors(user, axis_value, comment: str | None) -> list[str]:
     if not getattr(user, 'is_admin', False):
         return ['Solo una cuenta de administración revierte la '
                 'dictaminación final.']
-    if axis_value.status_id != PHASE:
-        return ['Solo se revierte mientras el eje siga en dictaminación '
-                'final.']
-    if _start_event(axis_value) is None:
-        return ['No se encontró el inicio de la dictaminación final de '
-                'este eje.']
+    errors = revert_rule_errors(axis_value)
+    if errors:
+        return errors
     if not (comment and comment.strip()):
         return ['Indica el motivo para revertir la dictaminación final.']
     return []

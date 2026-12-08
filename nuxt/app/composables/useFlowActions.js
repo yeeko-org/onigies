@@ -18,6 +18,10 @@ import { runEntryRules } from '~/composables/flowRules.js'
  * `options.confirmWarnings(t)` → string[]: avisos de dominio que el diálogo
  * de la transición muestra antes de confirmar (p. ej. que «Aprobar» borra el
  * dictamen); con alguno, la transición siempre pasa por el diálogo.
+ * `options.blockedBy(t)` → string[]: motivos de dominio que el servidor
+ * aplica en el gancho del modelo (`validate_flow_transition`) y no en una
+ * entry_rule; pre-bloquean la transición igual que las reglas (p. ej. cp:
+ * «Aprobar» un bloque incompleto, decidido por `clears_rulings`).
  */
 export function useFlowActions(record, appLabel, modelName, options = {}) {
   const dashStore = useDashboardStore()
@@ -38,6 +42,7 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
   })
   const entryRules = (t) => runEntryRules(
     t.entry_rules, record.value, ruleContext())
+  const domainBlocked = (t) => options.blockedBy?.(t) || []
 
   // Cada transición viaja con `blocked` (motivos de la raíz, entry_rules y
   // regla de hijos) para que el menú pre-deshabilite las que fallarán;
@@ -50,7 +55,8 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
     .map(({ t, rules }) => {
       const childMissing = flowStore.getChildrenNotReady(
         record.value, t, toValue(modelName))
-      const blocked = [...rootBlocked(), ...rules.missing, ...childMissing]
+      const blocked = [...rootBlocked(), ...rules.missing,
+        ...domainBlocked(t), ...childMissing]
       return blocked.length ? { ...t, blocked } : t
     }))
   const hasActions = computed(() => transitions.value.length > 0)
@@ -89,9 +95,10 @@ export function useFlowActions(record, appLabel, modelName, options = {}) {
       block(`Aún no puedes pasar a "${verb}"`, rootMissing)
       return null
     }
-    const { ok, missing } = entryRules(t)
-    if (!ok) {
-      block(`Aún no puedes pasar a "${verb}"`, missing)
+    const { missing } = entryRules(t)
+    const domainMissing = domainBlocked(t)
+    if (missing.length || domainMissing.length) {
+      block(`Aún no puedes pasar a "${verb}"`, [...missing, ...domainMissing])
       return null
     }
     const childMissing = flowStore.getChildrenNotReady(

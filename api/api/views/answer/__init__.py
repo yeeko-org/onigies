@@ -254,7 +254,7 @@ class ObservableResponseViewSet(InstitutionScopedMixin,
         No pasa por `user_can_write_content`: el observable en
         `cp_not_present` no es editable por status, pero la vuelta a
         «Sí» debe poder salir de ahí. `answer.services` verifica turno,
-        compuerta, eje cerrado y revisión activa por sí mismo.
+        compuerta y eje cerrado por sí mismo.
         """
         obj = self.get_object()
         if request.user.is_reviewer:

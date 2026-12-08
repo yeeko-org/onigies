@@ -28,6 +28,7 @@ import { devWarn } from '~/utils/log.js'
 
 const CP_APPROVED = 'cp_approved'
 const CP_RULED = 'cp_ruled'
+const CP_POSTPONED = 'cp_postponed'
 const GROUP_MODEL = 'groupresponse'
 const BP_DISCARDED = 'bp_discarded'
 
@@ -47,9 +48,13 @@ const NO_RULED_CHILD = 'Para resolver por dictamen hace falta al menos un '
 const NO_RULING_MESSAGE = 'Para resolver por dictamen hace falta al menos '
   + 'un valor final distinto a lo declarado; si todo está bien, usa '
   + '«Aprobar».'
-const AXIS_HAS_RULED = 'Este eje tiene respuestas resueltas por dictamen: '
-  + 'ya no se devuelve a la institución. Mantén el cierre o inicia de nuevo '
-  + 'la dictaminación final para corregirlo.'
+const NO_POSTPONED_GROUP = 'Para pedir revisión preliminar hace falta al '
+  + 'menos un bloque de preguntas en «Pospuesta»; si ya completaste todos, '
+  + 'marca el observable como completado.'
+const AXIS_HAS_RULED = 'Este eje tiene respuestas con un dictamen vigente: '
+  + 'no se devuelve a la institución mientras lo conserven. Mantén el '
+  + 'cierre, aprueba lo declarado en esos bloques (se descarta su dictamen) '
+  + 'o inicia de nuevo la dictaminación final para corregirlo.'
 const NO_ACTIVE_PRACTICE = 'Para enviar a revisión hace falta al menos una '
   + 'buena práctica sin descartar. Si no tienes buenas prácticas que '
   + 'reportar, responde «No / No deseo responder».'
@@ -67,6 +72,7 @@ const axisInAdjustment = (st) => st?.role === 'ies' && !st.is_public
 export const CP_RULE_MESSAGES = {
   READJUST_GROUP_ONLY, READJUST_AXIS_OPEN, REOPEN_GROUP_ONLY,
   REOPEN_AXIS_CLOSED, NO_RULED_CHILD, NO_RULING_MESSAGE, AXIS_HAS_RULED,
+  NO_POSTPONED_GROUP,
 }
 export const BP_RULE_MESSAGES = { NO_ACTIVE_PRACTICE }
 
@@ -103,16 +109,27 @@ function hasRuledChild(obj, ctx) {
   return children.some((c) => c.status === CP_RULED) ? [] : [NO_RULED_CHILD]
 }
 
-// Lee el eje anidado (observables → grupos). Cuenta solo lo resuelto por
-// dictamen, no el dictamen guardado en un grupo que nunca se resolvió. Con
-// un eje sin anidar no bloquea: el POST decide.
+// Lee el eje anidado (observables → grupos): nada vuelve a la IES mientras
+// algún grupo conserve un dictamen vigente (`ruling.in_force`, del
+// servidor: dictamen distinto a lo declarado y formalizado en una fase que
+// nada deshizo). No se lee el status: el reajuste del único bloque resuelto
+// lo saca de «Resuelto por dictamen» con el dictamen intacto. Con un eje sin
+// anidar no bloquea: el POST decide.
 function nothingRuledInAxis(obj, ctx) {
   const axis = ctx?.root || obj
-  const ruled = (node) => node?.status === CP_RULED
   const observables = axis?.observable_responses || []
-  const anyRuled = ruled(axis) || observables.some(ruled)
-    || observables.some((o) => (o.group_responses || []).some(ruled))
-  return anyRuled ? [AXIS_HAS_RULED] : []
+  const inForce = observables.some((o) => (o.group_responses || [])
+    .some((g) => !!g?.ruling?.in_force))
+  return inForce ? [AXIS_HAS_RULED] : []
+}
+
+// `cp_partial` es solo del observable: la revisión preliminar lleva al
+// menos un bloque pospuesto (los hijos anidados del observable).
+function hasPostponedGroup(obj, ctx) {
+  if (ctx?.modelName !== 'observableresponse') return []
+  const children = ctx?.children || []
+  return children.some((c) => c.status === CP_POSTPONED)
+    ? [] : [NO_POSTPONED_GROUP]
 }
 
 // Gemela de `active_practice_errors`: el envío lleva al menos una práctica
@@ -136,6 +153,7 @@ const RULES = {
   nothing_ruled_in_axis: nothingRuledInAxis,
   group_ruling_ready: groupRulingReady,
   has_ruled_child: hasRuledChild,
+  has_postponed_group: hasPostponedGroup,
 }
 
 /**

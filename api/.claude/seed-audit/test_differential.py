@@ -1,4 +1,13 @@
-"""Differential check (run 2, HEAD 7329bcc): the abstract cp model
+"""Differential check (run 2, HEAD 7329bcc; run 4 adds the group's
+ruled_hist bit, written as a FlowEvent to cp_ruled, and drops the PATCH
+clearing a ruling; run 6 checks the revert refusal where the model has
+ruled_hist (`Tree.revert_allowed`); run 5 reads ruled_hist back with
+`answer.rulings.ruling_formalized` and the ruling bit with
+`group_has_ruling` (only a ruling that differs from the declared value),
+writes rulings that leave the granted values complete, and approves
+inside the reverted phase only a complete group, as «Aprobar» now
+requires):
+the abstract cp model
 (cp_model.py) against the real engine on the TEST database. For states
 sampled by random walks on the model (all move kinds: menu, save, init
 yes/partial/no, rule, final ruling start, start+revert macro, admin
@@ -42,13 +51,16 @@ sys.path.insert(0, '/home/rick/dev/unam/onigies/api/.claude/seed-audit')
 from cp_model import Tree, ADMIN_TARGETS  # noqa: E402
 from catalog import NEXT  # noqa: E402
 
-from answer.final_ruling import (revert_final_ruling,  # noqa: E402
-                                 start_final_ruling)
+from answer.final_ruling import (  # noqa: E402
+    HAD_RULINGS_IN_FORCE, FinalRulingError, revert_final_ruling,
+    start_final_ruling)
 from answer.models import (AResponse, GroupResponse,  # noqa: E402
                            ObservableResponse, SpecialResponse)
-from answer.rulings import group_has_ruling  # noqa: E402
+from answer.rulings import group_has_ruling, ruling_formalized  # noqa
 from answer.services import InitValueError, set_init_value  # noqa: E402
-from flow.models import Status  # noqa: E402
+from django.contrib.contenttypes.models import ContentType  # noqa: E402
+
+from flow.models import FlowEvent, Status  # noqa: E402
 from flow.permissions import (user_can_edit_flow_content,  # noqa: E402
                               user_can_edit_rulings)
 from flow.seed import seed_flow  # noqa: E402
@@ -136,8 +148,15 @@ class DifferentialTests(APITestCase):
         return cls.objects.get(pk=pk)
 
     def write(self, s):
+        group_ct = ContentType.objects.get_for_model(GroupResponse)
+        FlowEvent.objects.all().delete()
         for i, (cls, pk, kind) in enumerate(self.nodes):
             cls.objects.filter(pk=pk).update(status_id=s[i][0])
+            if cls is GroupResponse and s[i][3]:
+                FlowEvent.objects.create(
+                    content_type=group_ct, object_id=pk,
+                    from_status_id='cp_final_ruling', to_status_id='cp_ruled',
+                    user=self.rev, comment='historia')
             if kind == 'O':
                 cls.objects.filter(pk=pk).update(init_answer=s[i][1])
             elif kind in ('a', 's'):
@@ -158,15 +177,18 @@ class DifferentialTests(APITestCase):
                             group_response=g, question=self.sq,
                             total=5 if complete else None,
                             complying=3 if complete else None,
-                            final_total=6 if ruling else None)
+                            final_total=6 if ruling else None,
+                            final_complying=3 if ruling else None)
 
     def read(self):
-        """Statuses, plus the ruling bit of every capture group."""
+        """Statuses, plus the ruling and ruled_hist bits of every capture
+        group."""
         out = []
         for cls, pk, kind in self.nodes:
             o = cls.objects.get(pk=pk)
             if kind in ('a', 's'):
-                out.append((o.status_id, group_has_ruling(o)))
+                out.append((o.status_id, group_has_ruling(o),
+                            ruling_formalized(o)))
             else:
                 out.append(o.status_id)
         return out
@@ -175,7 +197,7 @@ class DifferentialTests(APITestCase):
         out = []
         for i, (_, _, kind) in enumerate(self.nodes):
             if kind in ('a', 's'):
-                out.append((s[i][0], bool(s[i][2])))
+                out.append((s[i][0], bool(s[i][2]), bool(s[i][3])))
             else:
                 out.append(s[i][0])
         return out
@@ -274,8 +296,7 @@ class DifferentialTests(APITestCase):
                                                 holder['code'], allowed))
                 elif allowed:
                     ms = tree.thaw(s)
-                    if ms[gi][2] and not ms[gi][1]:
-                        ms[gi][2] = False     # declared value changed
+                    # run 4: an IES save never clears a ruling
                     ms[gi][1] = True
                     tree.assign_auto(ms, gi)
                     if got != self.model_view(ms):
@@ -314,14 +335,34 @@ class DifferentialTests(APITestCase):
         self.coverage['final_start'] += 1
         if self.canon(got) != self.canon(self.model_view(ms)):
             self.note('final_start', s, (got, self.model_view(ms)))
+        approved = Status.objects.get(name='cp_approved')
+        # run 6: from a state with ruled_hist the revert is refused (the
+        # model has no start+revert macro there); the engine must refuse
+        # with the rule's message, whatever the phase did.
+        if not tree.revert_allowed(s):
+            def start_and_revert():
+                start_final_ruling(self.rev, self.obj(0), 'motivo')
+                revert_final_ruling(self.admin, self.obj(0), 'motivo')
+            try:
+                got = self.rolled(start_and_revert)
+            except FinalRulingError as exc:
+                got = exc.args[0]
+            self.coverage['revert_refused'] += 1
+            if got != [HAD_RULINGS_IN_FORCE]:
+                self.note('revert_refused', s, got)
+            if tree.revert_moves(s):
+                self.note('revert_macro_refused', s, 'model offers macro')
+            self.check_valve(s)
+            return
         # start, one approval inside the phase, admin revert: every object
         # back where it was
-        approved = Status.objects.get(name='cp_approved')
 
         def approve_one_and_revert():
             start_final_ruling(self.rev, self.obj(0), 'motivo')
             for gi in tree.groups:
-                if self.obj(gi).status_id == 'cp_final_ruling':
+                # run 5: «Aprobar» needs the declared content complete
+                if (self.obj(gi).status_id == 'cp_final_ruling'
+                        and s[gi][1]):
                     execute_transition(self.rev, self.obj(gi), approved,
                                        'ok')
                     break
@@ -340,8 +381,12 @@ class DifferentialTests(APITestCase):
         expected = tree.thaw(s)
         plan = {}
         for k, g in enumerate(moved[:2]):
-            plan[g] = 'rule' if k == 0 else 'approve'
-            expected[g][2] = (k == 0)
+            if k == 0:
+                plan[g] = 'rule'
+                expected[g][2] = True
+            elif s[g][1]:
+                plan[g] = 'approve'
+                expected[g][2] = expected[g][3] = False
 
         def rulings_and_revert():
             start_final_ruling(self.rev, self.obj(0), 'motivo')
@@ -374,7 +419,7 @@ class DifferentialTests(APITestCase):
         else:
             SpecialResponse.objects.update_or_create(
                 group_response=grp, question=self.sq,
-                defaults={'final_total': 6})
+                defaults={'final_total': 6, 'final_complying': 3})
 
     def check_valve(self, s):
         tree = self.tree

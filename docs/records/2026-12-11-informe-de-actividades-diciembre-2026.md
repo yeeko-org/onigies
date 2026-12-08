@@ -11,7 +11,7 @@ Informe de actividades de diciembre de 2026 del «Servicio de actualización de 
 
 ---
 
-Ciudad de México a 11 de diciembre de 2026
+Ciudad de México a 4 de enero de 2027
 
 Rubén Hernández\
 Dirección de Políticas de Igualdad y No Discriminación\

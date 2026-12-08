@@ -2,11 +2,12 @@
 type: decision
 id: adr-0038
 title: El dictamen va en la misma fila en los cinco tipos, la revisora sube o baja, y la tarjeta muestra «Declarado» y «Dictamen a aplicar»
-state: accepted
+state: superseded
 date: 2026-12-05
 origin: ricardo
 deliberation: dialogued
 rationale: recorded
+superseded-by: "[[adr-0045]]"
 source: ["[[2026-12-04-sesion-implementacion-dictaminacion-final]]"]
 supersedes: "[[adr-0034]]"
 affects: ["api/answer/models.py", "api/answer/rulings.py", "api/api/views/answer/serializers.py", "nuxt/app/composables/useCpRulings.js"]

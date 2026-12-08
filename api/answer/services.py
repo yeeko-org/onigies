@@ -30,29 +30,6 @@ CLOSED_AXIS_MESSAGE = (
     'de preguntas, solicita su reajuste desde el bloque.')
 
 
-OBSERVABLE_REVIEWED_MESSAGE = (
-    'No puedes indicar que no cuentas con la medida: el observable ya pasó '
-    'por la revisión o la espera. Lo revisado se corrige bloque por '
-    'bloque: mientras el eje esté en ajustes, retoma el bloque; con el eje '
-    'cerrado, solicita su reajuste.')
-
-PRELIMINARY_PENDING_MESSAGE = (
-    'No puedes indicar que no cuentas con la medida mientras el '
-    'observable espera su revisión preliminar. Primero cancela la '
-    'solicitud modificando uno de sus bloques de preguntas.')
-
-
-def review_active_message(count: int) -> str:
-    """Por qué no se puede negar la medida con bloques ya revisados."""
-    blocks = ('uno de sus bloques de preguntas ya pasó' if count == 1
-              else f'{count} de sus bloques de preguntas ya pasaron')
-    return (
-        f'No puedes indicar que no cuentas con la medida: {blocks} por la '
-        'revisión. Lo revisado se corrige bloque por bloque: mientras el '
-        'eje esté en ajustes, retoma el bloque; con el eje cerrado, '
-        'solicita su reajuste.')
-
-
 class InitValueError(ValueError):
     """La respuesta inicial no se puede cambiar; `args[0]` es la lista
     de razones (mismo contrato que el motor)."""
@@ -75,25 +52,6 @@ def init_value_errors(user, observable_response,
     # contó ese cero.
     if axis_status.is_public:
         return [CLOSED_AXIS_MESSAGE]
-    if answer == INIT_NO and observable_response.init_answer != INIT_NO:
-        # Los grupos sin captura nacen en cp_approved: no son revisión.
-        count = observable_response.statuses.filter(
-            status__review_started=True,
-            question_type__model_response__isnull=False).count()
-        if count:
-            return [review_active_message(count)]
-        # El status del observable también lleva la revisión: un bloque
-        # que pasó por ella y se volvió a marcar «Completado» ya no la
-        # muestra, pero su observable sí (p. ej. «Preliminar aprobado»).
-        own_status = observable_response.status
-        if own_status.review_started:
-            # Una solicitud que espera a la revisión y que se cancela al
-            # guardar (su `on_save` sale de la revisión) no se corrige
-            # bloque por bloque: basta con retirarla.
-            on_save = own_status.on_save
-            if on_save is not None and not on_save.review_started:
-                return [PRELIMINARY_PENDING_MESSAGE]
-            return [OBSERVABLE_REVIEWED_MESSAGE]
     return []
 
 
@@ -105,7 +63,9 @@ def set_init_value(user, observable_response,
 
     - «No»: observable y todos sus grupos a `cp_not_present`; las
       respuestas tipadas capturadas se conservan por si la IES se
-      arrepiente.
+      arrepiente. Pasa aunque haya bloques ya aprobados o el observable
+      espere su revisión preliminar: con el eje abierto y en su turno,
+      solo la IES sabe si cuenta con la medida.
     - Salir del «No» (a «Sí», «Parcialmente» o nulo): de vuelta a
       `cp_filling`, salvo los grupos sin captura, que regresan a
       `cp_approved`.

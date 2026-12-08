@@ -4,15 +4,23 @@ Saca a los bloques de preguntas de la revisión preliminar.
 «En revisión preliminar» (`cp_partial`) y «Preliminar aprobado»
 (`cp_partial_approved`) aplican solo al observable desde 2026-12-05;
 antes también a cada `GroupResponse`, y en producción hay bloques en esos
-status. Este comando los lista y, con `--apply`, devuelve a la captura
-(`cp_filling`) los que se pueden mover sin decidir nada:
+status. Este comando los lista y, con `--apply`, mueve los que se
+pueden mover sin decidir nada:
 
-- Solo con el eje del lado de la IES y sin cerrar. Con el eje en turno
-  de la revisión, un bloque en captura debajo de un observable que la
-  revisión debe resolver la deja sin salida; con el eje cerrado no hay
-  ronda que lo reciba. Esos casos se listan y no se tocan: requieren
-  decisión.
-- Si el observable queda en un status de la revisión que declara
+- Con el eje del lado de la IES y sin cerrar, a la captura
+  (`cp_filling`).
+- Con el eje en turno de la revisión y el observable en un status de la
+  IES, a «Pospuesta» (`cp_postponed`): no forma parte de lo que la
+  revisión resuelve en esta ronda y la IES lo retoma cuando el eje le
+  vuelva; en captura no podría completarlo hasta entonces, y pospuesto
+  no frena las reglas de hijos de lo que la revisión mueve.
+- El resto (eje en turno de la revisión con el observable también en
+  un status de la revisión, o eje cerrado) se lista y no se toca: un
+  bloque en captura debajo de un observable que la revisión debe
+  resolver lo deja sin salida, y con el eje cerrado no hay ronda que lo
+  reciba. Requieren decisión.
+- Si el observable de un bloque que vuelve a la captura queda en un
+  status de la revisión que declara
   `on_save` («En revisión preliminar», «Completado», «Ajustes
   atendidos»), recibe ese `on_save`, como si la IES hubiera editado el
   bloque: un observable marcado no puede llevar un bloque en captura. El
@@ -35,22 +43,33 @@ from ies.models import User
 
 PRELIMINARY = ('cp_partial', 'cp_partial_approved')
 CAPTURE = 'cp_filling'
+POSTPONED = 'cp_postponed'
 REASON = ('Ajuste de datos: la revisión preliminar ya solo se pide sobre '
           'el observable completo, no sobre cada bloque de preguntas; el '
           'bloque vuelve a «En llenado».')
+REASON_POSTPONED = (
+    'Ajuste de datos: la revisión preliminar ya solo se pide sobre el '
+    'observable completo, no sobre cada bloque de preguntas; el bloque '
+    'pasa a «Pospuesta» y se retoma cuando el eje vuelva a la '
+    'institución.')
 
 
-def axis_case(axis_status: Status) -> str:
-    """Dónde está el eje: `ies` (se mueve), `reviewer` o `closed`."""
+def group_case(observable) -> str:
+    """Qué se hace con el bloque: `ies` (a la captura), `postpone` (eje
+    en turno de la revisión, observable de la IES), `reviewer` o
+    `closed` (no se tocan)."""
+    axis_status = observable.axis_value.status
     if axis_status.is_public or axis_status.role is None:
         return 'closed'
+    if axis_status.role == 'reviewer' and observable.status.role == 'ies':
+        return 'postpone'
     return axis_status.role
 
 
 class Command(BaseCommand):
-    help = ("Devuelve a «En llenado» los bloques de preguntas que quedaron "
-            "en revisión preliminar (status que ya es solo del "
-            "observable). Sin --apply solo reporta.")
+    help = ("Devuelve a «En llenado» (o pasa a «Pospuesta») los bloques de "
+            "preguntas que quedaron en revisión preliminar (status que ya "
+            "es solo del observable). Sin --apply solo reporta.")
 
     def add_arguments(self, parser: ArgumentParser) -> None:
         parser.add_argument(
@@ -87,15 +106,20 @@ class Command(BaseCommand):
                   .order_by('observable_response__survey__institution_id',
                             'observable_response__observable__order',
                             'question_type__order'))
-        totals = {'ies': 0, 'reviewer': 0, 'closed': 0, 'observables': 0}
+        totals = {'ies': 0, 'postpone': 0, 'reviewer': 0, 'closed': 0,
+                  'observables': 0}
         with transaction.atomic():
             capture = Status.objects.get(name=CAPTURE)
+            postponed = Status.objects.get(name=POSTPONED)
             touched = set()
             for group in groups:
                 observable = group.observable_response
-                case = axis_case(observable.axis_value.status)
+                case = group_case(observable)
                 totals[case] += 1
                 self.stdout.write(self.describe(group, case))
+                if case == 'postpone' and apply_changes:
+                    record_status(user, group, postponed, REASON_POSTPONED,
+                                  KIND_DOMAIN)
                 if case != 'ies':
                     continue
                 if apply_changes:
@@ -108,9 +132,10 @@ class Command(BaseCommand):
         self.stdout.write(self.style.MIGRATE_HEADING("Totales"))
         self.stdout.write(
             f"  Bloques devueltos a «En llenado»: {totals['ies']}\n"
+            f"  Bloques que pasan a «Pospuesta»: {totals['postpone']}\n"
             f"  Observables que reciben su on_save: "
             f"{totals['observables']}\n"
-            f"  Con el eje en turno de la revisión (no tocados): "
+            f"  Con eje y observable en turno de la revisión (no tocados): "
             f"{totals['reviewer']}\n"
             f"  Con el eje cerrado (no tocados): {totals['closed']}")
         if totals['reviewer'] or totals['closed']:
@@ -135,7 +160,8 @@ class Command(BaseCommand):
     def describe(group, case: str) -> str:
         observable = group.observable_response
         survey = observable.survey
-        verdict = {'ies': 'se mueve', 'reviewer': 'NO SE TOCA (revisión)',
+        verdict = {'ies': 'se mueve', 'postpone': 'pasa a Pospuesta',
+                   'reviewer': 'NO SE TOCA (revisión)',
                    'closed': 'NO SE TOCA (eje cerrado)'}[case]
         return (
             f"  {survey.institution.acronym} {survey.period.year} · "

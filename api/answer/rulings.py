@@ -5,12 +5,18 @@ El dictamen vive en la misma fila que lo declarado, un campo `final_*`
 por campo declarado (`TypedResponse.RULINGS`). Vacío = se acepta lo
 declarado. Reglas de este módulo, las únicas:
 
-- Un dictamen igual a lo declarado se normaliza a vacío al guardarse;
-  uno explícito sobre una pregunta sin respuesta cuenta como distinto.
+- Un dictamen igual a lo declarado se normaliza a vacío cuando lo
+  guarda la revisión, y no cuenta como dictamen aunque siga guardado
+  (`has_ruling`); uno explícito sobre una pregunta sin respuesta
+  cuenta como distinto.
 - El valor otorgado es el dictaminado y, si no hay, el declarado
   (`granted_values`); sin ninguno de los dos, una pregunta A vale cero.
-- Si la IES guarda un valor declarado distinto, el dictamen de esa fila
-  se borra; si solo cambia la evidencia, se conserva.
+- Nada que guarde la IES borra un dictamen, aunque cambie lo declarado.
+- Dictamen vigente (`ruling_in_force`): el grupo tiene dictamen distinto
+  a lo declarado y quedó resuelto por dictamen en una fase que ninguna
+  reversión deshizo, sin una aprobación posterior. Decide lo que la IES
+  ve (`rulings_visible`) y el candado que impide devolverle el eje
+  (`flow_rules.nothing_ruled_in_axis`).
 - Un grupo aprobado no conserva dictámenes (`GroupResponse.save`).
 - En sectorial, el dictamen de sectores es una lista que puede quedar
   vacía: `final_sectors_ruled` separa «dictaminado sin sectores» de «se
@@ -19,8 +25,6 @@ declarado. Reglas de este módulo, las únicas:
 """
 from decimal import Decimal
 
-from answer.group_validation import (
-    B_DENOMINATORS, PLAN_LEVELS, short_text, survey_gen_values)
 
 # Campo M2M declarado → (campo M2M del dictamen, bandera de dictaminado).
 M2M_RULINGS = {'sectors': ('final_sectors', 'final_sectors_ruled')}
@@ -68,29 +72,16 @@ def ruling_value(row, field: str):
     return getattr(row, _attname(row, final))
 
 
-def row_rulings(row) -> dict:
-    """{campo declarado: dictamen} solo de los campos dictaminados."""
-    values = {field: ruling_value(row, field) for field in row.RULINGS}
-    return {k: v for k, v in values.items() if v is not None}
-
-
 def has_ruling(row) -> bool:
-    return bool(row_rulings(row))
-
-
-def clear_row_rulings(row) -> bool:
-    """Vacía el dictamen de la fila; True si había algo que borrar."""
-    had = has_ruling(row)
-    if not had:
-        return False
-    for field, final in row.RULINGS.items():
-        if field in M2M_RULINGS:
-            setattr(row, M2M_RULINGS[field][1], False)
-            getattr(row, final).clear()
-        else:
-            setattr(row, _attname(row, final), None)
-    row.save()
-    return True
+    """La fila guarda algún dictamen distinto a lo declarado. Uno igual
+    no cuenta: no cambia nada de lo que se publica (lo declarado puede
+    llegar a coincidir con él después, porque la IES no borra
+    dictámenes)."""
+    for field in row.RULINGS:
+        ruling = ruling_value(row, field)
+        if ruling is not None and ruling != declared_value(row, field):
+            return True
+    return False
 
 
 def normalize_rulings(row) -> None:
@@ -110,20 +101,20 @@ def normalize_rulings(row) -> None:
         row.save()
 
 
-def granted_values(row) -> dict:
+def granted_values(row, as_ids: bool = False) -> dict:
     """Valor otorgado por campo declarado: el dictamen si existe, si no
-    lo declarado. Las FK se devuelven como instancia (la `AOption`) y los
-    M2M como conjunto de ids. Con «Cubierto por la planeación general»
-    otorgado, los sectores no cuentan (conjunto vacío)."""
+    lo declarado. Las FK se devuelven como instancia (la `AOption`), o
+    como id con `as_ids` (sin consultar la opción), y los M2M como
+    conjunto de ids. Con «Cubierto por la planeación general» otorgado,
+    los sectores no cuentan (conjunto vacío)."""
     granted = {}
     for field, final in row.RULINGS.items():
         ruling = ruling_value(row, field)
-        if ruling is None:
-            granted[field] = (declared_value(row, field)
-                              if field in M2M_RULINGS
-                              else getattr(row, field))
-        elif field in M2M_RULINGS:
-            granted[field] = ruling
+        if as_ids or field in M2M_RULINGS:
+            granted[field] = (declared_value(row, field) if ruling is None
+                              else ruling)
+        elif ruling is None:
+            granted[field] = getattr(row, field)
         else:
             granted[field] = getattr(row, final)
     if granted.get('not_focalized'):
@@ -176,63 +167,135 @@ def _final_attname(model, field: str) -> str:
     return model._meta.get_field(model.RULINGS[field]).attname
 
 
-def group_was_ruled(group) -> bool:
-    """True si el grupo llegó alguna vez a «Resuelto por dictamen»: un
-    evento de su historial hacia ese status. Lee `flow_events` del
-    prefetch cuando lo hay (la lectura del eje), así que no consulta por
-    grupo."""
-    return any(event.to_status_id == RULED
-               for event in group.flow_events.all())
+def _phase_marks(axis) -> list[tuple]:
+    """Inicios y reversiones de la dictaminación final del eje, en orden:
+    `((created_at, pk), es_reversión)`. El inicio es el único evento de
+    dominio del eje hacia un status `ruling_editable`; la reversión, el
+    único cambio administrativo del eje que sale de uno (la válvula de
+    admin nunca mueve la raíz).
+
+    Se guarda en la instancia del eje: en la lectura del eje todos los
+    grupos comparten la misma instancia por el prefetch, y así la
+    consulta corre una vez por eje y no una por grupo resuelto."""
+    from django.contrib.contenttypes.models import ContentType
+    from django.db.models import Q
+
+    from flow.models import KIND_ADMIN, KIND_DOMAIN, FlowEvent
+
+    cached = getattr(axis, '_ruling_phase_marks', None)
+    if cached is not None:
+        return cached
+    events = (FlowEvent.objects
+              .filter(content_type=ContentType.objects.get_for_model(axis),
+                      object_id=axis.pk)
+              .filter(Q(kind=KIND_DOMAIN, to_status__ruling_editable=True)
+                      | Q(kind=KIND_ADMIN,
+                          from_status__ruling_editable=True))
+              .values_list('created_at', 'pk', 'kind'))
+    marks = sorted(((created_at, pk), kind == KIND_ADMIN)
+                   for created_at, pk, kind in events)
+    axis._ruling_phase_marks = marks
+    return marks
+
+
+def _arrival_undone(arrival, marks: list[tuple]) -> bool:
+    """Una llegada a «Resuelto por dictamen» la deshizo una reversión si
+    lo primero que le sigue en el eje es una reversión, no un inicio: esa
+    reversión deshizo la fase en la que el grupo se resolvió."""
+    key = (arrival.created_at, arrival.pk)
+    return next((is_revert for mark, is_revert in marks if mark > key),
+                False)
+
+
+def _clearing_statuses(axis) -> set[str]:
+    """Status que borran el dictamen al entrar (`clears_rulings`);
+    guardados en la instancia del eje, como las marcas de la fase."""
+    from flow.models import Status
+
+    cached = getattr(axis, '_clearing_statuses', None)
+    if cached is None:
+        cached = set(Status.objects.filter(clears_rulings=True)
+                     .values_list('name', flat=True))
+        axis._clearing_statuses = cached
+    return cached
+
+
+def _event_key(event) -> tuple:
+    return (event.created_at, event.pk)
+
+
+def ruling_formalized(group, until=None) -> bool:
+    """El grupo llegó a «Resuelto por dictamen», ninguna reversión
+    posterior de la fase deshizo esa llegada y nada lo aprobó después
+    (una llegada a un status `clears_rulings` borró ese dictamen: lo que
+    haya hoy lo escribió una fase posterior que no se formalizó). Con
+    `until` (un `FlowEvent`), lo mismo tal como estaba justo antes de ese
+    evento. Lee `flow_events` del prefetch cuando lo hay (la lectura del
+    eje); el eje se consulta solo si hubo alguna llegada."""
+    events = list(group.flow_events.all())
+    if until is not None:
+        events = [event for event in events
+                  if _event_key(event) < _event_key(until)]
+    arrivals = [event for event in events if event.to_status_id == RULED]
+    if not arrivals:
+        return False
+    axis = group.observable_response.axis_value
+    clearing = _clearing_statuses(axis)
+    last_clear = max((_event_key(event) for event in events
+                      if event.to_status_id in clearing), default=None)
+    marks = _phase_marks(axis)
+    if until is not None:
+        marks = [mark for mark in marks if mark[0] < _event_key(until)]
+    return any(not _arrival_undone(event, marks) for event in arrivals
+               if last_clear is None or _event_key(event) > last_clear)
+
+
+def ruled_candidates(axis) -> list:
+    """Los grupos del eje que alguna vez llegaron a «Resuelto por
+    dictamen», los únicos que pueden tener un dictamen formalizado, con
+    sus eventos prefetcheados. Comparten una instancia propia del eje:
+    las marcas de la fase se leen una vez y no se quedan en el objeto de
+    quien llama, que puede seguir vivo tras otro inicio o reversión."""
+    from answer.models import GroupResponse
+
+    groups = list(GroupResponse.objects
+                  .filter(observable_response__axis_value=axis,
+                          flow_events__to_status_id=RULED)
+                  .distinct()
+                  .select_related('observable_response')
+                  .prefetch_related('flow_events'))
+    shared = type(axis).objects.get(pk=axis.pk)
+    for group in groups:
+        group.observable_response.axis_value = shared
+    return groups
+
+
+def ruling_in_force(group) -> bool:
+    """Dictamen vigente: el grupo guarda algún dictamen distinto a lo
+    declarado (`group_has_ruling`) y ese dictamen se formalizó
+    (`ruling_formalized`)."""
+    return ruling_formalized(group) and group_has_ruling(group)
 
 
 def rulings_visible(user, group) -> bool:
     """La revisión ve siempre el dictamen. La IES lo ve fuera de la fase
-    de dictaminación (status sin `ruling_editable`) y solo si el grupo
-    llegó alguna vez a «Resuelto por dictamen»: lo que la revisión
-    escribió en una fase que se revirtió sin resolver el grupo nunca se
-    formalizó, y queda oculto."""
+    de dictaminación (status sin `ruling_editable`) y solo si es un
+    dictamen vigente (`ruling_in_force`): lo que la revisión escribió o
+    resolvió en una fase revertida, o antes de aprobar el grupo, nunca se
+    formalizó."""
     if user is not None and getattr(user, 'is_reviewer', False):
         return True
     if group.status.ruling_editable:
         return False
-    return group_was_ruled(group)
+    return ruling_in_force(group)
 
 
 def ruling_errors(group, gen: dict | None = None) -> list[str]:
-    """Topes del valor otorgado, los mismos de la captura de la IES:
-    conteos de instancias y de planes no mayores a lo declarado en
-    información base (sin dato ahí, no se contrasta) y, en la pregunta
-    especial, cumplen ≤ total. Se revisan los valores otorgados de todo
-    el grupo, porque el resultado del dictamen es el valor final."""
-    type_name = group.question_type_id
-    rows = group_rows(group)
-    if type_name not in ('b_questions', 'plans', 'special') or not rows:
-        return []
-    errors: list[str] = []
-    if type_name == 'special':
-        for row in rows:
-            granted = granted_values(row)
-            total, complying = granted['total'], granted['complying']
-            if (total is not None and complying is not None
-                    and complying > total):
-                text = short_text(row.question.text)
-                errors.append(
-                    f'Valor final: los que cumplen ({complying}) rebasan '
-                    f'el total ({total}) en: {text}')
-        return errors
-    if gen is None:
-        gen = survey_gen_values(group.observable_response.survey)
-    caps = B_DENOMINATORS if type_name == 'b_questions' else PLAN_LEVELS
-    for row in rows:
-        granted = granted_values(row)
-        for field, (gen_name, label) in caps.items():
-            declared = gen.get(gen_name)
-            value = granted.get(field)
-            if (value is None or declared is None or declared[0] is None
-                    or declared[1]):
-                continue
-            if value > declared[0]:
-                errors.append(
-                    f'Valor final de {label} ({value}) rebasa lo '
-                    f'declarado en información base ({declared[0]}).')
-    return errors
+    """Lo que frena «Dictaminar» en un grupo con dictamen: la compuerta
+    de completado sobre los valores otorgados (`group_completion` con
+    `granted`): cada pregunta con valor, declarado o dictaminado, y
+    dentro de los topes de la captura. La revisión completa lo que falte
+    dictaminándolo."""
+    from answer.group_validation import group_completion
+
+    return group_completion(group, gen, granted=True).errors

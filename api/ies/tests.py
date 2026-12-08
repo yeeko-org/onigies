@@ -14,7 +14,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from api.views.auth.serializers import UserDataSerializer
-from ies.models import Institution, InvitationToken, User
+from ies.models import Institution, InvitationToken, Period, User
 
 
 class LoginPayloadInstitutionTests(TestCase):
@@ -93,3 +93,41 @@ class InvitationEmailUniquenessTests(APITestCase):
     def test_used_invitation_email_is_accepted(self, _mock_send) -> None:
         resp = self._post('usada@ies.mx')
         self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+
+
+class AdminOnlyCatalogTests(APITestCase):
+    """adr-0043: un catálogo sin permiso declarado es solo de
+    administración; el de periodos lo es. Una revisora sin `is_staff`
+    (como las reales) lo lee pero no lo escribe."""
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.period = Period.objects.create(year=2026)
+        cls.reviewer = User.objects.create_user(
+            'rev', password='x', reviewer=True)
+        cls.admin = User.objects.create_user(
+            'adm', password='x', is_staff=True)
+
+    def url(self) -> str:
+        return reverse('catalog_period-detail', args=[self.period.pk])
+
+    def test_reviewer_gets_403_writing_and_nothing_changes(self) -> None:
+        self.client.force_authenticate(self.reviewer)
+        self.assertEqual(self.client.get(self.url()).status_code, 200)
+        opens = timezone.now()
+        response = self.client.patch(
+            self.url(), {'cp_open_at': opens.isoformat()}, format='json')
+        self.assertEqual(response.status_code, 403)
+        self.period.refresh_from_db()
+        self.assertIsNone(self.period.cp_open_at)
+        self.assertEqual(self.client.delete(self.url()).status_code, 403)
+        self.assertTrue(Period.objects.filter(pk=self.period.pk).exists())
+
+    def test_admin_writes(self) -> None:
+        self.client.force_authenticate(self.admin)
+        opens = timezone.now()
+        response = self.client.patch(
+            self.url(), {'cp_open_at': opens.isoformat()}, format='json')
+        self.assertEqual(response.status_code, 200, response.content)
+        self.period.refresh_from_db()
+        self.assertEqual(self.period.cp_open_at, opens)

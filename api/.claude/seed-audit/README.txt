@@ -14,6 +14,62 @@ observable, cp_partial on_save, nothing_ruled_in_axis, the «No» door also
 reading the observable's own review_started, the gen PATCH turn lock,
 has_active_practice on bp_resent). Outputs of run 3: out/run3/.
 
+Run 4: 2026-12-07, HEAD 4926424 + working tree (Ricardo's rules of
+2026-12-07). cp_model.py models: the «No» door without review guards,
+has_postponed_group on cp_partial, the edge cp_partial -> cp_approved,
+nothing_ruled_in_axis reading the ruling history (group bit ruled_hist,
+index 3 of the group state), IES saves that never clear a ruling. The
+cap check on «Aprobar» is NOT modelled (declared values assumed within
+caps). The run-3 model is kept in out/run3/cp_model_run3_backup.py.
+Outputs of run 4: out/run4/ (same commands, run4 instead of run3; the
+differential sample is out/run4/diff_samples.pkl, built with
+BASE=out/run3/diff_samples.pkl upgraded by make_samples.upgrade,
+SEED=20261207). New hunt HF in hunts3_cp.py; out/run4/hf_oldrule.py
+reruns it with the run-3 rule to show it catches the hole F closed.
+
+Run 5: 2026-12-07, same HEAD + working tree, second pass of the day
+(«dictamen vigente»). cp_model.py models: the lock nothing_ruled_in_axis
+reads only the ruling in force (ruling bit AND ruled_hist; no status
+name), entering a clears_rulings status drops both bits (the approval
+ends the formalization, `answer.rulings.ruling_formalized`), every
+arrival of a group at a clears_rulings status needs the declared content
+complete (hook; menu and valve), an IES save over a stored ruling may
+leave it equal to the declared value (ruling bit falls: an equal ruling
+does not count), and the start+revert macro lets a complete moved group
+be approved inside the reverted phase. «Dictaminar» is modelled as
+needing only the ruling bit: a ruling move is assumed to leave the
+granted values complete. The run-4 model and differential are kept in
+out/run4/cp_model_run4_backup.py and out/run4/test_differential_run4_
+backup.py. HF now hunts a ruling in force in IES hands; HFH (information)
+counts ruled_hist without a ruling there. Outputs of run 5: out/run5/
+(driver: out/run5/audit5.sh; sample BASE=out/run4/diff_samples.pkl,
+SEED=20261207). test_repro5.py reproduces on the real engine the two
+trap families run 5 found in the revert world (R5a, R5b: its docstring).
+
+Run 6: 2026-12-07, same HEAD + working tree, third pass of the day.
+Ricardo closed R5a/R5b with a rule (option 1): the revert of the final
+ruling exists only when no group of the axis held a ruling in force when
+the phase started (`answer.final_ruling.revert_rule_errors`; the engine
+reads «formalized just before the start event»). cp_model.py: the
+start+revert macro only from a state where no group holds ruled_hist
+(`Tree.revert_allowed`); the differential checks the refusal where the
+model has ruled_hist; hunts3_cp.py adds HR (start states with ruled_hist
+and no ruling bit, where «formalized» and «in force» would differ).
+test_repro5.py now walks R5a/R5b up to the refused revert and closes the
+axis with «Aprobar» / «Dictaminar»; R5c shows the «after the last
+approval» clause of ruling_formalized is still reachable. Run-5 copies:
+out/run5/{cp_model,test_differential,hunts3_cp}_run5_backup.py. Outputs
+of run 6: out/run6/ (driver out/run6/audit6.sh; sample
+BASE=out/run5/diff_samples.pkl, SEED=20261207).
+
+Accepted behaviour (Ricardo, 2026-12-07; the rules are not touched): a
+block in «En llenado» inside a postponed observable may travel when the
+axis is sent. The child rule of cp_postponed admits only resolved or
+postponed blocks when the observable is postponed, but editing one of its
+completed blocks afterwards sends that block back to «En llenado» (its
+`on_save`) while the observable, whose status declares no `on_save`,
+stays postponed; cp_sent checks only the observables.
+
 All scripts are read-only: they load the seed WITHOUT Django (catalog.py
 stubs the imports) and model the engine in plain Python. Only the test_*
 files touch a database: the pytest TEST database (TOX_PARALLEL_ENV gives
@@ -65,6 +121,8 @@ TOX_PARALLEL_ENV=seedaudit3_repro2 api/venv/bin/pytest -c api/pytest.ini \
   api/.claude/seed-audit/test_repro2.py -q -p no:cacheprovider -s   # run 2
 TOX_PARALLEL_ENV=seedaudit3_repro3 api/venv/bin/pytest -c api/pytest.ini \
   api/.claude/seed-audit/test_repro3.py -q -p no:cacheprovider -s   # run 3
+TOX_PARALLEL_ENV=seedaudit5_repro5 api/venv/bin/pytest -c api/pytest.ini \
+  api/.claude/seed-audit/test_repro5.py -q -p no:cacheprovider -s   # run 5
 # regression tests of the fixes (product code, read-only here):
 TOX_PARALLEL_ENV=seedaudit3_dead api/venv/bin/pytest -c api/pytest.ini \
   api/answer/test_flow_dead_ends.py -q

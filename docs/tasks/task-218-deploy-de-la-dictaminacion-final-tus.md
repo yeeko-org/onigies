@@ -1,218 +1,200 @@
 ---
 type: task
 id: task-218
-title: "Deploy de la dictaminación final: tus decisiones pendientes, los pasos del deploy y el aviso a las IES"
+title: "Deploy de la dictaminación final: runbook sin preguntas abiertas, el aviso a las IES y el mensaje a Rubén"
 state: open
 date: 2026-12-05
-owner: ricardo
+owner: ai
 parent: "[[task-204]]"
-source: ["[[2026-12-04-sesion-implementacion-dictaminacion-final]]"]
-related: ["[[task-165]]", "[[task-55]]", "[[task-166]]", "[[task-169]]", "[[task-219]]", "[[adr-0012]]", "[[adr-0035]]", "[[adr-0040]]"]
+source: ["[[2026-12-04-sesion-implementacion-dictaminacion-final]]", "[[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]"]
+related: ["[[task-165]]", "[[task-169]]", "[[task-186]]", "[[task-219]]", "[[task-220]]", "[[task-221]]", "[[adr-0001]]", "[[adr-0044]]", "[[adr-0045]]", "[[adr-0046]]", "[[adr-0047]]", "[[adr-0043]]"]
 ---
 
-# Deploy de la dictaminación final: tus decisiones pendientes, los pasos del deploy y el aviso a las IES
+# Deploy de la dictaminación final: runbook sin preguntas abiertas, el aviso a las IES y el mensaje a Rubén
 
-La dictaminación final del cuestionario principal ([[task-204]]) está implementada en la rama `dictaminacion-final` y no tiene push ni deploy. Esta task junta, en un solo lugar, lo que Ricardo tiene que decidir antes del deploy, los pasos del deploy y el aviso a las IES. Ricardo, al dejar la sesión de implementación (01:35 del 5 de diciembre, hora de México): «si aparecen preguntas o cosas que yo tenga que decidir (lo que de verdad sea mío) guárdalo junto a la tarea de deploy, así en la sesión donde haga deploy, lo primero que ocurrirá será dialogar para resolver esas dudas (e intentar lo que haya quedado pendiente) y luego el deploy». La sesión: [[2026-12-04-sesion-implementacion-dictaminacion-final]].
+La dictaminación final del cuestionario principal ([[task-204]]) está implementada en la rama `dictaminacion-final` y no tiene push ni deploy. Nació el 5 de diciembre como la lista de lo que Ricardo tenía que decidir antes de desplegar ([[2026-12-04-sesion-implementacion-dictaminacion-final]]). El 7 de diciembre ([[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]) se decidió todo, y Ricardo dejó el deploy para la sesión siguiente: «el deploy no será en esta sesión, para que tenga el cierre bien antes del deploy, para que nada se nos escape». Y su instrucción para esa sesión: «Que la sesión de deploy sea muy agil, según yo ya no me tendría que preguntar nada».
 
-## Decisiones de Ricardo antes del deploy
+**Cómo se usa:** la sesión de deploy ejecuta los pasos de abajo y regresa a Ricardo solo por una condición de paro escrita en el paso (una cifra que no coincide, una prueba roja, un error del servidor) o por la única pregunta que puede quedar, la de abajo. El procedimiento general del servidor y del build vive en la skill `deploy-api`; aquí va lo propio de este deploy.
 
-Cada punto está escrito para leerse sin haber visto la sesión.
+**La única pregunta que puede quedar: la aprobación de los comandos que escriben datos.** La skill `deploy-api` (§Data-writing management commands) exige la aprobación de Ricardo de cada comando que escribe filas, con su inventario de escrituras. La reparación (`repair_preliminary_groups --apply --user 1`) la tiene explícita: P12 y P13, «Sí, a mi nombre y con mi usuario». La de `seed_flow` y `snapshot_answer_history --apply` no: con el inventario de abajo a la vista contestó «Espera» (P14). Se le preguntó en el mensaje de cierre del 7 de diciembre (P21). Si su respuesta no está anotada aquí, la sesión de deploy le hace esa sola pregunta antes del paso 10.
 
-### 1. Un bloque aprobado que la IES reabre y pospone deja de contar como «revisado»
+Respuesta de Ricardo a P21 (8 de diciembre, al contestar el mensaje de cierre): «P21. Sí apruebo». Con eso `seed_flow` y `snapshot_answer_history --apply` quedan aprobados con el inventario de abajo, y la sesión de deploy no tiene ninguna pregunta que hacerle.
 
-Cuando la IES contesta «No» a la pregunta inicial de un observable, el observable y sus bloques pasan a «Sin la medida» y el observable vale cero. Las respuestas capturadas se quedan guardadas, pero ya no cuentan. Por eso el sistema rechaza ese «No» cuando algo del observable ya pasó por la revisora: la IES no debe poder anular lo que la revisora ya vio. Hoy el sistema decide si algo «ya pasó por revisión» mirando el estatus actual de cada bloque y del observable, no su historia. Ese es el hueco:
+## Lo decidido (una línea por punto, con su cita)
 
-1. La IES contesta «Sí» en un observable, llena un bloque de preguntas y lo marca «Completado».
-2. Pospone el observable.
-3. Envía el eje a revisión.
-4. La revisora aprueba ese bloque.
-5. La revisora devuelve el eje con «Requiere ajustes».
-6. La IES reabre el bloque aprobado, que queda «En ajustes» (es la reapertura directa que decidiste para una ronda de ajustes).
-7. La IES pospone ese bloque.
-8. La IES pospone otra vez el observable.
-9. La IES contesta «No»: el sistema lo acepta, y el bloque que la revisora había aprobado pasa a «Sin la medida».
+Horas de México, 7 de diciembre salvo que se diga otra cosa. «Primera» y «segunda ronda» distinguen las P# que el coordinador repitió ese día.
 
-Nadie queda atorado: es un camino por el que la IES deshace lo aprobado. En el motor real son once movimientos, reproducidos en `api/.claude/seed-audit/test_repro3.py` (prueba `test_f3_approved_block_negated`). Opciones:
+- **Commits:** push sin colapsar, como están. Ricardo, P1 de la primera ronda: «Opción 2», cuando se le dijo que eran 13 (contados sobre el `main` local). Contra `origin/production` son 16: esos 13 más tres commits de solo documentación del `main` local que nunca tuvieron push, `c43bfea` (10 de noviembre), `ef7579e` (23 de noviembre) y `ec0467b` (26 de noviembre). A esos 16 se suma el commit, o los commits, del cierre del 7 de diciembre. Los tres se le nombraron en el mensaje de cierre del 7 de diciembre.
+- **El ícono de «No acreditada»** pasa de la cruz en círculo (`cancel`) a la palomita tachada (`unpublished`), contraparte de la palomita de «Recibida para dictamen». Ricardo, 8 de diciembre: «"No acreditada", otro ícono, de una vez» y «P24. Opción 1». Llega a producción con `seed_flow`.
+- **La pregunta 1.12-5 no bloquea el deploy**; Ricardo le pasa la lista a Rubén con el mensaje de abajo. P2 de la primera ronda: «1».
+- **Las migraciones borran los tres porcentajes sin pérdida.** Ricardo: «Ojo: no hay nada de datos en porcentajes».
+- **Punto 1** (el «No» tras reabrir y posponer un bloque aprobado) y **punto 9** (el «No» con la revisión preliminar pendiente): el «No» pasa siempre con el eje abierto y en turno de la IES, con advertencia solo si había respuesta previa ([[adr-0047]]). P3 de la segunda ronda: «No es más fácil simplemente permitir siempre el "no" con una advertencia clara que si la IES acepta, pues ya es su problema?»; P7: «Correcto, pero algo más: la advertencia debe aparecer solo si el valor previo no era "null"»; P8: «De acuerdo».
+- **Punto 2:** la revisora aprueba directo un observable en revisión preliminar con todo aprobado, y pedir la revisión preliminar exige un bloque pospuesto ([[adr-0046]]). P2 de la segunda ronda: «opción 1» y «sí».
+- **Punto 3:** la reparación manda 95 bloques a «En llenado» (UNAM 91, CIAD 4) y 5 de UAZ a «Pospuesta», firmados con `--user 1` (`rickrebel`) y con los dos motivos aprobados ([[adr-0046]]). P4 de la segunda ronda: «Opción 1»; P12 y P13: «Sí, a mi nombre y con mi usuario».
+- **Punto 4** (dictámenes tras una reversión) y las microdecisiones del **punto 10:** el dictamen vigente como criterio único, la IES nunca borra un dictamen, «Aprobar» y «Dictaminar» exigen el bloque completo y dentro de topes, y la reversión solo sobre ejes sin dictamen vigente al iniciar la fase ([[adr-0044]], [[adr-0045]]). P9: «Lo de hoy»; P10: «Sí»; P11: «De acuerdo»; P15: «1»; P18: «opción 1».
+- **Punto 5** (candado por fecha de información base): fuera del deploy, en [[task-220]] con las dos fechas que pidió Ricardo (P17).
+- **Punto 6:** `GeneralGroupPanel.vue` ya decide por el catálogo (`commitsContent`) y «No acreditada» ya es café (P5 de la segunda ronda: «Café»). Lo demás va a la sesión del HP después del deploy, [[task-221]]: «Todo lo del HP, después del deploy hacemos todos los ajustes que hagan falta».
+- **Punto 7** (línea de depuración del panel genérico) y **punto 12** (catálogo de las pruebas del frontend): a [[task-221]].
+- **Punto 8** (pruebas): «Tú decide por completo, te lo dejo a ti, pero cerramos eso». Están escritas las seis que fijó el coordinador y la regresión de cada regla posterior; el resto de la lista quedó descartado.
+- **Punto 11** (doce patrones de código): siguen en [[task-219]], para la sesión del HP.
+- **Punto 13** (los cuatro correos a la usuaria externa): P4 de la primera ronda: «No hace falta, déjalo así, cierra el tema».
+- **Punto 14** (tono de «Resuelto por dictamen»): en «tú». P3 de la primera ronda: «Alinearlo al resto de mensajes, tú resuelve».
+- **Las explicaciones debidas** (la corrección de [[adr-0012]] y P28 de la sesión de implementación) se le dieron en el primer mensaje del 7 de diciembre.
+- **El comodín de administración hacia «En llenado»:** «la respuesta es no, descartado por completo».
+- **El plan de deploy** no se le vuelve a presentar. P14: «Espera»; y su FB: «creo que no aporta mucho valor que me des el plan de deploy, no estoy seguro».
 
-- **(a)** Que el rechazo del «No» lea el historial de eventos: si la revisora decidió alguna vez sobre el observable o sus bloques, el «No» se rechaza.
-- **(b)** Aceptarlo: reabrir y posponer un bloque lo «des-revisa», y la IES puede llegar al «No».
-- **(c)** Prohibir posponer un bloque aprobado que se reabrió.
+## Estado verificado el 7 de diciembre
 
-La sesión no dejó recomendación.
+- **Producción:** el clon del servidor está en `production` = `a0ea527`; su `.env` tiene `DJANGO_DEBUG=False` y no define `CORS_ALLOWED_ORIGINS` ni `EMAIL_SEND_REAL` (grep del coordinador a las 15:28). Con eso el correo real queda encendido (`EMAIL_SEND_REAL` vale lo contrario de `DEBUG`) y CORS toma los dos hosts del código.
+- **Rama:** `dictaminacion-final` va 13 commits por delante del `main` local y 16 por delante de `origin/production` (los 13 más `c43bfea`, `ef7579e` y `ec0467b`, que están en el `main` local sin push), y 0 por detrás; `main` y `production` avanzan por fast-forward ([[adr-0001]]). `mantenimiento-grafo` ya está contenida y entra completa.
+- **Dump del 7 de diciembre:** `~/databases/onigies-prod-2026-12-07-antes-dictaminacion.dump`, con copia en el servidor en `api/_backups/`. No sirve de respaldo del deploy: se toma uno nuevo. <!-- nopath: ruta del servidor -->
+- **Bases locales de ensayo:** `onigies_prod_20261207` (producción tal cual), `onigies_prod_20261207_migrated` (migrada y sembrada, sin reparar) y `onigies_prod_20261207_ensayo2` (ensayo completo con una versión intermedia del código).
+- **Ensayo del 7 de diciembre** sobre la copia de producción, con código intermedio (las cifras de datos no dependen de los cambios posteriores): 10 migraciones aplicadas (8 del proyecto y 2 de `reversion`); `makemigrations --check` limpio; `seed_flow` «creados: 2, actualizados: 33», sin mover el estatus de ningún objeto; reparación 95 → «En llenado» y 5 → «Pospuesta»; bloques por estatus antes y después: `cp_partial` 100 → 0, `cp_filling` 243 → 338, `cp_postponed` 13 → 18; eventos 11 542 → 11 642; foto inicial del historial, 5 404 revisiones y 10 888 versiones; segunda corrida de reparación y de foto, sin cambios. Con el código final, la simulación de la reparación sobre `onigies_prod_20261207_migrated` dio 95 / 5 / 0.
+- **Suites con el código final:** 320 pruebas de API (322 antes del recorte de P22), 56 unitarias y 44 de Playwright en verde; build de Netlify emulado, bien. Auditoría del seed, corrida 6, en cero.
+- **No verificado:** la reversión bloqueada de la dictaminación final solo está probada con el backend simulado, no en navegador contra el API real; y el coordinador no leyó el diff del 7 de diciembre línea por línea (lo revisó el crítico del cierre).
 
-### 2. Cerrar un observable en revisión preliminar cuyos bloques ya están todos aprobados
+## Inventario de escrituras
 
-«En revisión preliminar» es ahora el estatus de un observable que la IES manda a revisión con unos bloques completos y otros pospuestos ([[adr-0040]]). La revisora aprueba lo completo y el observable pasa a «Preliminar aprobado»; regresa a la IES para terminar lo pospuesto. La auditoría encontró estados en que el observable sigue «En revisión preliminar» y todos sus bloques ya están aprobados. Ahí la revisora solo puede llevarlo a «Preliminar aprobado», no a «Aprobado». Para cerrarlo:
+Leído del código por el coordinador el 7 de diciembre (mensaje «Inventario de escrituras del deploy» de la sesión) y confirmado por el auditor de congruencia para la reparación. La regla de la skill `deploy-api` pide releerlo del código antes de aplicar: si el código cambió desde el commit del cierre, se relee.
 
-1. La revisora lo pasa a «Preliminar aprobado».
-2. Devuelve el eje con «Requiere ajustes».
-3. La IES marca el observable y reenvía el eje.
-4. La revisora abre la revisión y aprueba el observable y el eje.
+- **Migraciones (8 del proyecto y 2 de `reversion`).** Borran las tres columnas de porcentaje (sin datos), `ObservableResponse.value` (se copia antes a `init_answer`) y la bandera `Status.auto_on_first_save`; agregan la unicidad por grupo y pregunta en las respuestas, pasan los conteos a `PositiveSmallIntegerField`, hacen obligatorio el estatus en buenas prácticas e información base, y agregan campos del catálogo de estatus, del periodo y de las opciones («Parcialmente»).
+- **`seed_flow`.** Reescribe el catálogo de estatus: 33 actualizados y 2 creados («En dictaminación final» y «Resuelto por dictamen»), con sus transiciones, reglas de hijos y reglas de entrada. No mueve el estatus de ningún objeto. En el cuestionario pisa las ediciones a mano de Ricardo de la semana del 30 de noviembre a los hijos válidos de «Parcialmente respondido» y «Requiere ajustes» ([[task-169]]), que el catálogo nuevo sustituye; trae también el gris de «Por iniciar». En buenas prácticas e información base cambian textos de ayuda de 7 estatus, el color de «No acreditada» y la regla de que el paquete de buenas prácticas no se envía sin una práctica activa.
+- **`repair_preliminary_groups --apply --user 1`.** Escribe el estatus de los bloques (`cp_filling` con el eje del lado de la IES; `cp_postponed` con el eje en turno de la revisora y el observable en un estatus de la IES), el `on_save` del observable cuando corresponde (0 en el ensayo) y un `FlowEvent` de dominio por cambio, firmado por la cuenta 1 con el motivo como comentario. No manda correos ni mueve ejes.
+- **`snapshot_answer_history --apply`.** Escribe solo en las tablas nuevas de `reversion` (revisiones y versiones). Una segunda corrida no agrega nada.
 
-Cuesta de 2 a 9 movimientos más que una salida directa, y nadie queda atorado. ¿Se agrega la transición directa de «En revisión preliminar» a «Aprobado»? Es una línea del catálogo y obliga a volver a correr la auditoría. La propuso el ejecutor de la última ronda; la sesión no dejó recomendación del coordinador.
+## Pasos
 
-### 3. Qué hacer con los bloques de producción que hoy están en revisión preliminar
+### A. Al abrir la sesión, en local
 
-El catálogo nuevo ya no admite esos estatus en los bloques, solo en el observable ([[adr-0040]]). En producción hay bloques así: una IES usó «Parcialmente respondido» para todo. El comando `repair_preliminary_groups` (en `api/answer/management/commands/repair_preliminary_groups.py`) corre en simulación por defecto y con `--apply --user <id>` escribe. Lo que hace:
+1. **Rama y suites.** El árbol limpio en el commit de cierre del 7 de diciembre (o posterior). `pytest` en `api/`, `pnpm run test:unit` y `pnpm run test:e2e` en `nuxt/`, y la emulación del build de Netlify (skill `deploy-api`). Paro: cualquier rojo.
+2. **Revisión de migraciones**, de la skill `deploy-api`: `git diff --stat a0ea527..main -- '*/models.py' '*/migrations/*'` sin `models.py` huérfanos ni migraciones existentes modificadas (el 7 de diciembre: 8 archivos nuevos, ninguna modificada).
+3. **Dump nuevo de producción**, en solo lectura, a `api/_backups/` del servidor y copia a `~/databases/onigies-prod-<fecha>-antes-dictaminacion.dump`. Es el punto de regreso: las migraciones borran columnas. <!-- nopath: ruta del servidor -->
+4. **Ensayo completo con el código final** sobre ese dump restaurado en una base local nueva: `migrate`, `makemigrations --check --dry-run`, `seed_flow`, `repair_preliminary_groups` en simulación y luego `--apply --user 1`, `snapshot_answer_history` en simulación y luego `--apply`, y una segunda corrida de los dos comandos. Antes y después, los conteos por estatus de los bloques del cuestionario (`GroupResponse` agrupado por `status_id`) y el total de eventos. Las cifras esperadas son las del 7 de diciembre (arriba); si alguien movió datos desde entonces, las del ensayo nuevo pasan a ser las esperadas en producción. Paro: un error, bloques «no tocados» distintos de 0, o una segunda corrida que cambie algo.
 
-- **Regresa a «En llenado»** los bloques cuyo eje está del lado de la IES y no está cerrado, con un evento y su motivo, sin mover el eje y sin mandar correo.
-- **No toca, y los lista**, los bloques cuyo eje está del lado de la revisora: llevarlos a captura dejaría a la revisora sin salida. El ejecutor sugirió como alternativa «Completado», que en la práctica es «esperando revisión».
-- **No toca, y los lista**, los bloques cuyo eje está cerrado: no hay ronda que los reciba.
+### B. Push
 
-En una ronda de ajustes usa «En llenado» y no «En ajustes», por el mismo criterio que ya sigue «Completado». La decisión: qué hacer con los dos grupos que no toca, al ver la lista real de la simulación en producción.
+5. Anotar el id del build publicado (`curl -s https://onigies.netlify.app/_nuxt/builds/latest.json`).
+6. `main` avanza por fast-forward a `dictaminacion-final` y se hace push de `main` y de `production` (16 commits por delante de `origin/production`, los 13 de la rama más `c43bfea`, `ef7579e` y `ec0467b` del `main` local, más el commit o los commits del cierre). El push a `production` dispara el build de Netlify (2 a 3 minutos): el paso C va en seguida, en una sola secuencia, para que la ventana de frontend nuevo con API viejo dure un par de minutos.
 
-### 4. Los dictámenes de un grupo resuelto dentro de una fase que después se revirtió
+### C. Servidor (runbook de la skill `deploy-api`)
 
-La regla que pediste: la IES ve los dictámenes de un grupo solo si ese grupo llegó alguna vez a «Resuelto por dictamen» ([[adr-0035]]). El caso:
+7. Árbol limpio; `git pull origin production`; `venv/bin/pip install -r requirements.txt` (entra `django-reversion`).
+8. Conteos previos en producción, los mismos del ensayo.
+9. `migrate` y `makemigrations --check --dry-run` («No changes detected»). Paro si no.
+10. `seed_flow`, sin pausa después de las migraciones (la aprobación de P21 ya tiene que estar anotada arriba, junto a «Cómo se usa»): hasta sembrar no existen la regla `nothing_ruled_in_axis` (el catálogo viejo usa otro nombre), la regla `has_postponed_group` ni la arista de «En revisión preliminar» a «Aprobado».
+11. `repair_preliminary_groups` en simulación; si da lo esperado, `--apply --user 1`. Paro si las cifras no coinciden con las del ensayo.
+12. `snapshot_answer_history` en simulación y después `--apply`.
+13. Conteos posteriores contra los esperados; recargar con HUP o `sudo supervisorctl restart apionigies` (nunca `all`).
 
-1. La revisora inicia la dictaminación final de un eje y resuelve un grupo por dictamen.
-2. Administración revierte la fase: el grupo regresa a su estatus anterior.
-3. Leída al pie de la letra, el grupo sí llegó alguna vez a «Resuelto por dictamen», así que la IES ve sus dictámenes, aunque la reversión deshizo ese cierre.
+### D. Smoke
 
-Opciones: **(a)** la regla literal, que es lo construido; **(b)** que solo cuente si ningún evento administrativo posterior deshizo esa llegada. La sesión no dejó recomendación.
+14. La tabla de la skill `deploy-api` completa, y el id del build nuevo en `onigies.netlify.app` y en `onigies.unam.mx`.
+15. Los flujos tocados, en producción: como revisora, un eje abre y el menú muestra «Aprobar» y «Dictaminar» bloqueados con su motivo cuando falta algo; como IES de prueba («De prueba»), el «No» de la pregunta inicial pide confirmación cuando ya había respuesta; los bloques de UNAM 2025 aparecen «En llenado» y editables (lectura desde `manage.py shell`, sin tocar nada); `tail` del log de errores sin trazas nuevas.
+16. Si algo falla: se corrige hacia adelante, o `git checkout a0ea527` más HUP y restaurar el dump del paso 3 (las migraciones borran columnas, así que volver atrás exige el dump).
 
-### 5. El candado de periodo para editar información base
+### E. Después del deploy
 
-Desde esta entrega, el servidor rechaza la edición de información base cuando no es turno de la IES o el grupo no es editable. Lo que sigue solo en la pantalla es el cierre por fecha: después de la fecha límite de información base, el servidor veta el envío del paquete, pero una petición directa que edite contenido pasaría si es turno de la IES. Opciones:
+17. Ricardo manda el aviso a las IES, la nota a UNAM, CIAD y UAZ, y el mensaje a Rubén (borradores abajo). Se marcan las líneas de [[task-165]] y el criterio de producción de [[task-204]]; la casilla del gris de «Por iniciar» de [[task-169]] queda cumplida con `seed_flow`.
 
-- **(a)** Dejarlo para [[task-55]], como está.
-- **(b)** Agregar ahora el rechazo por periodo, decidir si las instituciones de prueba quedan exentas, y aplicar el mismo candado a los adjuntos (lo decidiste así el 9 de agosto). Con eso se cierra [[task-55]]; queda su pregunta a Rubén sobre si las revisoras corrigen después del cierre.
+## Fuera del deploy, abierto en su tarea
 
-### 6. Cuatro contradicciones que encontró el auditor de congruencia
+- La rama `mantenimiento-grafo`: el coordinador preguntó si se borra, local y remota, una vez en `main`, y Ricardo no contestó ([[task-186]]). No se borra en el deploy.
+- La corrección de la 1.12-5 por Rubén ([[task-165]]).
+- Las sondas `api/.claude/probe_migrations_dictamen.py` (rota desde antes del 7 de diciembre por un dato de prueba desactualizado) y `api/.claude/smoke_cp_capture.py` (afirma un bloqueo del «No» que ya no existe): [[task-219]].
+- Los ajustes del HP: [[task-221]]. Las dos fechas de información base: [[task-220]].
+- El recorte de las pruebas que se agregaron el 7 de diciembre sin habérselas propuesto (pasadas 2 a 4 del ejecutor): se le preguntó en el mensaje de cierre del 7 de diciembre (P22) y eligió «Opción 1»: se borraron `CommitsContentTests`, `test_no_passes_over_an_approved_block` y la mitad repetida (eje enviado) de la prueba del «No» con el eje cerrado; el resto se queda. Resuelto.
 
-- **Un comando que escribe nombres de estatus dentro de `api/flow/`.** El HP dice que en `api/flow/` no se escribe ningún nombre de estatus, y `api/flow/management/commands/repair_sent_at.py` (reparación de una task ya cerrada) los escribe. Además la skill `deploy-api` lo cita como ejemplo a copiar. Opciones: moverlo a `api/survey/` o `api/example/` y corregir la cita; que la regla declare la excepción para comandos de reparación; o borrarlo y darle a `deploy-api` otro ejemplo (`repair_preliminary_groups` sigue el mismo patrón).
-- **Comentarios de código que citan ids del grafo.** La regla global dice que los comentarios no llevan ids del grafo: un ADR apunta al código por su `affects`, no al revés. Esta sesión agregó unos 20 (`adr-0031` a `adr-0034` y otros) y había unos 37 previos. Los de esta sesión apuntan además a ADR que el cierre ya dio por superados ([[adr-0031]], [[adr-0033]], [[adr-0034]]); por ejemplo, `api/flow/seed.py` todavía dice «Fase extraordinaria por eje (adr-0031)». Opciones: quitar los de esta sesión, quitarlos de todo el repo, o dejarlos y declarar la excepción del proyecto.
-- **Un componente decide por nombre de estatus.** La skill `flow` dice que la interfaz decide por el rol del estatus, nunca por su nombre, y `nuxt/app/components/dashboard/survey/GeneralGroupPanel.vue` tiene `VALIDATED_TRANSITIONS = ['gen_completed', 'gen_adjusted']`. Es anterior a la sesión. Opciones: una bandera de catálogo (o reusar las reglas de entrada), o que la regla admita la excepción.
-- **El «no rojo» de Rubén no está escrito en el HP.** Solo existe como comentario en un componente. Y el estatus de buenas prácticas «No acreditada» (`bp_rejected`) sigue en rojo. Opciones: una línea en `nuxt/CLAUDE.md` con tu alcance («los colores de estatus y calificaciones, no la interfaz en general») y recolorear `bp_rejected`, que llega a producción con `seed_flow`; o la misma línea limitada al cuestionario, dejando fuera buenas prácticas.
-
-### 7. La línea de depuración del panel genérico de edición
-
-La prueba en navegador vio en el panel de sectores una línea «Acá estarán los campos de edición: {json}». Sale del panel genérico (`EditGeneric.vue`) cuando una colección no tiene editor propio. La skill `dashboard-collections` la declara intencional: es la señal de que una colección está mal conectada. El ejecutor no la quitó y creó un editor vacío, `nuxt/app/components/dashboard/indicator/sector/SectorEdit.vue`, para que sectores no caiga ahí. Opciones: dejarlo así, o quitar la línea del panel genérico y cambiar la skill.
-
-### 8. Pruebas propuestas y no escritas, y lo que la prueba en navegador no alcanzó
-
-La regla es que las pruebas se proponen y tú fijas la lista. En la sesión dijiste «Solo las indispensable, tú decide» (P46); esas ya están escritas. Las demás, para recortar o aceptar:
-
-- **API:** que un guardado ordinario no agregue versión al historial y cada cambio de estatus agregue una, con quién y qué estatus; la forma del endpoint del historial y lo que la IES no ve; que la foto inicial (`snapshot_answer_history --apply`) sea idempotente; el comando `repair_preliminary_groups`; que la válvula de administración hacia «Aprobado» borre los dictámenes; que revertir la fase no mande correo cuando el eje vuelve a la revisora; las etiquetas de la línea de tiempo (el inicio de la fase no se marca como administrativo, la reversión sí); el número de consultas al leer un eje con dictámenes; la forma del error por filas duplicadas en las listas anidadas; en buenas prácticas, que un cambio real regrese la práctica a borrador y un guardado sin cambios no; en información base, que solo regrese el grupo que cambió; que la válvula no ofrezca «En dictaminación final»; que una revisora reciba 403 al escribir en un catálogo de administración.
-- **Frontend:** una prueba Vitest de que el menú oculta las transiciones que las reglas esconden; pruebas Playwright de que un dictamen numérico se guarda al salir del campo, que marcar un sector manda la lista correcta, lo que ve la IES tras el cierre, «Sin respuesta» en solo lectura, y que iniciar la fase exige motivo.
-- **Una regresión del punto 1**, cuando lo decidas.
-- **No alcanzado en navegador:** el dictamen de «Cubierto por la planeación general» (solo existe en las preguntas sectoriales de los observables 1.4 y 1.9, y el eje probado no las tiene); el rechazo en el servidor de cambiar la pregunta inicial con el eje cerrado (la pantalla nunca manda esa petición).
-
-Las e2e del cuestionario que esperan tu acuerdo desde septiembre están en [[task-166]].
-
-### 9. El «No» mientras el observable espera su revisión preliminar
-
-No estaba en la lista que el coordinador te presentó; lo devolvieron los dos últimos ejecutores. Lo construido: mientras un observable está «En revisión preliminar», la IES no puede contestar «No»; primero cancela la petición editando un bloque. El mensaje que ve:
-
-> No puedes indicar que no cuentas con la medida mientras el observable espera su revisión preliminar. Primero cancela la solicitud modificando uno de sus bloques de preguntas.
-
-El ejecutor lo había escrito con una segunda salida, «o retoma uno aprobado», y advirtió que no lleva al «No»: retomar un bloque aprobado cancela la petición, pero el «No» sigue rechazado, porque el bloque retomado cuenta como revisado. El coordinador quitó esa segunda salida por su cuenta, ya sin ti en la sesión, para que el texto nombre solo el camino que sí deja pasar el «No». Opciones: **(a)** dejarlo así; **(b)** dejar pasar el «No» antes de que la revisora haya visto el observable (quitarle al estatus la marca de «ya pasó por revisión»).
-
-### 10. Microdecisiones de los ejecutores que no se te presentaron
-
-Tomadas por convención y reportadas al coordinador; ninguna llegó a tu mensaje. Si alguna no te convence, se cambia:
-
-- Revertir la dictaminación final solo se puede mientras el eje sigue en la fase, no después de cerrado.
-- Cuando la IES cambia una respuesta dictaminada, se borra el dictamen de toda la fila, no campo por campo. Importa en instancias (dos conteos) y en la pregunta especial (total y dirigidos por mujeres).
-- Los topes bloquean «Dictaminar» revisando todos los valores del grupo, incluidos los declarados sin dictamen que ya estuvieran por arriba del tope.
-
-### 11. Doce patrones de código que quedaron en la limpieza general sin que los vieras
-
-Pediste en la sesión que no se acumulara deuda sin contarte antes qué se iba a guardar: «al menos deberías contarme qué pensabas agregar allá, para validarlo antes de acumular». El coordinador te presentó entonces la lista completa y tú aceptaste dejar como tarea solo cinco reestructuras. Después, los ejecutores de las últimas rondas reportaron doce patrones más que no se atendieron, y el cierre los anotó en [[task-219]], en una sección aparte marcada «sin acuerdo de Ricardo». Nunca llegaron a un mensaje tuyo. No son deuda todavía: esperan que los veas y decidas, uno por uno, si se resuelven, se vuelven tarea propia o se descartan.
-
-Una corrección a lo que se te dijo. El coordinador te escribió que la bandera de «ya pasó por revisión» que aprobaste (P48) quitaba los nombres de estatus escritos a mano que quedaban. Quitó los de las listas que dicen «eje cerrado» y «ya pasó por revisión», pero siguen escritos a mano otros: los estatus de envío del eje en el modelo del eje (`api/survey/models.py`), los de «resuelto por dictamen» y «aprobado» en las reglas del cuestionario (`api/answer/rulings.py` y `api/answer/flow_rules.py`), los de descartar y reabrir en buenas prácticas, y los de envío del paquete de información base. Ninguno está dentro del motor (`api/flow/`); todos están en el código de cada sección. Es el primer patrón de la lista de [[task-219]].
-
-### 12. El catálogo de estatus de las pruebas del frontend no se actualiza solo
-
-Pediste: «El catálogo para pruebas de frontend debería actualizarse automáticamente cada vez que se toca algo de las pruebas o de algún otro lado». Lo construido es un archivo generado desde el seed con un comando (`python manage.py dump_flow_catalog`, desde `api/`), más una prueba del backend que falla si el archivo quedó atrás del seed y dice qué comando correr. Nadie tiene que acordarse, porque la suite lo avisa, pero alguien tiene que correr el comando a mano. Opciones:
-
-- **(a)** Dejarlo así: la prueba que falla es el aviso.
-- **(b)** Que el commit lo regenere solo cuando cambia el seed (un paso más en el hook de pre-commit del repo).
-- **(c)** Que las pruebas del frontend armen el catálogo desde el seed al correr, sin archivo guardado.
-
-### 13. Los cuatro correos que le llegaron a una usuaria externa
-
-La prueba en navegador mandó correos reales desde tu entorno local: dieciséis en total, a tres alias tuyos y a una dirección externa de una usuaria de la institución de prueba FP. A ella le llegaron cuatro, con los asuntos «Requiere ajustes», «En dictaminación final» y dos veces «Resuelto por dictamen». Ya no puede repetirse (el correo local va a consola). Lo que falta decidir: ¿le avisas que esos correos salieron de una prueba y puede ignorarlos, o lo dejas así?
-
-### 14. El tono del texto de ayuda de «Resuelto por dictamen»
-
-El texto que ve la IES en ese estatus habla en «ustedes» y en voz de la CIGU: «No se preocupen de que no se cerró: nosotras terminamos de resolverlo para que pueda publicarse la información. Si necesitan modificar un bloque…». Todos los demás textos del catálogo le hablan a la IES de «tú» («Si necesitas modificar un bloque…», «no necesitas hacer nada por ahora»). La frase sale casi literal de lo que dijo Rubén sobre el sentido del mensaje. Opciones:
-
-- **(a)** Dejarlo así, con las palabras de Rubén.
-- **(b)** Reescribirlo de «tú», con el mismo tono tranquilo, por ejemplo: «Resuelto por dictamen. No te preocupes por no haberlo cerrado: la revisión terminó de resolverlo para que pueda publicarse la información.»
-
-## Pendiente de explicarte: la corrección de adr-0012
-
-Pediste la explicación «después del cierre» (P22). Va en llano:
-
-1. En información base, la IES llena una tabla de poblaciones: una fila por población, con «Sí», «No» y sus conteos.
-2. Cuando la IES guarda, la pantalla manda todas las filas de población que tienen alguna respuesta; solo se queda fuera una fila que nadie ha tocado.
-3. El documento de decisión del 11 de agosto ([[adr-0012]]) decía: una fila que ya está en la base y no viaja en el guardado se borra.
-4. El código, desde el 12 de agosto, dice lo contrario: lo que no viaja se queda como estaba, así que nada se borra por quedarse fuera.
-5. En la práctica la pantalla siempre manda todas las filas contestadas, así que ninguna IES vio nunca una diferencia. Lo único desactualizado era el texto del documento, y ya está corregido.
-
-Confirmaste que la regla buena es la del código, «no se borra».
-
-**También quedó sin explicarte P28**, a la que contestaste «No entendí bien». Preguntaba si, para cambiar la respuesta inicial de un observable con el eje ya cerrado, la IES tendría que pedir el reajuste desde cualquiera de sus bloques. Tu decisión de P41 la volvió innecesaria: con el eje cerrado, «Sin la medida» ya no se puede cambiar.
-
-## Pasos del deploy
-
-**Antes de migrar, en producción y en solo lectura:**
-
-- Buscar respuestas duplicadas por grupo y pregunta: la migración agrega una restricción de unicidad y fallaría.
-- Buscar conteos fuera de 0 a 32 767: los conteos pasan a `PositiveSmallIntegerField`. En la base local las dos consultas salieron limpias.
-- Verificar que el `.env` de producción no ponga `DJANGO_DEBUG=True`: el envío real de correo depende de eso (`EMAIL_SEND_REAL` vale lo contrario de `DEBUG`).
-- Comparar el catálogo de estatus de producción con el seed. `seed_flow` es obligatorio en este deploy, porque trae los estatus nuevos, y reescribe 35 estatus: pisa lo editado a mano en el admin, incluidas tus ediciones de esta semana a los hijos válidos de «Parcialmente respondido» y «Requiere ajustes», que el seed nuevo ya resuelve a su manera. Ver [[task-169]].
-
-**Orden:**
-
-1. Colapsar en un commit los nueve commits de la sesión y hacer push; decidir qué pasa con `mantenimiento-grafo`, que no está fusionada a `main` y cuyo último commit (`13920ec`, el diseño) tampoco tiene push.
-2. API: `pip install -r requirements.txt` (entra `django-reversion`), `migrate`, `seed_flow`. Entre el código nuevo y `seed_flow`, la regla `nothing_ruled_in_axis` no se aplica, porque el catálogo viejo usa otro nombre: que esa ventana sea corta.
-3. `repair_preliminary_groups` en simulación, decidir el punto 3 con la lista real, y después `--apply --user <id>`.
-4. `snapshot_answer_history` en simulación y después `--apply`: es la primera foto de cada historial.
-5. Netlify, después del API. Si el frontend sale antes, los eventos viejos no traen su tipo y el botón de guardar dice «Guardar y mantener» hasta que el catálogo traiga `on_save`.
-6. Mandar el aviso a las IES (borrador abajo) y avisar a Rubén ([[task-165]]).
-
-**Datos locales que cambió la prueba en navegador:** institución FP (76), eje 294 «Inclusión» cerrado por dictamen y grupo 2974 del eje 296 en «En revisión preliminar»; institución AUNIDOS, eje 246 iniciado y revertido, con sus eventos en la historia; UNIPRUEBA y AIES quedaron como estaban. El respaldo previo a todo está en `~/databases/onigies-local-2026-12-04-antes-dictaminacion.dump`.
+**Datos locales que cambió la prueba en navegador del 4 de diciembre:** institución FP (76), eje 294 «Inclusión» cerrado por dictamen y grupo 2974 del eje 296 en «En revisión preliminar»; institución AUNIDOS, eje 246 iniciado y revertido. El respaldo previo está en `~/databases/onigies-local-2026-12-04-antes-dictaminacion.dump`.
 
 ## Borrador del aviso a las IES
 
-**BORRADOR para que Ricardo lo revise; no se ha mandado.** Pediste un mensaje breve con lo que cambia para las IES. Falta decidir quién lo firma.
+**BORRADOR; lo manda Ricardo y él decide quién lo firma.** Va a todas las IES; lo de los bloques reparados va en la nota aparte de abajo, porque solo toca a tres instituciones.
 
-> **Asunto:** Cambios en la plataforma del ONIGIES: la opción «Parcialmente» y el cierre de la revisión
+> **Asunto:** Cambios en la plataforma del ONIGIES: la opción «Parcialmente», la revisión preliminar y el cierre de la revisión
 >
 > Estimadas personas responsables de la captura:
 >
 > Les compartimos los cambios que ya están disponibles en el cuestionario principal.
 >
 > 1. **Nueva opción «Parcialmente».** Las preguntas de institucionalización tienen ahora tres opciones: Sí, Parcialmente y No. Úsenla cuando la medida existe pero no cumple por completo con lo que se pregunta. También está en la pregunta inicial de cada observable. El equipo de revisión valorará cada caso.
-> 2. **«Parcialmente respondido» ahora se llama «En revisión preliminar», y «Parcialmente aprobado», «Preliminar aprobado».** El nombre anterior se confundía con la nueva opción «Parcialmente». Ahora se usa solo en el observable, para enviar a revisión uno que tiene unos bloques completos y otros pospuestos; la revisión lo atiende cuando el eje se envía. Si después modifican uno de sus bloques, la solicitud se cancela y el observable vuelve a «En llenado».
+> 2. **«Parcialmente respondido» ahora se llama «En revisión preliminar», y «Parcialmente aprobado», «Preliminar aprobado».** Se usa solo en el observable, cuando tiene bloques completados y al menos uno pospuesto: la revisión aprueba lo completo cuando el eje se envía, y lo pospuesto lo terminan ustedes después. Si antes de enviar el eje modifican uno de sus bloques, la solicitud se cancela y el observable vuelve a «En llenado». Para avisar que un bloque está terminado, márquenlo como «Completado».
 > 3. **Editar algo completado lo regresa a captura.** Si modifican un bloque que ya marcaron como completado, vuelve a «En llenado» y hay que marcarlo como completado otra vez.
-> 4. **El reajuste se pide por bloque.** Con el eje ya cerrado, si necesitan corregir algo, soliciten el reajuste desde el bloque de preguntas que quieren modificar. Mientras el eje esté en ajustes, pueden retomar directamente un bloque aprobado.
-> 5. **Dictaminación final.** Cuando una respuesta no queda cerrada en las rondas de revisión, el equipo de revisión termina de resolverla: fija el valor final donde haga falta y el eje queda «Resuelto por dictamen». Junto a lo que ustedes declararon verán la columna «Dictamen» con el valor final. No se preocupen de que no se cerró: nosotras terminamos de resolverlo para que pueda publicarse la información. Si necesitan una nueva revisión, pueden solicitarla desde el bloque.
+> 4. **La respuesta «No» en la pregunta inicial.** Mientras el eje esté abierto y en su turno, pueden cambiar a «No» aunque haya bloques ya revisados; la plataforma les pedirá confirmar. Sus respuestas se conservan pero dejan de contar, y si después vuelven a «Sí», los bloques regresan a «En llenado» y la revisión tendrá que aprobarlos de nuevo. Con el eje enviado o cerrado, la respuesta inicial ya no se puede cambiar.
+> 5. **El reajuste se pide por bloque.** Con el eje ya cerrado, si necesitan corregir algo, soliciten el reajuste desde el bloque de preguntas que quieren modificar. Mientras el eje esté en ajustes, pueden retomar directamente un bloque aprobado.
+> 6. **Dictaminación final.** Cuando una respuesta no queda cerrada en las rondas de revisión, el equipo de revisión termina de resolverla: fija el valor final donde haga falta y el bloque queda «Resuelto por dictamen». Junto a lo que ustedes declararon verán la columna «Dictamen» con el valor final. No se preocupen de que no se cerró: nosotras terminamos de resolverlo para que pueda publicarse la información. Si necesitan una nueva revisión, pueden solicitarla desde el bloque; la revisión decide si mantiene el dictamen, acepta lo que ustedes declararon o vuelve a dictaminar.
 
-Notas para Ricardo: la frase de calma es la de Rubén, con su «nosotras». No se incluyó que, con el eje cerrado, la respuesta «No» de la pregunta inicial ya no se puede cambiar ([[adr-0036]]); si quieres, va como punto 6.
+Notas para Ricardo: quién firma el aviso y en qué voz va lo decides tú al mandarlo. La frase de calma del punto 6 es la de Rubén, con su «nosotras», y solo funciona si firma la CIGU; si firmas tú, esa frase cambia. El texto de ayuda de la plataforma ya va en «tú» (P3 de la primera ronda), y aquí el aviso les habla de «ustedes». El punto 4 resume la advertencia que aprobaste (P8).
+
+## Borrador de la nota aparte a UNAM, CIAD y UAZ
+
+**BORRADOR; la manda Ricardo, a cada una con su variante.** Los motivos que la reparación deja en la línea de tiempo de cada bloque dicen lo mismo.
+
+> **Asunto:** Sus bloques en «Parcialmente respondido» ya se pueden trabajar
+>
+> Estimadas personas responsables de la captura:
+>
+> Con el cambio de hoy, «Parcialmente respondido» dejó de usarse en los bloques de preguntas: ahora solo existe en el observable, con el nombre «En revisión preliminar». Los bloques de su institución que estaban en ese estatus ya se movieron:
+>
+> - **UNAM y CIAD:** regresaron a «En llenado». Ya pueden editarlos; cuando un bloque esté terminado, márquenlo como «Completado», marquen el observable y envíen el eje a revisión.
+> - **UAZ:** pasaron a «Pospuesta», porque su eje está con el equipo de revisión. Los retoman cuando el eje les regrese.
+>
+> En la línea de tiempo de cada bloque verán el motivo del cambio. Sus respuestas no se modificaron.
+
+## Borrador del mensaje a Rubén
+
+**BORRADOR; lo manda Ricardo.** Rubén es persona no binaria: las palabras con género en «-e».
+
+> Hola, Rubén:
+>
+> Ya está en producción la dictaminación final del cuestionario principal, con «Parcialmente» en todas las preguntas de institucionalización. Las revisoras ya pueden empezar: la primera ronda es pedir ajustes, y la dictaminación final queda para cerrar lo que no se resuelva en las rondas.
+>
+> Después de que validaste el diseño el 4 de diciembre decidí algunas cosas más, para que nada quede atorado y para que el dictamen siempre mande:
+>
+> 1. **Mientras un bloque conserve su dictamen, nada regresa a la IES.** Si la IES pide una nueva revisión de un bloque dictaminado, la revisora tiene tres respuestas: mantener el cierre, aprobar lo que la IES declaró (el dictamen de ese bloque se descarta) o volver a iniciar la dictaminación final y corregir ella. Cuando la revisora aprueba el último bloque con dictamen de un eje, ese eje se comporta como cualquier eje aprobado.
+> 2. **La IES nunca borra un dictamen.** Solo la revisora lo cambia o lo descarta al aprobar.
+> 3. **«Aprobar» y «Dictaminar» exigen el bloque completo**, con un valor en cada pregunta (declarado o dictaminado) y sin rebasar los topes; si falta algo, la revisora lo ve antes de intentarlo, con el motivo.
+> 4. **Revertir una dictaminación final** (solo desde administración) sirve para deshacer una iniciada por error sobre un eje que nunca se cerró por dictamen. Si ya había un cierre por dictamen, la fase se termina desde ella misma, con «Dictaminar» o «Aprobar».
+> 5. **La revisión preliminar vive solo en el observable** y exige al menos un bloque pospuesto; si todo queda aprobado, la revisora aprueba el observable directo. Editar algo completado lo regresa a captura.
+> 6. **El «No» de la pregunta inicial** se puede marcar mientras el eje esté abierto y en turno de la IES, con una advertencia clara; con el eje enviado o cerrado ya no cambia, y el reajuste se pide por bloque.
+> 7. **Lo que se publica:** el valor dictaminado, y un eje no se publica hasta que todos sus grupos cierren. Quiero confirmar que estás de acuerdo.
+> 8. **Ningún estatus en rojo**, como pediste: «No acreditada» de buenas prácticas pasó a café.
+>
+> Dos cambios que afectan a las revisoras:
+>
+> - **Ya no editan fechas límite ni la apertura del cuestionario.** El catálogo de periodos y el interruptor de apertura del cuestionario quedaron solo para administración (tu cuenta y la mía).
+> - **Tres instituciones tenían bloques atorados** en «Parcialmente respondido», que la plataforma ya no usa en los bloques: UNAM (91 bloques) y CIAD (4) regresaron a «En llenado» y ya pueden trabajarlos; UAZ (5) pasaron a «Pospuesta» porque su eje está en revisión, y los retoma cuando se lo devuelvan. Les mando una nota aparte.
+>
+> Por último, unas correcciones de texto del instrumento que puedes hacer desde el dashboard; la más importante es la 1.12-5, que dice «Existen asignaturas que parcialmente incorporan… (al menos en un 50%)» y ahora se verá junto a la opción «Parcialmente»:
+>
+> - **Duplicados:** 4.13-7 y 4.14-3 son idénticas; 1.2-6 y 1.3-5 son idénticas; 1.2-4 y 1.3-4 son casi idénticas, y la segunda escribe «Explícita» donde va el verbo «Explicita».
+> - **Preguntas que piden más que Sí o No:** 2.5-9 («Otra (mencione cuál o cuáles)»); 1.16-1 y 1.16-2 piden especificar; 1.10-5 es condicional («Los recursos etiquetados (si existen)…»); 3.2-6 remite a otras («(de entre los anteriores)»).
+> - **Erratas:** «Análisis específico la normatividad», «subrrepresentada», «personas pertenecientes las poblaciones», «Se tratan de», «Las credenciales… usa», «cuál es alcance», «atención a las violencia de violencias» (dos veces), «atendidas» frente a «atendidos» en sus hermanas, «durante proceso»; en el observable 1.16 la pregunta principal dice «tales los mecanismos», y en el 2.1 el subtítulo está vacío.
+>
+> Saludos,
+> Ricardo
+
+Notas para Ricardo: la lista sale de la clasificación de diciembre ([[task-213]], sección «Cierre», donde están los ids de base de cada errata). Lo que Rubén conteste se registra en [[task-165]].
 
 ## Criterios de aceptación
 
-- [ ] Ricardo decidió el punto 1 (el «No» tras reabrir y posponer un bloque aprobado)
-- [ ] Ricardo decidió el punto 2 (salida directa de «En revisión preliminar» a «Aprobado»)
-- [ ] Ricardo decidió el punto 3 con la lista real de la simulación de `repair_preliminary_groups`
-- [ ] Ricardo decidió el punto 4 (dictámenes tras una reversión)
-- [ ] Ricardo decidió el punto 5 (candado de periodo de información base)
-- [ ] Ricardo decidió los cuatro hallazgos del punto 6
-- [ ] Ricardo decidió el punto 7 (línea de depuración del panel genérico)
-- [ ] Ricardo fijó la lista de pruebas del punto 8 y las acordadas existen y pasan
-- [ ] Ricardo decidió el punto 9 (el «No» con la revisión preliminar pendiente)
-- [ ] Ricardo revisó las microdecisiones del punto 10
-- [ ] Ricardo vio los doce patrones del punto 11 y decidió cada uno
-- [ ] Ricardo decidió el punto 12 (catálogo de las pruebas del frontend)
-- [ ] Ricardo decidió el punto 13 (aviso a la usuaria externa)
-- [ ] Ricardo decidió el punto 14 (tono de «Resuelto por dictamen»)
-- [ ] Ricardo recibió la explicación de la corrección de [[adr-0012]]
-- [ ] Las dos consultas previas salieron limpias en producción y el `.env` de producción no pone `DJANGO_DEBUG=True`
-- [ ] Los commits de la sesión están colapsados y con push, y se decidió qué pasa con `mantenimiento-grafo`
-- [ ] El API está desplegado con `pip install`, `migrate`, `seed_flow`, `repair_preliminary_groups` y `snapshot_answer_history` aplicados
-- [ ] Netlify está desplegado después del API
-- [ ] Ricardo aprobó y mandó el aviso a las IES
+- [x] Ricardo decidió el punto 1 — sin candado; el «No» pasa con advertencia ([[adr-0047]])
+- [x] Ricardo decidió el punto 2 — salida directa a «Aprobado» y bloque pospuesto obligatorio ([[adr-0046]])
+- [x] Ricardo decidió el punto 3 — UAZ a «Pospuesta», motivos y cuenta aprobados ([[adr-0046]])
+- [x] Ricardo decidió el punto 4 — dictamen vigente ([[adr-0044]])
+- [x] Ricardo decidió el punto 5 — a [[task-220]], con dos fechas
+- ~~Ricardo decidió los cuatro hallazgos del punto 6~~ — dos se resolvieron el 7 de diciembre (`GeneralGroupPanel.vue` decide por el catálogo y «No acreditada» es café); el comando `repair_sent_at.py`, los ids del grafo en comentarios y la línea del «no rojo» se mudan a [[task-221]]
+- ~~Ricardo decidió el punto 7 (línea de depuración del panel genérico)~~ — se muda a [[task-221]]
+- [x] Ricardo fijó la lista de pruebas del punto 8 y las acordadas existen y pasan — delegó la lista al coordinador; 320 de API en verde tras el recorte de P22
+- [x] Ricardo decidió el punto 9 — absorbido por [[adr-0047]]
+- [x] Ricardo revisó las microdecisiones del punto 10
+- ~~Ricardo vio los doce patrones del punto 11 y decidió cada uno~~ — siguen en [[task-219]], para la sesión del HP ([[task-221]])
+- ~~Ricardo decidió el punto 12 (catálogo de las pruebas del frontend)~~ — se muda a [[task-221]]
+- [x] Ricardo decidió el punto 13 — «déjalo así»
+- [x] Ricardo decidió el punto 14 — en «tú»
+- [x] Ricardo recibió la explicación de la corrección de [[adr-0012]] — 7 de diciembre
+- [ ] Suites, revisión de migraciones y ensayo completo con el código final sobre un dump nuevo, con las cifras esperadas
+- [ ] `main` y `production` con push por fast-forward, sin colapsar los commits: 16 por delante de `origin/production` (13 de la rama, más `c43bfea`, `ef7579e` y `ec0467b`) más los del cierre
+- [ ] API desplegado: `pip install`, `migrate`, `seed_flow`, `repair_preliminary_groups --apply --user 1` y `snapshot_answer_history --apply`, con los conteos antes y después iguales a los esperados
+- [ ] Netlify publicado (id del build nuevo en los dos hosts) y smoke completo
+- [ ] Ricardo mandó el aviso a las IES y la nota a UNAM, CIAD y UAZ
 - [ ] Rubén está avisade ([[task-165]])

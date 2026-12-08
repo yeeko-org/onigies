@@ -22,8 +22,8 @@ PK is `name` (`bp_draft`). What each field is for, where the name does not say i
 | `comment_protected` | the comment of the transition INTO it can be corrected, never deleted |
 | `propagates_up` / `propagates_down` | on assignment, the parent / all descendants adopt it too |
 | `on_save` (FK self) | the status an object in THIS status moves to when its content is saved (`assign_auto_status`): starts the round (`cp_pre_start` → `cp_filling`, `cp_need_changes` → `cp_in_adjustment`) and demotes what was marked (`*_completed`, `*_adjusted` → the capture status of their round) |
-| `review_started` | the object already went through review or waits for it. In cp the initial «No» is refused while the observable or one of its groups holds such a status, and an axis on the IES side, not public and `review_started` is an adjustment round, where an approved group reopens directly (`reopen_approved_group`); on the bp and gen `*_need_changes` it only tells a returned package from one never sent (the root's message) |
-| `clears_rulings` | entering it deletes the object's stored rulings (`cp_approved`); the client warns before confirming |
+| `review_started` | the object already went through review or waits for it. In cp an axis on the IES side, not public and `review_started` is an adjustment round, where an approved group reopens directly (`reopen_approved_group`); on the bp and gen `*_need_changes` it only tells a returned package from one never sent (the root's message) |
+| `clears_rulings` | entering it deletes the object's stored rulings (`cp_approved`); the client warns before confirming. A cp group enters it only with its declared content complete (the model hook) |
 | `hint` / `hint_wait` | next-step guidance for the role in turn / for the role waiting (empty falls back to `hint`); `FlowStatusActions` shows it below the chip or in its tooltip |
 | `priority` | urgency, higher first; sorts status summaries (`SurveyHeader` group counts) and the admin targets list |
 | `requires_confirmation` + `confirm_title` / `confirm_text` | the frontend asks before transitioning INTO it; empty title → derived from `action_name` |
@@ -74,6 +74,6 @@ Entry rules: `practice_complete` on `bp_completed` and `bp_adjusted` (the practi
 
 ## gen specifics
 
-Mirror of bp (`GeneralPackage` → the five `GeneralGroupResponse`), with two differences: `gen_approved` / `gen_finished` are terminal in every direction (nothing leaves them — the generals feed the start of cp), and `gen_need_changes` does **not** propagate up: the reviewer returns the group and the package separately. The package send is gated by `valid_child_statuses` (all five groups `gen_completed`) and by the period lock. A group's hook also refuses `gen_completed` with missing answers (`survey.general_validation`, mirror of the frontend gate). Content is written against `Survey`, not the flow wrappers: skill `gen-general-info`.
+Mirror of bp (`GeneralPackage` → the five `GeneralGroupResponse`), with two differences: `gen_approved` / `gen_finished` are terminal in every direction (nothing leaves them — the generals feed the start of cp), and `gen_need_changes` does **not** propagate up: the reviewer returns the group and the package separately. The package send is gated by `valid_child_statuses` (all five groups `gen_completed`) and by the period lock. A group's hook also refuses `gen_completed` and `gen_adjusted` (`Status.commits_content`) with missing answers (`survey.general_validation`, mirror of the frontend gate). Content is written against `Survey`, not the flow wrappers: skill `gen-general-info`.
 
 `sent_at` on `GoodPracticePackage` and `GeneralPackage` is set by the model's `save()` when the status becomes `*_sent` / `*_resent` — never from the client.

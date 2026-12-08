@@ -27,4 +27,5 @@ Actualización del 2026-10-03: `cp-backend` (`310dd8a`) se fusionó en `sector-t
 - [x] `cp-backend` rebasada sobre `main` (`a6cd4cd`) (2026-10-02)
 - [ ] Scratch del worktree copiado a `~/respaldos/onigies-flow-2026-10-03/` antes de `git worktree remove`
 - [ ] Tras el respaldo, las rutas del scratch citadas en el record del 2026-10-02 de comentarios, task-190 y task-70 reescritas a `~/respaldos/onigies-flow-2026-10-03/…` y `validate-paths: false` retirado de los tres
+- [ ] Pregunta a Ricardo: ¿se borra `mantenimiento-grafo`, local y remota, una vez que esté en `main`? Ya está contenida en `dictaminacion-final` y entra completa con el deploy de [[task-218]]; uno de sus commits (`0b41306`) está en `origin`. El coordinador lo preguntó el 7 de diciembre ([[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]) y Ricardo no contestó. Tras el deploy, `dictaminacion-final` queda en la misma situación
 - [ ] Borradas las ramas que Ricardo apruebe

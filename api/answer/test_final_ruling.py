@@ -8,20 +8,23 @@ y el historial sin versiones falsas por el orden de los sectores.
 """
 import re
 from decimal import Decimal
+from io import StringIO
 from unittest.mock import patch
 
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils.module_loading import import_string
-from reversion.models import Version
+from reversion.models import Revision, Version
 
+from answer.final_ruling import HAD_RULINGS_IN_FORCE
 from answer.flow_rules import (
     NO_RULED_CHILD, READJUST_AXIS_OPEN, READJUST_GROUP_ONLY,
-    REOPEN_AXIS_CLOSED)
+    REOPEN_AXIS_CLOSED, group_ruling_ready)
 from answer.history import take_snapshot
 from answer.models import (
-    AResponse, BResponse, ObservableResponse, PlanResponse, ReachResponse,
-    SpecialResponse)
+    AResponse, BResponse, GroupResponse, ObservableResponse, PlanResponse,
+    ReachResponse, SpecialResponse)
 from answer.rulings import (
     NO_RULING_MESSAGE, granted_score, granted_values, ruling_errors)
 from answer.services import set_init_value
@@ -281,6 +284,9 @@ class RevertFinalRulingTests(FinalRulingTestCase):
         row = BResponse.objects.create(
             group_response=self.group_b, question=self.bq,
             academic_instances_complying=3)
+        reach = ReachResponse.objects.create(
+            group_response=self.group_reach, question=self.rq)
+        reach.sectors.add(self.main_sector)
         self.start()
         self.rule(self.group_b, {'b_responses': [{
             'question': self.bq.pk,
@@ -317,6 +323,130 @@ class RevertFinalRulingTests(FinalRulingTestCase):
         self.assertTrue(data['ruling']['has_rulings'])
         self.assertIn(label, str(self.client.get(history_url).json()))
 
+    def ies_views(self) -> tuple[dict, dict, str]:
+        """Lo que la IES lee del grupo B: su detalle, el grupo dentro de
+        la lectura del eje y su historial."""
+        self.client.force_authenticate(self.ies_a)
+        detail = self.client.get(self.group_url(self.group_b)).json()
+        axis = self.client.get(reverse(
+            'axis_value-detail', args=[self.axis_value.pk])).json()
+        in_axis = next(g for o in axis['observable_responses']
+                       for g in o['group_responses']
+                       if g['id'] == self.group_b.pk)
+        history = self.client.get(
+            self.group_url(self.group_b) + 'history/').json()
+        return detail, in_axis, str(history)
+
+    def test_ruled_then_reverted_hides_rulings_until_ruled_again(self):
+        """task-218 punto 4: el grupo llegó a «Resuelto por dictamen»
+        dentro de una fase que administración revirtió; esa llegada ya no
+        cuenta y la IES deja de ver el dictamen. Si el grupo vuelve a
+        resolverse por dictamen, lo ve otra vez."""
+        force(self.axis_value, 'cp_in_review')
+        force(self.obs_response, 'cp_completed')
+        force(self.group_b, 'cp_completed')
+        BResponse.objects.create(
+            group_response=self.group_b, question=self.bq,
+            academic_instances_complying=3, admin_instances_complying=1)
+        field = 'final_academic_instances_complying'
+        label = str(BResponse._meta.get_field(field).verbose_name)
+        self.start()
+        self.rule(self.group_b, {'b_responses': [{
+            'question': self.bq.pk, field: 1}]})
+        execute_transition(self.reviewer, self.group_b, status(RULED),
+                           'Valor final.')
+        detail, _, history = self.ies_views()
+        self.assertEqual(detail['b_responses'][0][field], 1)
+
+        self.assertEqual(self.revert().status_code, 200)
+        self.group_b.refresh_from_db()
+        self.assertEqual(self.group_b.status_id, 'cp_completed')
+        detail, in_axis, history = self.ies_views()
+        for group in (detail, in_axis):
+            self.assertNotIn(field, group['b_responses'][0])
+            self.assertIsNone(group['ruling'])
+        self.assertNotIn(label, history)
+
+        self.start()
+        execute_transition(self.reviewer, self.group_b, status(RULED),
+                           'Valor final.')
+        detail, in_axis, history = self.ies_views()
+        for group in (detail, in_axis):
+            self.assertEqual(group['b_responses'][0][field], 1)
+            self.assertTrue(group['ruling']['has_rulings'])
+        self.assertIn(label, history)
+
+    def axis_payload(self) -> dict:
+        self.client.force_authenticate(self.admin)
+        return self.client.get(reverse(
+            'axis_value-detail', args=[self.axis_value.pk])).json()
+
+    def test_refused_when_a_ruling_was_in_force_at_the_start(self):
+        """adr-0035 (Ricardo, opción 1): la reversión solo existe si el
+        eje no tenía dictámenes vigentes al iniciar la fase. Una fase
+        iniciada sobre un grupo resuelto por dictamen se cierra con
+        «Dictaminar» o «Aprobar», aunque dentro de ella la revisora haya
+        vaciado el dictamen; el payload del eje trae el mismo motivo."""
+        force(self.axis_value, 'cp_in_review')
+        force(self.obs_response, 'cp_completed')
+        force(self.group_b, 'cp_completed')
+        BResponse.objects.create(
+            group_response=self.group_b, question=self.bq,
+            academic_instances_complying=3, admin_instances_complying=1)
+        field = 'final_academic_instances_complying'
+        self.start()
+        self.rule(self.group_b, {'b_responses': [{
+            'question': self.bq.pk, field: 1}]})
+        execute_transition(self.reviewer, self.group_b, status(RULED),
+                           'Valor final.')
+        # Cierre del eje: lo demás aprobado, el observable y el eje por
+        # dictamen; luego la IES pide reajuste del bloque dictaminado.
+        GroupResponse.objects.filter(
+            observable_response__axis_value=self.axis_value).exclude(
+            pk=self.group_b.pk).update(status_id='cp_approved')
+        ObservableResponse.objects.filter(
+            axis_value=self.axis_value).update(status_id='cp_approved')
+        force(self.obs_response, RULED)
+        force(self.axis_value, RULED)
+        self.group_b.refresh_from_db()
+        execute_transition(self.ies_a, self.group_b,
+                           status('cp_voluntary_readjust'), 'Corregir.')
+        self.assertEqual(self.axis_payload()['revert_errors'], [])
+
+        self.start(comment='Reajuste solicitado.')
+        self.group_b.refresh_from_db()
+        self.assertEqual(self.group_b.status_id, PHASE)
+        emptied = self.rule(self.group_b, {'b_responses': [{
+            'question': self.bq.pk, field: None}]})
+        self.assertEqual(emptied.status_code, 200, emptied.content)
+        response = self.revert()
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn(HAD_RULINGS_IN_FORCE, str(response.json()))
+        self.axis_value.refresh_from_db()
+        self.assertEqual(self.axis_value.status_id, PHASE)
+        self.assertEqual(self.axis_payload()['revert_errors'],
+                         [HAD_RULINGS_IN_FORCE])
+
+    def test_first_phase_over_a_ruling_reverted_before_still_reverts(self):
+        """Un dictamen cuya llegada deshizo una reversión no estaba
+        vigente: la fase siguiente se revierte como una primera."""
+        force(self.axis_value, 'cp_in_review')
+        force(self.obs_response, 'cp_completed')
+        force(self.group_b, 'cp_completed')
+        BResponse.objects.create(
+            group_response=self.group_b, question=self.bq,
+            academic_instances_complying=3, admin_instances_complying=1)
+        self.start()
+        self.rule(self.group_b, {'b_responses': [{
+            'question': self.bq.pk,
+            'final_academic_instances_complying': 1}]})
+        execute_transition(self.reviewer, self.group_b, status(RULED),
+                           'Valor final.')
+        self.assertEqual(self.revert().status_code, 200)
+        self.start()
+        self.assertEqual(self.axis_payload()['revert_errors'], [])
+        self.assertEqual(self.revert().status_code, 200)
+
 
 class RulingHooksTests(FinalRulingTestCase):
     """«Dictaminar» exige un dictamen distinto; observable y eje, un hijo
@@ -352,6 +482,16 @@ class RulingHooksTests(FinalRulingTestCase):
         self.assertIsNone(row.selected_option)
         self.assertEqual(row.final_option, self.no)
         self.assertTrue(response.json()['ruling']['has_rulings'])
+        # «Dictaminar» exige valor en cada pregunta, declarado o dictaminado:
+        # la revisión completa lo que falta dictaminándolo.
+        missing = ['Falta responder: Opción 2']
+        self.assertEqual(response.json()['ruling']['errors'], missing)
+        self.assertEqual(validate_transition(
+            self.reviewer, self.group_a, status(RULED), 'Dictamen.'),
+            missing)
+        response = self.rule(self.group_a, {'a_responses': [{
+            'question': self.aq2.pk, 'final_option': self.yes.pk}]})
+        self.assertEqual(response.json()['ruling']['errors'], [])
         self.assertEqual(validate_transition(
             self.reviewer, self.group_a, status(RULED), 'Dictamen.'), [])
 
@@ -386,6 +526,77 @@ class RulingHooksTests(FinalRulingTestCase):
         execute_transition(self.reviewer, self.group_b, status('cp_approved'))
         row.refresh_from_db()
         self.assertIsNone(row.final_academic_instances_complying)
+
+    def test_approve_refused_with_declared_values_over_caps(self):
+        """«Aprobar» publica lo declarado tal cual: desde la fase o desde
+        el reajuste de un bloque resuelto por dictamen pasa los mismos
+        topes que «Completado». «Dictaminar» con un valor final dentro
+        del tope sigue abierto."""
+        self.gen_answer(self.gq_academic, 3)
+        self.phase_group_b(declared=5)
+        errors = validate_transition(
+            self.reviewer, self.group_b, status('cp_approved'))
+        self.assertEqual(len(errors), 1)
+        self.assertIn('rebasa', errors[0])
+        self.rule(self.group_b, {'b_responses': [{
+            'question': self.bq.pk, 'final_academic_instances_complying': 2}]})
+        self.assertEqual(validate_transition(
+            self.reviewer, self.group_b, status(RULED), 'Dictamen.'), [])
+        force(self.axis_value, 'cp_voluntary_readjust')
+        force(self.obs_response, 'cp_voluntary_readjust')
+        force(self.group_b, 'cp_voluntary_readjust')
+        errors = validate_transition(
+            self.reviewer, self.group_b, status('cp_approved'))
+        self.assertEqual(len(errors), 1)
+        self.assertIn('rebasa', errors[0])
+
+    def test_admin_valve_to_approved_clears_rulings(self):
+        """La válvula de admin entra a «Aprobado» con los mismos efectos
+        que el menú: el grupo pierde su dictamen."""
+        row = BResponse.objects.create(
+            group_response=self.group_b, question=self.bq,
+            academic_instances_complying=3, admin_instances_complying=1,
+            final_academic_instances_complying=1)
+        force(self.axis_value, 'cp_voluntary_readjust')
+        force(self.obs_response, 'cp_voluntary_readjust')
+        force(self.group_b, RULED)
+        self.client.force_authenticate(self.admin)
+        url = reverse('flow-admin-transitions', args=[
+            'answer', 'groupresponse', self.group_b.pk])
+        response = self.client.post(url, {
+            'target_status': 'cp_approved', 'comment': 'Se aprueba.'})
+        self.assertEqual(response.status_code, 201, response.content)
+        self.refresh(self.group_b, row)
+        self.assertEqual(self.group_b.status_id, 'cp_approved')
+        self.assertIsNone(row.final_academic_instances_complying)
+        self.assertEqual(row.academic_instances_complying, 3)
+
+    def test_approve_needs_complete_declared_values_by_any_door(self):
+        """«Aprobado» publica lo declarado tal cual: completo y dentro de
+        los topes, llegue desde la fase, desde un reajuste o por la
+        válvula de administración."""
+        row = BResponse.objects.create(
+            group_response=self.group_b, question=self.bq,
+            academic_instances_complying=3,
+            final_admin_instances_complying=1)
+        missing = 'Falta el número de instancias administrativas que cumplen.'
+        for name in (PHASE, 'cp_voluntary_readjust'):
+            for obj in (self.axis_value, self.obs_response, self.group_b):
+                force(obj, name)
+            self.assertIn(missing, validate_transition(
+                self.reviewer, self.group_b, status('cp_approved'),
+                'Se aprueba.'))
+        force(self.group_b, RULED)
+        self.client.force_authenticate(self.admin)
+        url = reverse('flow-admin-transitions', args=[
+            'answer', 'groupresponse', self.group_b.pk])
+        payload = {'target_status': 'cp_approved', 'comment': 'Se aprueba.'}
+        response = self.client.post(url, payload)
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn(missing, response.json()['detail'])
+        BResponse.objects.filter(pk=row.pk).update(admin_instances_complying=1)
+        response = self.client.post(url, payload)
+        self.assertEqual(response.status_code, 201, response.content)
 
     def test_ruled_comment_required_and_protected(self):
         self.phase_group_b(declared=3)
@@ -467,7 +678,12 @@ class RulingWritesTests(FinalRulingTestCase):
         row.refresh_from_db()
         self.assertEqual(row.final_academic_instances_complying, 1)
 
-    def test_ies_change_of_declared_value_clears_the_ruling(self):
+    def test_ies_change_of_declared_value_keeps_the_ruling(self):
+        """Nada que guarde la IES borra un dictamen: ni cambiar lo
+        declarado ni hacerlo coincidir con el dictamen (la normalización
+        solo corre con la escritura de la revisión). La revisión lo sigue
+        viendo, pero uno igual a lo declarado no cuenta como dictamen."""
+        field = 'final_academic_instances_complying'
         row = BResponse.objects.create(
             group_response=self.group_b, question=self.bq,
             academic_instances_complying=3,
@@ -475,16 +691,25 @@ class RulingWritesTests(FinalRulingTestCase):
         force(self.axis_value, 'cp_in_adjustment')
         force(self.group_b, 'cp_in_adjustment')
         self.client.force_authenticate(self.ies_a)
-        same = {'b_responses': [{'question': self.bq.pk,
-                                 'academic_instances_complying': 3}]}
-        self.client.patch(self.group_url(self.group_b), same, format='json')
-        row.refresh_from_db()
-        self.assertEqual(row.final_academic_instances_complying, 1)
-        same['b_responses'][0]['academic_instances_complying'] = 2
-        self.client.patch(self.group_url(self.group_b), same, format='json')
-        row.refresh_from_db()
-        self.assertEqual(row.academic_instances_complying, 2)
-        self.assertIsNone(row.final_academic_instances_complying)
+        payload = {'b_responses': [{'question': self.bq.pk,
+                                    'academic_instances_complying': 2}]}
+        for declared in (2, 1):
+            self.client.force_authenticate(self.ies_a)
+            payload['b_responses'][0]['academic_instances_complying'] = (
+                declared)
+            response = self.client.patch(
+                self.group_url(self.group_b), payload, format='json')
+            self.assertEqual(response.status_code, 200, response.content)
+            row.refresh_from_db()
+            self.assertEqual(row.academic_instances_complying, declared)
+            self.assertEqual(row.final_academic_instances_complying, 1)
+            self.client.force_authenticate(self.reviewer)
+            data = self.client.get(self.group_url(self.group_b)).json()
+            self.assertEqual(data['b_responses'][0][field], 1)
+            self.assertEqual(data['ruling']['has_rulings'], declared != 1)
+            group = GroupResponse.objects.get(pk=self.group_b.pk)
+            self.assertEqual(group_ruling_ready(group) == [NO_RULING_MESSAGE],
+                             declared == 1)
 
     def test_rulings_and_granted_value_per_type(self):
         a_row = AResponse.objects.create(
@@ -724,3 +949,67 @@ class HistoryTests(FinalRulingTestCase):
         reach.sectors.remove(first)
         take_snapshot([reach], self.ies_a, 'cp_completed')
         self.assertEqual(versions.count(), 2)
+
+    def test_snapshot_command_dry_run_and_idempotent_apply(self):
+        BResponse.objects.create(
+            group_response=self.group_b, question=self.bq,
+            academic_instances_complying=3)
+        call_command('snapshot_answer_history', stdout=StringIO())
+        self.assertEqual(Version.objects.count(), 0)
+        self.assertEqual(Revision.objects.count(), 0)
+        call_command('snapshot_answer_history', '--apply', stdout=StringIO())
+        versions, revisions = Version.objects.count(), Revision.objects.count()
+        self.assertGreater(versions, 0)
+        call_command('snapshot_answer_history', '--apply', stdout=StringIO())
+        self.assertEqual(Version.objects.count(), versions)
+        self.assertEqual(Revision.objects.count(), revisions)
+
+    def history(self, user) -> list[dict]:
+        self.client.force_authenticate(user)
+        response = self.client.get(reverse(
+            'group_response-history', args=[self.group_b.pk]))
+        self.assertEqual(response.status_code, 200, response.content)
+        return response.json()
+
+    def test_history_endpoint_shape_and_what_the_ies_does_not_get(self):
+        self.client.force_authenticate(self.ies_a)
+        self.client.patch(self.group_url(self.group_b), {'b_responses': [{
+            'question': self.bq.pk, 'academic_instances_complying': 3,
+            'admin_instances_complying': 1}]}, format='json')
+        self.start()
+        self.rule(self.group_b, {'b_responses': [{
+            'question': self.bq.pk,
+            'final_academic_instances_complying': 1}]})
+        execute_transition(self.reviewer, self.group_b, status(RULED),
+                           'Valor final.')
+        label = str(BResponse._meta.get_field(
+            'final_academic_instances_complying').verbose_name)
+
+        items = self.history(self.reviewer)
+        self.assertEqual([item['status'] for item in items],
+                         ['cp_filling', RULED])
+        first, last = items
+        self.assertEqual(set(first), {
+            'id', 'date', 'user', 'user_name', 'status', 'status_name',
+            'changes'})
+        self.assertEqual(first['user'], self.ies_a.pk)
+        self.assertEqual(first['user_name'], self.ies_a.username)
+        self.assertEqual(first['status_name'], 'En llenado')
+        self.assertLess(first['date'], last['date'])
+        self.assertIn({'question': self.bq.text, 'label': str(
+            BResponse._meta.get_field(
+                'academic_instances_complying').verbose_name),
+            'before': None, 'after': 3}, first['changes'])
+        self.assertEqual(last['user'], self.reviewer.pk)
+        self.assertIn({'question': self.bq.text, 'label': label,
+                       'before': 'Se acepta', 'after': 1}, last['changes'])
+        # Resuelto por dictamen, la IES ve lo mismo.
+        self.assertEqual(self.history(self.ies_a), items)
+        # De vuelta en la fase, la IES no recibe los cambios de dictamen:
+        # la revisión que solo los traía desaparece.
+        force(self.group_b, PHASE)
+        ies_items = self.history(self.ies_a)
+        self.assertEqual([item['status'] for item in ies_items],
+                         ['cp_filling'])
+        self.assertNotIn(label, str(ies_items))
+        self.assertEqual(self.history(self.reviewer), items)

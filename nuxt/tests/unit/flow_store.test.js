@@ -266,22 +266,71 @@ describe('entry rules: nothing_ruled_in_axis', () => {
     expect(res.ok).toBe(true)
   })
 
-  it('a ruling kept by a reverted phase does not block the return', () => {
+  it('a ruling not in force does not block the return', () => {
     setupFlowStore({ user: USERS.reviewer })
-    const group = { status: 'cp_completed', ruling: { has_rulings: true } }
+    const group = { status: 'cp_completed',
+      ruling: { has_rulings: true, in_force: false } }
     const res = runEntryRules(['nothing_ruled_in_axis'], group,
       ctxOf(axisWith(group)))
     expect(res.ok).toBe(true)
   })
 
-  it('refuses when anything in the axis is resolved by ruling', () => {
+  it('refuses while any group of the axis holds a ruling in force', () => {
     setupFlowStore({ user: USERS.reviewer })
-    const axis = axisWith({ status: 'cp_ruled' })
+    const axis = axisWith({ status: 'cp_ruled',
+      ruling: { has_rulings: true, in_force: true } })
     const res = runEntryRules(['nothing_ruled_in_axis'], axis,
       { ...ctxOf(axis), modelName: 'axisvalue' })
     expect(res.missing).toEqual([CP_RULE_MESSAGES.AXIS_HAS_RULED])
   })
+
+  it('decides by the ruling in force, never by a status name', () => {
+    setupFlowStore({ user: USERS.reviewer })
+    const axis = { ...axisWith({ status: 'cp_ruled',
+      ruling: { has_rulings: false, in_force: false } }),
+    status: 'cp_ruled' }
+    const res = runEntryRules(['nothing_ruled_in_axis'], axis,
+      { ...ctxOf(axis), modelName: 'axisvalue' })
+    expect(res.ok).toBe(true)
+  })
 })
+
+describe('entry rules of 2026-12-07: preliminary request and ruled history',
+  () => {
+    const obsCtx = (children) => ({ modelName: 'observableresponse',
+      root: { status: 'cp_filling' }, children })
+
+    it('a preliminary request needs one postponed block', () => {
+      setupFlowStore({ user: USERS.ies })
+      const obs = { status: 'cp_filling' }
+      const none = runEntryRules(['has_postponed_group'], obs,
+        obsCtx([{ status: 'cp_completed' }, { status: 'cp_approved' }]))
+      expect(none.missing).toEqual([CP_RULE_MESSAGES.NO_POSTPONED_GROUP])
+      const one = runEntryRules(['has_postponed_group'], obs,
+        obsCtx([{ status: 'cp_completed' }, { status: 'cp_postponed' }]))
+      expect(one.ok).toBe(true)
+    })
+
+    it('the readjust of the only ruled block refuses the return until '
+      + 'the reviewer approves it', () => {
+      setupFlowStore({ user: USERS.reviewer })
+      const group = { status: 'cp_voluntary_readjust',
+        ruling: { has_rulings: true, in_force: true } }
+      const axis = { status: 'cp_voluntary_readjust',
+        observable_responses: [{ status: 'cp_voluntary_readjust',
+          group_responses: [group] }] }
+      const ctx = { modelName: 'groupresponse', root: axis, children: [] }
+      const res = runEntryRules(['nothing_ruled_in_axis'], group, ctx)
+      expect(res.missing).toEqual([CP_RULE_MESSAGES.AXIS_HAS_RULED])
+      // «Aprobar» borra el dictamen: el servidor lo manda sin vigencia.
+      group.status = 'cp_approved'
+      group.ruling = { has_rulings: false, in_force: false }
+      const obs = axis.observable_responses[0]
+      const after = runEntryRules(['nothing_ruled_in_axis'], obs,
+        { modelName: 'observableresponse', root: axis, children: [group] })
+      expect(after.ok).toBe(true)
+    })
+  })
 
 describe('entry rules: reopen_approved_group reads the axis from the store',
   () => {

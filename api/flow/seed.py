@@ -68,7 +68,7 @@ S = StatusDef
 # la revisión, 50s-60s = trabajo de la IES en curso, 30s-40s = latente,
 # <=20 = cerrado. Colores: azul = captura, cian = completado esperando
 # envío, morados = en revisión, naranja/ámbar = correcciones, teal =
-# corregido, verde = aprobado, rojo = rechazo, café = pausa/abandono,
+# corregido, verde = aprobado, café = pausa/abandono y rechazo,
 # gris azulado = cerrado neutro.
 STATUSES = {
     "bp": [
@@ -166,7 +166,7 @@ STATUSES = {
           "La práctica no cumplió los criterios mínimos de la "
           "convocatoria.",
           role=None, flags={"comment"},
-          applies=[GP], color="red", icon="cancel", priority=20,
+          applies=[GP], color="brown", icon="unpublished", priority=20,
           hint="No pasó los filtros mínimos de la convocatoria.",
           comment_prompt="Explica a la institución por qué la "
                          "práctica no fue acreditada.",
@@ -312,9 +312,11 @@ STATUSES = {
           priority=85,
           hint="La IES pidió reabrir esta respuesta. Devuélvela "
                "solicitando ajustes (bloque, observable y eje, en ese "
-               "orden) o mantén el cierre anterior; si el eje tiene algo "
-               "resuelto por dictamen, no se devuelve: mantén el cierre o "
-               "inicia de nuevo la dictaminación final para corregirlo.",
+               "orden) o mantén el cierre anterior. Mientras algún bloque "
+               "del eje conserve un dictamen vigente, el eje no se "
+               "devuelve: mantén el cierre, aprueba lo declarado en ese "
+               "bloque (se descarta su dictamen) o inicia de nuevo la "
+               "dictaminación final para corregirlo.",
           hint_wait="Pediste reabrir esta respuesta. La revisión decidirá "
                     "si te la devuelve para ajustes, mantiene el cierre o "
                     "corrige el valor final en una nueva dictaminación.",
@@ -335,13 +337,16 @@ STATUSES = {
           priority=65,
           hint="Observable con bloques completados y otros pospuestos. "
                "Con el eje en revisión, revisa los bloques completados; "
-               "luego aprueba lo entregado o solicita ajustes.",
+               "luego aprueba lo entregado o solicita ajustes. Si todos "
+               "sus bloques quedan aprobados, puedes aprobar el "
+               "observable directamente.",
           hint_wait="Pediste la revisión preliminar de este observable: "
                     "sus bloques completados se revisarán cuando envíes "
                     "el eje. Si modificas uno de sus bloques, la solicitud "
                     "se cancela y el observable vuelve a «En llenado».",
           comment_prompt="Explica qué bloques de preguntas están listos y "
                          "por qué pospones los demás.",
+          entry_rules=["has_postponed_group"],
           on_save="cp_filling"),
         S("cp_partial_approved", "Preliminar aprobado",
           "Aprobar respuestas preliminares",
@@ -401,12 +406,13 @@ STATUSES = {
           flags={"public", "comment", "protect", "reviewed"},
           applies=[A, O, G], color="green-darken-2", icon="verified",
           priority=12,
-          hint="Resuelto por dictamen. No se preocupen de que no se "
-               "cerró: nosotras terminamos de resolverlo para que "
-               "pueda publicarse la información. Si necesitan modificar "
-               "un bloque de preguntas, pueden solicitar su reajuste "
-               "desde el bloque; no se les devolverá para capturarlo de "
-               "nuevo: la revisión mantendrá el cierre o corregirá el "
+          hint="Resuelto por dictamen. No te preocupes por no haberlo "
+               "cerrado: la revisión terminó de resolverlo para que "
+               "pueda publicarse la información. Si necesitas modificar "
+               "un bloque de preguntas, puedes solicitar su reajuste "
+               "desde el bloque; mientras conserve el dictamen no se te "
+               "devolverá para capturarlo de nuevo: la revisión mantendrá "
+               "el cierre, aprobará lo que declaraste o corregirá el "
                "valor final en una nueva dictaminación.",
           hint_wait="Resuelto por dictamen. La institución puede "
                     "solicitar el reajuste de un bloque de preguntas si "
@@ -568,7 +574,10 @@ NEXT_STATUSES = {
     "cp_in_adjustment": ["cp_adjusted",   # O y G
                          "cp_resent",     # A
                          "cp_postponed"],  # O y G
-    "cp_partial": ["cp_need_changes", "cp_partial_approved"],
+    # «Aprobar» directo: cuando la IES ya completó lo que había pospuesto,
+    # la regla de hijos de cp_approved lo decide.
+    "cp_partial": ["cp_need_changes", "cp_partial_approved",
+                   "cp_approved"],
     "cp_partial_approved": ["cp_completed", "cp_partial"],
     # Generales — GPK = paquete, GEN = grupo (espejo de bp)
     "gen_draft": ["gen_completed",      # GEN
@@ -601,8 +610,9 @@ VALID_CHILD_STATUSES = {
     #
     # cp_ruled solo vale en el cierre por dictamen: un padre con un hijo
     # resuelto por dictamen no puede quedar «Aprobado» (adr-0031), y un
-    # eje con algo resuelto por dictamen ya no vuelve a la IES
-    # (`nothing_ruled_in_axis` en cp_need_changes), así que ninguna regla
+    # eje con un dictamen vigente —todo bloque resuelto por dictamen lo
+    # tiene— no vuelve a la IES (`nothing_ruled_in_axis` en
+    # cp_need_changes), así que ninguna regla
     # de ronda —las que mueve la IES o la revisión con el eje abierto—
     # llega a ver un hijo así.
     "cp_approved": ["cp_approved", "cp_not_present"],

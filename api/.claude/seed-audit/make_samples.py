@@ -9,6 +9,9 @@ Env: WALKS (160), STEPS (70), TRAP_WORLDS (regular,final,revert),
      PER_AXIS (40), SEED (20261204), BASE (a previous sample pickle whose
      states go first, e.g. run 2's out/diff_samples.pkl).
 Run 3 uses the lean explorer, so the revert world fits.
+Run 4: a BASE pickle from run 3 (groups as [status, complete, ruling])
+is upgraded to the run-4 layout by `upgrade` (ruled_hist = the group is
+in cp_ruled now, the least history a state like that can carry).
 """
 import os
 import pickle
@@ -29,6 +32,16 @@ WORLD_KINDS = {
 }
 
 
+def upgrade(tree, s):
+    """Run-3 state -> run-4 layout (group ruled_hist at index 3)."""
+    out = []
+    for i, x in enumerate(s):
+        if tree.M[i] == 'G' and len(x) == 3:
+            x = (*x, x[0] == 'cp_ruled')
+        out.append(tuple(x))
+    return tree.freeze(out)
+
+
 def build(path):
     tree = Tree([(2, True), (1, False)])
     rnd = random.Random(int(os.environ.get('SEED', 20261204)))
@@ -46,7 +59,7 @@ def build(path):
     if base:
         with open(base, 'rb') as fh:
             for s in pickle.load(fh):
-                add(s)
+                add(upgrade(tree, s))
         print(f'base sample {base}: {len(samples)} states')
 
     for _ in range(int(os.environ.get('WALKS', 160))):

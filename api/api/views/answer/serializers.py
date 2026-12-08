@@ -18,13 +18,14 @@ durante la dictaminación final, el dictamen de la revisora.
 from django.db import transaction
 from rest_framework import serializers
 
+from answer.final_ruling import PHASE, revert_rule_errors
 from answer.group_validation import gen_values, group_completion
 from answer.models import (
     INIT_NO, INIT_YES, AResponse, BResponse, GroupResponse,
     ObservableResponse, PlanResponse, ReachResponse, SpecialResponse)
 from answer.rulings import (
-    M2M_RULINGS, clear_row_rulings, declared_value, group_has_ruling,
-    normalize_rulings, ruling_errors, ruling_field_names, rulings_visible)
+    M2M_RULINGS, group_has_ruling, normalize_rulings, ruling_errors,
+    ruling_field_names, ruling_in_force, rulings_visible)
 from api.views.keyed_upsert import (
     KeyedUpsertChildMixin, KeyedUpsertListSerializer)
 from flow.serializers import AttachmentSerializer, FlowEventSerializer
@@ -139,9 +140,10 @@ class TypedResponseSerializer(KeyedUpsertChildMixin,
     final. Cada lado ve descartados en silencio los campos del otro, como
     en bp: así un formulario que reenvía la fila completa no choca.
 
-    Guardado por upsert sobre `(group_response, question)`. Si la IES
-    cambia lo declarado, el dictamen de la fila se borra; un dictamen
-    igual a lo declarado se normaliza a vacío (`answer.rulings`).
+    Guardado por upsert sobre `(group_response, question)`. Nada que
+    guarde la IES borra un dictamen, aunque cambie lo declarado; un
+    dictamen igual a lo declarado se normaliza a vacío solo cuando
+    escribe la revisión (`answer.rulings`).
     """
     upsert_key = 'question'
     duplicate_message = 'Hay preguntas repetidas en la lista.'
@@ -162,8 +164,6 @@ class TypedResponseSerializer(KeyedUpsertChildMixin,
         return attrs
 
     def upsert_row(self, obj, data: dict, m2m: dict, created: bool) -> None:
-        before = None if created else {
-            field: declared_value(obj, field) for field in obj.RULINGS}
         for name, value in data.items():
             setattr(obj, name, value)
         for declared, (final, flag) in M2M_RULINGS.items():
@@ -177,10 +177,11 @@ class TypedResponseSerializer(KeyedUpsertChildMixin,
         for declared, (final, flag) in M2M_RULINGS.items():
             if declared in obj.RULINGS and not getattr(obj, flag):
                 getattr(obj, final).clear()
-        if before is not None and before != {
-                field: declared_value(obj, field) for field in obj.RULINGS}:
-            clear_row_rulings(obj)
-        normalize_rulings(obj)
+        # La normalización también vaciaría un dictamen: con lo declarado
+        # por la IES nunca corre, aunque llegue a coincidir con él.
+        user = _request_user(self)
+        if user is not None and user.is_reviewer:
+            normalize_rulings(obj)
 
 
 class AResponseSerializer(TypedResponseSerializer):
@@ -294,13 +295,17 @@ class GroupResponseSerializer(serializers.ModelSerializer):
 
 
 class GroupResponseFullSerializer(GroupResponseSerializer):
-    """`completion` {errors, warnings}: la compuerta de contenido, para
-    que el frontend anticipe el «Marcar como completado» sin otra
-    llamada. `ruling` {has_rulings, errors}: si el grupo tiene algún
-    dictamen (la advertencia de «Aprobar») y qué topes rebasan sus
-    valores finales (lo que frena «Dictaminar»); nulo para la IES
-    mientras no vea el dictamen. Con `context['gen_values']` (lectura
-    del eje) no consulta las generales por grupo."""
+    """`completion` {errors, warnings}: la compuerta de contenido sobre
+    lo declarado, para que el frontend anticipe «Marcar como completado»
+    y «Aprobar» (`clears_rulings`) sin otra llamada. `ruling`
+    {has_rulings, in_force, errors}: si el grupo tiene algún dictamen
+    distinto a lo declarado (la advertencia de «Aprobar» y la primera
+    condición de «Dictaminar»), si es un dictamen vigente (lo que impide
+    devolver el eje a la IES, `nothing_ruled_in_axis`) y qué falta o
+    rebasa en sus valores otorgados (lo demás que frena «Dictaminar»);
+    nulo para la IES mientras no vea el dictamen. Con
+    `context['gen_values']` (lectura del eje) no consulta las generales
+    por grupo."""
     flow_events = FlowEventSerializer(many=True, read_only=True)
     flow_attachments = AttachmentSerializer(many=True, read_only=True)
     completion = serializers.SerializerMethodField()
@@ -322,6 +327,7 @@ class GroupResponseFullSerializer(GroupResponseSerializer):
         if not rulings_visible(_request_user(self), obj):
             return None
         return {'has_rulings': group_has_ruling(obj),
+                'in_force': ruling_in_force(obj),
                 'errors': ruling_errors(obj, self.context.get('gen_values'))}
 
 
@@ -437,11 +443,12 @@ class AxisValueFullSerializer(AxisValueSerializer):
     a_options = serializers.SerializerMethodField()
     gen_denominators = serializers.SerializerMethodField()
     cp_capture = serializers.SerializerMethodField()
+    revert_errors = serializers.SerializerMethodField()
 
     class Meta(AxisValueSerializer.Meta):
         fields = AxisValueSerializer.Meta.fields + [
             'value', 'observable_responses', 'flow_events', 'a_options',
-            'gen_denominators', 'cp_capture']
+            'gen_denominators', 'cp_capture', 'revert_errors']
 
     def to_representation(self, obj: AxisValue) -> dict:
         # Las generales del survey vienen prefetcheadas; se resuelven una
@@ -468,3 +475,11 @@ class AxisValueFullSerializer(AxisValueSerializer):
     def get_cp_capture(self, obj: AxisValue) -> dict:
         from survey.cp_gate import capture_state
         return capture_state(obj.survey)
+
+    def get_revert_errors(self, obj: AxisValue) -> list[str]:
+        """Por qué no se revierte la dictaminación final en curso, para
+        que el menú de administración lo muestre antes del POST; vacío
+        fuera de la fase, donde la acción no se ofrece."""
+        if obj.status_id != PHASE:
+            return []
+        return revert_rule_errors(obj)

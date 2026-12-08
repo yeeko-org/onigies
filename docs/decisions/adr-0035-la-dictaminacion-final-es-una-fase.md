@@ -2,11 +2,12 @@
 type: decision
 id: adr-0035
 title: La dictaminación final es una fase del eje y tras un cierre por dictamen nada regresa a la IES
-state: accepted
+state: superseded
 date: 2026-12-05
 origin: ricardo
 deliberation: dialogued
 rationale: recorded
+superseded-by: "[[adr-0044]]"
 source: ["[[2026-12-04-sesion-implementacion-dictaminacion-final]]"]
 supersedes: "[[adr-0031]]"
 affects: ["api/flow/seed.py", "api/answer/final_ruling.py", "api/answer/flow_rules.py", "api/answer/rulings.py", "nuxt/app/composables/flowRules.js"]

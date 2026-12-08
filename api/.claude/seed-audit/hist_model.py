@@ -8,7 +8,8 @@ admin revert does not either). Only for the hunt of the review-active
 residual (F3): the «No» door reads the statuses of today, the bit says
 whether the review ever decided on the node.
 State layout: observable [status, init, touched]; group [status,
-complete, ruling, touched]; the axis is unchanged.
+complete, ruling, ruled_hist, touched] (ruled_hist: cp_model, run 4);
+the axis is unchanged.
 """
 import sys
 
@@ -34,7 +35,7 @@ class HistTree(Tree):
             s[i][-1] = True
 
     def show(self, t_state):
-        base = super().show(tuple(tuple(x[:3]) if len(x) > 3 else
+        base = super().show(tuple(tuple(x[:4]) if len(x) > 4 else
                                   (tuple(x[:2]) if self.M[i] == 'O'
                                    else tuple(x))
                                   for i, x in enumerate(t_state)))

@@ -175,6 +175,15 @@ class Status(models.Model):
     def __str__(self):
         return f"{self.group} - {self.public_name}"
 
+    @property
+    def commits_content(self) -> bool:
+        """Entrar aquí compromete el contenido ante la revisión: el turno
+        pasa a la revisión y quien capturó aún puede editarlo
+        («Completado», «Ajustes atendidos»). Es la compuerta de contenido
+        completo de cp y gen; gemela de `commitsContent` en el
+        frontend (`GeneralGroupPanel.vue`)."""
+        return self.role == 'reviewer' and self.content_editable
+
     class Meta:
         ordering = ["group", "order"]
         verbose_name = "Status de flujo"

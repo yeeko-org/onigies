@@ -29,6 +29,7 @@ RULES: dict[str, str] = {
     'nothing_ruled_in_axis': 'answer.flow_rules.nothing_ruled_in_axis',
     'group_ruling_ready': 'answer.flow_rules.group_ruling_ready',
     'has_ruled_child': 'answer.flow_rules.has_ruled_child',
+    'has_postponed_group': 'answer.flow_rules.has_postponed_group',
 }
 
 

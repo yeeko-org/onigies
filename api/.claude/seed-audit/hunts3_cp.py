@@ -1,4 +1,11 @@
-"""Run 3 hunts (HEAD 2a01453) over one explored cp world, lean explorer.
+"""Run 3 hunts (HEAD 2a01453) over one explored cp world, lean explorer;
+updated for run 4 (2026-12-07: the «No» door without review guards, the
+edge cp_partial -> cp_approved, has_postponed_group, ruled_hist) and run 5
+(HF reads the ruling in force; HFH added) and run 6 (HR added; the revert
+world now has the macro only where no group holds ruled_hist). Run 4
+reads: HPA's «variant» is now the seed itself (both columns equal); HNO
+«no refused» must be 0; F3 hits are ACCEPTED behaviour (decision of
+2026-12-07), counted for information, not defects. New hunt HF.
 Labels are mine:
   HP  «combinaciones preliminares»: every reachable combination of an
       observable in cp_partial / cp_partial_approved with the statuses of
@@ -19,6 +26,21 @@ Labels are mine:
   F3  (only with --hist) the «No» door accepted on an observable whose
       own node or a capture group has «touched» = passed a review status
       at some point (hist_model.HistTree); shortest path.
+  HR  (run 6) start states (axis outside the phase) where a group holds
+      ruled_hist without the ruling bit: there the engine's revert refusal
+      (formalized at the start) and «a ruling in force at the start» would
+      differ. 0 = the same rule on every reachable state.
+  HF  (run 4, redefined in run 5) «dictaminado en manos de la IES»: a
+      capture group holding a ruling in force (ruling bit AND ruled_hist:
+      a ruling that differs from the declared value, formalized by an
+      arrival at cp_ruled no revert undid and no later approval cleared)
+      sitting in an IES-role status that is not public, or the axis on
+      the IES side and not closed while such a group exists (adr-0035 as
+      amended on 2026-12-07: nothing returns to the IES while a ruling is
+      in force; once the reviewer approved the group, both bits are
+      gone and the return is fine). HFH counts, for information, the
+      states where a group kept ruled_hist without a ruling (the run-4
+      lock would have refused them) in the same IES-hands positions.
 Run: api/venv/bin/python -I api/.claude/seed-audit/hunts3_cp.py SPEC WORLD
      [--hist]
 """
@@ -134,6 +156,9 @@ print(f'\nHPA observable in cp_partial with every group approved, axis '
 if hpa:
     variant = Model(spec)
     saved = list(catalog.NEXT['cp_partial'])
+    if 'cp_approved' in saved:
+        print('   (run 4: the seed already has cp_partial -> cp_approved; '
+              'both columns are the seed)')
     lens = Counter()
     needs_ies = 0
     sample = sorted(hpa, key=lambda i: res['dist'][i])[:200]
@@ -216,6 +241,55 @@ print(f'\nH7 non-goal states with no regular move for anybody: '
 for key, v in sorted(h7.items()):
     print(f'   axis {key[0]} (turn {key[1]}): {v}  e.g. '
           f'{tree.show(S[ex7[key]])}')
+
+# ---- HF (run 4) ------------------------------------------------------------
+def ies_hands(s, flagged):
+    keys = [('group', short(s[g][0])) for g in flagged
+            if role(s[g][0]) == 'ies' and not catalog.is_public(s[g][0])]
+    if role(s[0][0]) == 'ies' and not catalog.is_public(s[0][0]):
+        keys.append(('axis', short(s[0][0])))
+    return set(keys)
+
+
+hf, hfh = Counter(), Counter()
+exf, exh = {}, {}
+for i, s in enumerate(S):
+    caps = [g for g in tree.groups if not tree.nocap[g]]
+    for counter, ex, flagged in (
+            (hf, exf, [g for g in caps if s[g][2] and s[g][3]]),
+            (hfh, exh, [g for g in caps if s[g][3] and not s[g][2]])):
+        if not flagged:
+            continue
+        for key in ies_hands(s, flagged):
+            counter[key] += 1
+            if key not in ex or res['dist'][i] < res['dist'][ex[key]]:
+                ex[key] = i
+print(f'\nHF a group with a ruling in force in IES hands (group in an '
+      f'IES-role non-public status, or the axis open on the IES side): '
+      f'{sum(hf.values())} hits')
+for key, v in sorted(hf.items()):
+    print(f'   {key}: {v}  e.g. {tree.show(S[exf[key]])}')
+    for st in path_to(res, exf[key]):
+        print('      path:', st)
+print(f'\nHFH (information) ruled_hist without a ruling in IES hands: '
+      f'{sum(hfh.values())} hits')
+for key, v in sorted(hfh.items()):
+    print(f'   {key}: {v}  e.g. {tree.show(S[exh[key]])}')
+
+# ---- HR (run 6) ------------------------------------------------------------
+# The engine refuses the revert when a group was formalized just before the
+# start (ruled_hist); Ricardo's rule speaks of a ruling in force (ruled_hist
+# AND the ruling bit). They differ only in a state outside the phase with
+# ruled_hist and no ruling bit: count them (0 = same rule).
+hr = [i for i, s in enumerate(S) if s[0][0] != 'cp_final_ruling'
+      and any(s[g][3] and not s[g][2] for g in tree.groups)]
+print(f'\nHR start states with ruled_hist but no ruling (engine rule vs '
+      f'«ruling in force»): {len(hr)} states')
+if hr:
+    i = min(hr, key=lambda k: res['dist'][k])
+    print('   e.g.', tree.show(S[i]))
+    for st in path_to(res, i):
+        print('      path:', st)
 
 # ---- F3 (history) --------------------------------------------------------
 if HIST:

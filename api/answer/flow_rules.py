@@ -15,10 +15,13 @@ pasado por la revisión (`review_started`).
 Gemelas en `nuxt/app/composables/flowRules.js`, con los mismos nombres y
 textos.
 """
+from answer.group_validation import listed
 from answer.rulings import (
-    NO_RULING_MESSAGE, RULED, group_has_ruling, ruling_errors)
+    NO_RULING_MESSAGE, RULED, group_has_ruling, ruled_candidates,
+    ruling_errors, ruling_in_force)
 
 APPROVED = 'cp_approved'
+POSTPONED = 'cp_postponed'
 
 READJUST_GROUP_ONLY = (
     'El reajuste se solicita sobre cada bloque de preguntas; el '
@@ -37,10 +40,15 @@ REOPEN_AXIS_CLOSED = (
 NO_RULED_CHILD = (
     'Para resolver por dictamen hace falta al menos un elemento resuelto '
     'por dictamen; si todo se aprobó, usa «Aprobar».')
+NO_POSTPONED_GROUP = (
+    'Para pedir revisión preliminar hace falta al menos un bloque de '
+    'preguntas en «Pospuesta»; si ya completaste todos, marca el '
+    'observable como completado.')
 AXIS_HAS_RULED = (
-    'Este eje tiene respuestas resueltas por dictamen: ya no se devuelve '
-    'a la institución. Mantén el cierre o inicia de nuevo la '
-    'dictaminación final para corregirlo.')
+    'Este eje tiene respuestas con un dictamen vigente: no se devuelve a '
+    'la institución mientras lo conserven. Mantén el cierre, aprueba lo '
+    'declarado en esos bloques (se descarta su dictamen) o inicia de '
+    'nuevo la dictaminación final para corregirlo.')
 
 
 def _is_group(obj) -> bool:
@@ -90,32 +98,45 @@ def reopen_approved_group(obj) -> list[str]:
 
 
 def nothing_ruled_in_axis(obj) -> list[str]:
-    """`cp_need_changes`: tras un cierre por dictamen nada vuelve a la
-    IES. Se rechaza en eje, observable y grupo cuando algo del eje está
-    resuelto por dictamen. Cuenta solo lo resuelto: el dictamen guardado
-    en un grupo que nunca llegó a resolverse (lo que deja una reversión
-    de la fase) no lo es, y con él la revisión sí devuelve a la IES."""
-    from answer.models import GroupResponse, ObservableResponse
-
-    axis = _axis(obj)
-    if (axis.status_id == RULED
-            or ObservableResponse.objects.filter(
-                axis_value=axis, status_id=RULED).exists()
-            or GroupResponse.objects.filter(
-                observable_response__axis_value=axis,
-                status_id=RULED).exists()):
+    """`cp_need_changes`: nada vuelve a la IES mientras algún grupo del
+    eje conserve un dictamen vigente (`ruling_in_force`), en eje,
+    observable y grupo. No se lee el status: el reajuste del único bloque
+    resuelto lo saca de «Resuelto por dictamen» con su dictamen intacto.
+    La IES no borra dictámenes, así que solo la revisión levanta el
+    candado, aprobando lo declarado; sin dictamen vigente el eje se
+    devuelve como cualquier otro. Los candidatos son los grupos que
+    alguna vez llegaron a «Resuelto por dictamen»."""
+    if any(ruling_in_force(group)
+           for group in ruled_candidates(_axis(obj))):
         return [AXIS_HAS_RULED]
     return []
 
 
+def has_postponed_group(obj) -> list[str]:
+    """`cp_partial` (solo del observable): la revisión preliminar es de
+    un observable con algo pospuesto; con todo completado se marca
+    «Completado». Cuentan solo los bloques con captura. Fuera del
+    observable no aplica: el motor ya rechaza el status por modelo y
+    sigue evaluando reglas, así que aquí no se lee nada del objeto."""
+    from answer.models import ObservableResponse
+
+    if not isinstance(obj, ObservableResponse):
+        return []
+    postponed = obj.statuses.filter(
+        status_id=POSTPONED,
+        question_type__model_response__isnull=False)
+    return [] if postponed.exists() else [NO_POSTPONED_GROUP]
+
+
 def group_ruling_ready(obj) -> list[str]:
     """`cp_ruled` en un grupo: al menos un dictamen distinto a lo
-    declarado y valores finales dentro de los topes de la captura."""
+    declarado, y cada pregunta con valor otorgado (declarado o
+    dictaminado) dentro de los topes de la captura (`ruling_errors`)."""
     if not _is_group(obj):
         return []
     if not group_has_ruling(obj):
         return [NO_RULING_MESSAGE]
-    return ruling_errors(obj)
+    return listed(ruling_errors(obj))
 
 
 def has_ruled_child(obj) -> list[str]:

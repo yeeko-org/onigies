@@ -32,7 +32,8 @@ import { useFlowActions } from '~/composables/useFlowActions.js'
 import { useQuestionTypes } from '~/composables/useQuestionTypes.js'
 import { useCpRulings } from '~/composables/useCpRulings.js'
 import {
-  CP_TYPES, buildDraft, buildGroupPayload, saveThenTransition,
+  CP_TYPES, buildDraft, buildGroupPayload, groupTransitionBlockers,
+  saveThenTransition,
 } from '~/utils/cp_capture.js'
 import FlowStatusChip from '~/components/dashboard/flow/FlowStatusChip.vue'
 import FlowStatusActions from
@@ -165,11 +166,14 @@ async function save() {
 const RULINGS_LOST = 'Este bloque tiene valores finales (dictamen) distintos '
   + 'a lo declarado. Al aprobarlo se borran y queda lo que declaró la '
   + 'institución.'
+// Y no se ofrece si lo declarado está incompleto o rebasa topes: «Aprobado»
+// publica lo declarado tal cual (gancho del grupo en el servidor).
 const kernel = useFlowActions(group, 'answer', 'groupresponse', {
   root: () => props.axis,
   onTransitioned: (ev) => emit('transitioned', ev),
   confirmWarnings: (t) => (t.clears_rulings && group.value.ruling?.has_rulings
     ? [RULINGS_LOST] : []),
+  blockedBy: (t) => groupTransitionBlockers(group.value, t),
 })
 // Guardar y luego transicionar, como los split-buttons de gen y bp; si el
 // guardado falla, el status no se mueve.
@@ -193,8 +197,9 @@ async function saveAndTransition(t) {
 const actions = { ...kernel, onSelect: saveAndTransition }
 const { transitions, hasActions, currentStatus, sending } = kernel
 
-// La IES transiciona desde el split-button mientras edita; fuera de la
-// edición (pospuesto, aprobado) le quedan transiciones sin nada que
+// La IES transiciona desde el split-button mientras puede editar el bloque
+// (también pospuesto: sigue editable); en un status sin edición de contenido
+// (aprobado, resuelto por dictamen) le quedan transiciones sin nada que
 // guardar, y esas siguen en el chip-menú.
 const iesChipMenu = computed(() => !props.review && showActions.value
   && !editable.value && hasActions.value)

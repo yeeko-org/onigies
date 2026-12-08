@@ -14,10 +14,6 @@ ellos; y el cero es un dato capturado, nunca un vacío.
 """
 from django.db.models import Q
 
-# Transiciones que comprometen el contenido del grupo ante la revisión.
-# Guardar nunca valida: la IES captura en varias sesiones.
-VALIDATED_TARGETS = ('gen_completed', 'gen_adjusted')
-
 # Los tres conteos de una fila, en el orden de captura (Mujeres antes que
 # Hombres, convención de toda la sección).
 COUNT_FIELDS = (
@@ -200,10 +196,12 @@ def group_completion_issues(group_response) -> list[str]:
 def completion_errors(group_response, target) -> list[str]:
     """Errores del gancho del motor para la transición pedida.
 
-    Solo se valida al entrar a los status que comprometen el grupo; el
-    resto del flujo (regresos, revisión) no exige contenido completo.
+    Solo se valida al entrar a los status que comprometen el grupo
+    (`Status.commits_content`); el resto del flujo (regresos, revisión)
+    no exige contenido completo, y guardar nunca valida: la IES captura
+    en varias sesiones.
     """
-    if target.name not in VALIDATED_TARGETS:
+    if not target.commits_content:
         return []
     issues = group_completion_issues(group_response)
     if not issues:

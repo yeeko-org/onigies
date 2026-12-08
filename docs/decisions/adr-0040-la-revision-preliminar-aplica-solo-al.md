@@ -2,11 +2,12 @@
 type: decision
 id: adr-0040
 title: La revisión preliminar aplica solo al observable, con los nombres «En revisión preliminar» y «Preliminar aprobado»
-state: accepted
+state: superseded
 date: 2026-12-05
 origin: ricardo
 deliberation: dialogued
 rationale: recorded
+superseded-by: "[[adr-0046]]"
 source: ["[[2026-12-04-sesion-implementacion-dictaminacion-final]]"]
 affects: ["api/flow/seed.py", "api/answer/services.py", "api/answer/management/commands/repair_preliminary_groups.py"]
 related: ["[[task-204]]", "[[task-218]]"]

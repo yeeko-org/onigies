@@ -16,7 +16,8 @@
  * dominio del eje (`start-final-ruling/`, `revert-final-ruling/`): va al
  * final del menú de estatus del eje, con motivo obligatorio. La inicia
  * cualquier revisora; la revierte solo administración, con el eje aún en
- * la fase. Los textos del inicio son los del status de la fase (catálogo).
+ * la fase y sin dictámenes vigentes al iniciarla (`revert_errors` del
+ * eje). Los textos del inicio son los del status de la fase (catálogo).
  */
 import { useAuthStore } from '~/store/auth.js'
 import { useMainStore } from '~/store/index.js'
@@ -241,9 +242,13 @@ const phaseActions = computed(() => {
       icon: phase.icon, color: phase.color,
       onSelect: () => openPhase('start') }]
   if (!authStore.is_admin) return []
+  // El backend dice si la fase en curso se puede revertir (un eje que ya
+  // tenía dictámenes vigentes al iniciarla, no): el motivo se muestra en
+  // el ítem bloqueado, el mismo que daría el POST.
   return [{ key: 'revert-final-ruling',
     title: 'Revertir dictaminación final',
     subtitle: 'Solo administración',
+    blocked: axis.value.revert_errors || [],
     icon: 'undo', color: 'grey-darken-1',
     onSelect: () => openPhase('revert') }]
 })

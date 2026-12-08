@@ -44,9 +44,11 @@ const GROUP_COMPONENTS = {
 const OWN_INSTRUCTION_GROUPS = ['autoridades']
 
 // Transiciones que comprometen el contenido del grupo ante la revisión y
-// por eso pasan por la compuerta de campos vacíos (task-106). Guardar
-// nunca valida: la captura ocurre en varias sesiones.
-const VALIDATED_TRANSITIONS = ['gen_completed', 'gen_adjusted']
+// por eso pasan por la compuerta de campos vacíos (task-106), leídas del
+// catálogo: el destino pasa el turno a la revisión y la IES aún puede
+// editarlo («Completado», «Ajustes atendidos»). Guardar nunca valida: la
+// captura ocurre en varias sesiones. Gemela de `Status.commits_content`.
+const commitsContent = (t) => t.role === 'reviewer' && !!t.content_editable
 
 // El tipo del puente que marca los observables calificados con las cifras
 // de los grupos `is_population`.
@@ -195,7 +197,7 @@ const showEvidence = computed(() => props.editable
 // si el guardado falla no se mueve el estado, y el panel se colapsa solo
 // cuando la transición realmente ocurrió y ya no es editable.
 const saveAndTransition = async (transition) => {
-  if (VALIDATED_TRANSITIONS.includes(transition.name) && issues.value.length) {
+  if (commitsContent(transition) && issues.value.length) {
     showErrors.value = true
     return
   }

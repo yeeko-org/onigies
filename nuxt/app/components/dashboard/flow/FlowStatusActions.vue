@@ -34,7 +34,9 @@ const props = defineProps({
   hint: { type: String, default: 'box' },
   // Acciones de dominio que no son transiciones del grafo (p. ej. iniciar
   // la dictaminación final del eje): van al final del mismo menú, tras un
-  // divisor. Cada una `{ key, title, subtitle, icon, color, onSelect }`.
+  // divisor. Cada una `{ key, title, subtitle, icon, color, onSelect }`;
+  // con `blocked` (motivos) se pinta deshabilitada, como una transición
+  // bloqueada del menú.
   extraActions: { type: Array, default: () => [] },
 })
 
@@ -131,13 +133,16 @@ const adminSize = computed(
               v-for="item in extraActions"
               :key="item.key"
               :title="item.title"
-              :subtitle="item.subtitle"
+              :subtitle="item.blocked?.length
+                ? item.blocked.join(' · ') : item.subtitle"
+              :disabled="!!item.blocked?.length"
               :data-testid="`flow-extra-${item.key}`"
               @click="item.onSelect()"
             >
               <template #prepend>
                 <v-icon :color="item.color || 'primary'">
-                  {{ item.icon || 'arrow_forward' }}
+                  {{ item.blocked?.length
+                    ? 'lock' : (item.icon || 'arrow_forward') }}
                 </v-icon>
               </template>
             </v-list-item>

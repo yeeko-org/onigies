@@ -365,8 +365,8 @@
     "role": null,
     "order": 9,
     "priority": 20,
-    "color": "red",
-    "icon": "cancel",
+    "color": "brown",
+    "icon": "unpublished",
     "is_default": false,
     "is_public": false,
     "comment_type": "required",
@@ -957,7 +957,7 @@
     "content_editable": false,
     "ruling_editable": false,
     "comment_protected": false,
-    "hint": "La IES pidió reabrir esta respuesta. Devuélvela solicitando ajustes (bloque, observable y eje, en ese orden) o mantén el cierre anterior; si el eje tiene algo resuelto por dictamen, no se devuelve: mantén el cierre o inicia de nuevo la dictaminación final para corregirlo.",
+    "hint": "La IES pidió reabrir esta respuesta. Devuélvela solicitando ajustes (bloque, observable y eje, en ese orden) o mantén el cierre anterior. Mientras algún bloque del eje conserve un dictamen vigente, el eje no se devuelve: mantén el cierre, aprueba lo declarado en ese bloque (se descarta su dictamen) o inicia de nuevo la dictaminación final para corregirlo.",
     "hint_wait": "Pediste reabrir esta respuesta. La revisión decidirá si te la devuelve para ajustes, mantiene el cierre o corrige el valor final en una nueva dictaminación.",
     "entry_rules": [
       "readjust_closed_axis"
@@ -1009,9 +1009,11 @@
     "content_editable": false,
     "ruling_editable": false,
     "comment_protected": false,
-    "hint": "Observable con bloques completados y otros pospuestos. Con el eje en revisión, revisa los bloques completados; luego aprueba lo entregado o solicita ajustes.",
+    "hint": "Observable con bloques completados y otros pospuestos. Con el eje en revisión, revisa los bloques completados; luego aprueba lo entregado o solicita ajustes. Si todos sus bloques quedan aprobados, puedes aprobar el observable directamente.",
     "hint_wait": "Pediste la revisión preliminar de este observable: sus bloques completados se revisarán cuando envíes el eje. Si modificas uno de sus bloques, la solicitud se cancela y el observable vuelve a «En llenado».",
-    "entry_rules": [],
+    "entry_rules": [
+      "has_postponed_group"
+    ],
     "on_save": "cp_filling",
     "applicable_models": [
       [
@@ -1021,7 +1023,8 @@
     ],
     "next_statuses": [
       "cp_need_changes",
-      "cp_partial_approved"
+      "cp_partial_approved",
+      "cp_approved"
     ],
     "valid_child_statuses": [
       "cp_completed",
@@ -1201,7 +1204,7 @@
     "content_editable": false,
     "ruling_editable": false,
     "comment_protected": true,
-    "hint": "Resuelto por dictamen. No se preocupen de que no se cerró: nosotras terminamos de resolverlo para que pueda publicarse la información. Si necesitan modificar un bloque de preguntas, pueden solicitar su reajuste desde el bloque; no se les devolverá para capturarlo de nuevo: la revisión mantendrá el cierre o corregirá el valor final en una nueva dictaminación.",
+    "hint": "Resuelto por dictamen. No te preocupes por no haberlo cerrado: la revisión terminó de resolverlo para que pueda publicarse la información. Si necesitas modificar un bloque de preguntas, puedes solicitar su reajuste desde el bloque; mientras conserve el dictamen no se te devolverá para capturarlo de nuevo: la revisión mantendrá el cierre, aprobará lo que declaraste o corregirá el valor final en una nueva dictaminación.",
     "hint_wait": "Resuelto por dictamen. La institución puede solicitar el reajuste de un bloque de preguntas si lo necesita.",
     "entry_rules": [
       "group_ruling_ready",

@@ -34,7 +34,7 @@ Al cerrar el hueco del motor ([[adr-0032]], la raíz gobierna las transiciones e
 ## Resultado
 
 - **«Solicitar reajuste» se pide solo desde un grupo y solo con el eje cerrado** («Aprobado» o «Resuelto por dictamen»). Sube como siempre y el turno pasa limpio a la revisora. En observable y eje no se elige a mano. Regla de entrada `readjust_closed_axis` en el catálogo. Idea de Ricardo, P10: «que sea invocable solo desde un "Grupo"».
-- **A media ronda la IES reabre directo un grupo aprobado** a «En ajustes», sin pedir permiso (P27, «Opción 2»). La revisora lo vuelve a ver en el reenvío. Regla de entrada `reopen_approved_group`. No aplica en un eje que cerró por dictamen ([[adr-0035]]).
+- **A media ronda la IES reabre directo un grupo aprobado** a «En ajustes», sin pedir permiso (P27, «Opción 2»). La revisora lo vuelve a ver en el reenvío. Regla de entrada `reopen_approved_group`. No aplica mientras algún bloque del eje conserve un dictamen vigente ([[adr-0044]], que el 7 de diciembre sustituyó el criterio «un eje que cerró por dictamen» de [[adr-0035]]).
 - **«Reajuste solicitado» ya no es hijo válido de «Requiere ajustes»** (P37, «De acuerdo»): obliga a devolver en orden grupo, observable, eje, y evita que el reajuste quede varado bajo un eje que ya es de la IES.
 - **«Sin la medida» es final cuando el eje está cerrado**; mientras el eje esté abierto del lado de la IES, la respuesta inicial puede cambiar (P41, «Así. Aunque tengo la misma preocupación de hardcoding»). Una IES que marcó «No» por error y lo nota tras el cierre necesita el cambio administrativo.
 - **«Pospuesta» es editable y es hija válida de «Ajustes atendidos»** (P38 y P39, «Sí a ambas»), para que un observable con un grupo atendido y otro pospuesto pueda avanzar.

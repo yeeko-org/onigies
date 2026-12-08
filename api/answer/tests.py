@@ -315,18 +315,21 @@ class InitValueTests(CpCatalogTestCase):
         self.assertEqual(population.status_id, 'cp_approved')
         self.assertEqual(self.group_b.status_id, 'cp_filling')
 
-    def test_no_blocked_when_a_group_is_under_review(self):
+    def test_no_passes_whatever_the_review_did(self):
+        """Con el eje abierto y en turno de la IES el «No» pasa aunque un
+        bloque ya se haya revisado, esté aprobado o en reajuste."""
         for name in ('cp_need_changes', 'cp_in_adjustment', 'cp_adjusted',
-                     'cp_approved', 'cp_voluntary_readjust'):
+                     'cp_approved', 'cp_voluntary_readjust',
+                     'cp_completed'):
             force(self.group_b, name)
-            with self.assertRaises(InitValueError) as ctx:
-                set_init_value(self.ies_a, self.obs_response, 'no')
-            self.assertIn('uno de sus bloques de preguntas ya pasó',
-                          ctx.exception.args[0][0])
-        force(self.group_b, 'cp_completed')
-        set_init_value(self.ies_a, self.obs_response, 'no')
-        self.obs_response.refresh_from_db()
-        self.assertEqual(self.obs_response.status_id, 'cp_not_present')
+            set_init_value(self.ies_a, self.obs_response, 'no')
+            self.obs_response.refresh_from_db()
+            self.group_b.refresh_from_db()
+            self.assertEqual(
+                (self.obs_response.status_id, self.group_b.status_id),
+                ('cp_not_present', 'cp_not_present'), name)
+            set_init_value(self.ies_a, self.obs_response, 'yes')
+            self.obs_response.refresh_from_db()
 
     def test_blocked_when_axis_not_in_ies_turn(self):
         force(self.axis_value, 'cp_sent')
@@ -686,6 +689,10 @@ class CaptureGateTests(CpCatalogTestCase):
         # La revisora sigue transicionando lo que está en su turno.
         force(self.group_a, 'cp_completed')
         force(self.axis_value, 'cp_in_review')
+        for question in (self.aq1, self.aq2):
+            AResponse.objects.create(
+                group_response=self.group_a, question=question,
+                selected_option=self.yes)
         group.refresh_from_db()
         self.assertEqual(validate_transition(
             self.reviewer, group, status('cp_approved')), [])

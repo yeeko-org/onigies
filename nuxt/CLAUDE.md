@@ -54,7 +54,7 @@ The dashboard is schema-driven by `/catalogs/all/` (loaded via `middleware/dashb
 - `utils/cp_capture.js` + `components/dashboard/answer/capture/` — the cp questionnaire (IES capture in `/respuestas`, reviewer mode via the `review` prop from `AxisValueEditSimple`; the reviewer's rulings autosave through `composables/useCpRulings.js`); see the `flow` and `cp-questionnaire` skills.
 - `tests/unit/fixtures/flow_catalog.json` — the flow catalog the unit tests and e2e mocks read; generated, never edited by hand (`manage.py dump_flow_catalog` in `api/`).
 - `dashStore.showSnackbar(message, action?)` — the optional action button: see the `snackbar` skill.
-- `components/dashboard/common/dialog/DialogDelete.vue` — confirm dialog with `title`/`subtitle`/`loading`/default slot; reusable beyond delete.
+- Two confirm dialogs in `components/dashboard/common/dialog/`, kept apart on purpose: `DialogDelete.vue` for destructive deletes (subtitle, optional type-«eliminar» field, red confirm button with fixed text); `ConfirmActionDialog.vue` for any other confirmation (configurable labels and icon, optional or required comment, `comment-history` slot).
 
 ## Layouts
 

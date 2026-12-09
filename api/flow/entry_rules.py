@@ -33,13 +33,28 @@ RULES: dict[str, str] = {
 }
 
 
-def entry_rule_errors(target, obj) -> list[str]:
+# Las reglas que la válvula de admin también exige. Salta las demás porque
+# existe para mover lo que el flujo normal no deja; estas no ordenan el
+# flujo, dicen qué es el destino: sin ellas el objeto llegaría a un cierre
+# por dictamen que no tiene dictamen, o tiene uno incompleto o fuera de
+# los topes. Cualquier puerta que entre al status las cumple.
+EVERY_DOOR_RULES: frozenset[str] = frozenset({
+    'group_ruling_ready',
+    'has_ruled_child',
+})
+
+
+def entry_rule_errors(target, obj, every_door_only: bool = False
+                      ) -> list[str]:
     """Faltantes de `obj` para entrar a `target`, de todas las reglas que
-    el status destino nombra. Un nombre sin implementación se registra y
+    el status destino nombra (con `every_door_only`, solo las de
+    `EVERY_DOOR_RULES`). Un nombre sin implementación se registra y
     no bloquea, como en el navegador: el catálogo puede ir un paso
     adelante del código sin cerrar el flujo entero."""
     errors: list[str] = []
     for name in target.entry_rules or []:
+        if every_door_only and name not in EVERY_DOOR_RULES:
+            continue
         path = RULES.get(name)
         if path is None:
             logger.warning("entry_rules: regla desconocida %r en %s",

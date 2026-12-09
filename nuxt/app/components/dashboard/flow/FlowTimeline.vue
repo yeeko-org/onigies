@@ -41,7 +41,11 @@ const timeline = computed(() =>
         dotColor: isAdmin ? 'grey-darken-3'
           : (flowStore.getStatus(ev.to_status)?.color || 'light-blue'),
         roleLabel: mainStore.cats?.flow_roles?.[flowRoleOf(user)] || '',
-        fullName: user?.full_name || user?.username || 'Revisora',
+        // La IES recibe el catálogo de personas sin `username`: una cuenta
+        // conocida sin nombre se queda con su rol; el literal es solo para
+        // quien no está en el catálogo, que tampoco tiene rol.
+        fullName: user ? (user.full_name || user.username || '')
+          : 'Revisora',
         editable: !!props.canEdit?.(ev),
         // El servidor no borra el comentario de un status protegido (el
         // motivo de un dictamen): solo se corrige, como el administrativo.
@@ -117,9 +121,9 @@ watch(() => props.events, () => {
            su contenido (justify-self: flex-start), y sin ancho fijo el
            v-spacer no empuja los íconos al borde ni el textarea lo llena. -->
       <div class="d-flex align-center flex-wrap ga-2">
-        <span class="text-caption">
+        <span class="text-caption d-inline-flex ga-1">
           <strong v-if="ev.roleLabel">{{ ev.roleLabel }}</strong>
-          {{ ev.fullName }}
+          <span v-if="ev.fullName">{{ ev.fullName }}</span>
         </span>
         <span class="text-caption text-medium-emphasis">
           · {{ formatDate(ev.created_at) }}

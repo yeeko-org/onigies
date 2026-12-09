@@ -610,8 +610,9 @@ VALID_CHILD_STATUSES = {
     #
     # cp_ruled solo vale en el cierre por dictamen: un padre con un hijo
     # resuelto por dictamen no puede quedar «Aprobado», y un
-    # eje con un dictamen vigente —todo bloque resuelto por dictamen lo
-    # tiene— no vuelve a la IES (`nothing_ruled_in_axis` en
+    # eje con un dictamen vigente —todo bloque llega a «Resuelto por
+    # dictamen» con uno, por el menú o por la válvula de admin
+    # (`group_ruling_ready`)— no vuelve a la IES (`nothing_ruled_in_axis` en
     # cp_need_changes), así que ninguna regla
     # de ronda —las que mueve la IES o la revisión con el eje abierto—
     # llega a ver un hijo así.

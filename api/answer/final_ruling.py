@@ -118,8 +118,9 @@ def revert_rule_errors(axis_value) -> list[str]:
     no está en ella, no se encuentra su inicio, o algún grupo tenía un
     dictamen vigente al iniciarla. Vigente al inicio = formalizado justo
     antes del evento de inicio (`ruling_formalized` con `until`). Basta
-    la formalización: llegar a «Resuelto por dictamen» exige un dictamen,
-    y mientras siga formalizado nadie lo vacía fuera de una fase (nada
+    la formalización: llegar a «Resuelto por dictamen» exige un dictamen
+    por el menú y por la válvula de admin (`group_ruling_ready`), y
+    mientras siga formalizado nadie lo vacía fuera de una fase (nada
     vuelve a la IES y la revisora solo dictamina en la fase). La reversión
     los devolvería a un status del que la fase los sacó con un dictamen
     que la revisora pudo vaciar o rehacer: la vuelta queda en sus manos,

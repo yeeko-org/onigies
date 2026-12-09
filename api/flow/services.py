@@ -230,12 +230,15 @@ def admin_target_names(group: str) -> list[str]:
     Quedan fuera los status a los que no llega ninguna arista (p.ej. la
     fase de dictaminación final): solo se entra a ellos por una acción de
     dominio, que hace más que cambiar un status, y la válvula no la
-    sustituye.
+    sustituye. Y los que `propagates_up`: los pone la IES con su propia
+    acción y suben hasta la raíz, que la válvula nunca mueve; por ella
+    llegarían como una petición que la IES no hizo.
     """
     reviewer = Status.objects.filter(group=group, role='reviewer')
     return list(
         Status.objects
-        .filter(group=group, previous_statuses__isnull=False)
+        .filter(group=group, previous_statuses__isnull=False,
+                propagates_up=False)
         .filter(Q(role='reviewer') | Q(previous_statuses__in=reviewer))
         .distinct()
         .order_by('order', 'name')
@@ -260,11 +263,12 @@ def validate_admin_transition(
 
     Salta el rol del status propio y `next_statuses` —terminales
     incluidos— y rechaza los destinos legales, que van por el menú;
-    conserva la regla de hijos, el comentario obligatorio y
+    conserva la regla de hijos, las `entry_rules` de toda puerta
+    (`flow.entry_rules.EVERY_DOOR_RULES`), el comentario obligatorio y
     el gancho del modelo. El permiso `is_admin` lo resuelve la vista. No
-    pasa por `root_turn_errors` ni por las `entry_rules`: la válvula
-    exige ella misma la raíz en rol reviewer, y existe justo para mover
-    lo que el flujo normal no deja.
+    pasa por `root_turn_errors` ni por el resto de las `entry_rules`: la
+    válvula exige ella misma la raíz en rol reviewer, y existe justo para
+    mover lo que el flujo normal no deja.
     """
     from flow.permissions import resolve_flow_root
 
@@ -301,6 +305,8 @@ def validate_admin_transition(
     child_error = _check_children_rule(obj, target)
     if child_error:
         errors.append(child_error)
+
+    errors.extend(entry_rule_errors(target, obj, every_door_only=True))
 
     if not (comment and comment.strip()):
         errors.append("El cambio administrativo requiere un comentario.")

@@ -225,7 +225,8 @@ export const useFlowStore = defineStore('flow', () => {
   /**
    * Destinos de la válvula de admin para un registro: lo que la revisión
    * establece (destinos de las transiciones que salen de status de rol
-   * reviewer) más los status de rol reviewer, para devolverle el turno;
+   * reviewer) más los status de rol reviewer, para devolverle el turno,
+   * sin los que suben a la raíz (`propagates_up`, los pone la IES);
    * aplicables al modelo y ordenados por prioridad. Se restan el actual y
    * sus `next_statuses`: un destino legal va por el menú de estatus, que
    * exige el rol y las entry_rules que la válvula salta. El conjunto lo

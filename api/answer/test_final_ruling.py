@@ -597,6 +597,63 @@ class RulingHooksTests(FinalRulingTestCase):
         response = self.client.post(url, payload)
         self.assertEqual(response.status_code, 201, response.content)
 
+    def test_admin_valve_to_ruled_needs_the_ruling_checks(self):
+        """La válvula de administración entra a «Resuelto por dictamen»
+        con las revisiones de «Dictaminar»: el grupo, con un dictamen
+        distinto y valor otorgado completo y dentro de los topes; el
+        observable, con un hijo resuelto por dictamen. Desde
+        «Completado», donde «Dictaminar» no es transición normal."""
+        self.gen_answer(self.gq_academic, 3)
+        force(self.axis_value, 'cp_in_review')
+        force(self.obs_response, 'cp_completed')
+        force(self.group_b, 'cp_completed')
+        self.client.force_authenticate(self.admin)
+        url = reverse('flow-admin-transitions', args=[
+            'answer', 'groupresponse', self.group_b.pk])
+        payload = {'target_status': RULED, 'comment': 'Se dictamina.'}
+
+        def refused(message):
+            response = self.client.post(url, payload)
+            self.assertEqual(response.status_code, 400, response.content)
+            self.assertIn(message, response.json()['detail'])
+            self.group_b.refresh_from_db()
+            self.assertEqual(self.group_b.status_id, 'cp_completed')
+
+        row = BResponse.objects.create(
+            group_response=self.group_b, question=self.bq,
+            academic_instances_complying=3, admin_instances_complying=1)
+        refused(NO_RULING_MESSAGE)
+        BResponse.objects.filter(pk=row.pk).update(
+            admin_instances_complying=None,
+            final_academic_instances_complying=2)
+        refused('Falta el número de instancias administrativas que cumplen.')
+        BResponse.objects.filter(pk=row.pk).update(
+            admin_instances_complying=1,
+            final_academic_instances_complying=5)
+        response = self.client.post(url, payload)
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn('rebasa', str(response.json()['detail']))
+        BResponse.objects.filter(pk=row.pk).update(
+            final_academic_instances_complying=2)
+        response = self.client.post(url, payload)
+        self.assertEqual(response.status_code, 201, response.content)
+        self.group_b.refresh_from_db()
+        self.assertEqual(self.group_b.status_id, RULED)
+
+        # El observable, con todos sus bloques cerrados y ninguno por
+        # dictamen, no se resuelve por dictamen.
+        self.obs_response.statuses.update(status_id='cp_approved')
+        url = reverse('flow-admin-transitions', args=[
+            'answer', 'observableresponse', self.obs_response.pk])
+        response = self.client.post(url, payload)
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn(NO_RULED_CHILD, response.json()['detail'])
+        self.obs_response.refresh_from_db()
+        self.assertEqual(self.obs_response.status_id, 'cp_completed')
+        force(self.group_b, RULED)
+        response = self.client.post(url, payload)
+        self.assertEqual(response.status_code, 201, response.content)
+
     def test_ruled_comment_required_and_protected(self):
         self.phase_group_b(declared=3)
         self.rule(self.group_b, {'b_responses': [{

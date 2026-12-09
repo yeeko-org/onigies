@@ -34,7 +34,7 @@ FRONTEND_SITE_URL=https://localhost:3018
 | `example` | Good practices: GoodPracticePackage → GoodPractice → Feature → FeatureGoodPractice |
 | `ps_schema` | Schema/collection metadata for dynamic catalog and filter configuration |
 | `email_send` | EmailProfile, TemplateBase, EmailRecord. Services: `send_named_template_email` (what the API's flows use), `send_template_email`, `send_simple_email` |
-| `flow` | Validation-flow engine: Status catalog (groups `bp`/`cp`/`gen`), FlowEvent timeline, generic Attachment. Hierarchy registry in `flow/registry.py`. `ComponentValue` does NOT participate in the flow. The only status system. No status name is written in `flow/`; domain conditions go through catalog flags, child rules and named entry rules |
+| `flow` | Validation-flow engine: Status catalog (groups `bp`/`cp`/`gen`), FlowEvent timeline, generic Attachment. Hierarchy registry in `flow/registry.py`. `ComponentValue` does NOT participate in the flow. The only status system. The engine names no status outside its seed; the rule for domain code lives in the `flow` skill |
 
 Settings in `core/settings/__init__.py`; root URLs in `core/urls.py`; API routes in `api/urls.py`.
 

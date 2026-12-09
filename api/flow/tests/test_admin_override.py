@@ -136,12 +136,42 @@ class AdminOverrideTests(FlowSecurityTestCase):
         self.assertFalse(is_admin_event(event))
 
 
-class AdminTargetCatalogTests(FlowSecurityTestCase):
+class AdminTargetCatalogTests(CpCatalogTestCase):
+    """Sobre el catálogo de cp, para intentar la válvula hacia un destino
+    excluido con un grupo real."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.admin = User.objects.create_user(
+            'adm', password='x', is_staff=True)
 
     def test_gen_targets_are_derived_from_the_graph(self):
         self.assertEqual(set(admin_target_names('gen')), {
             'gen_completed', 'gen_sent', 'gen_adjusted', 'gen_resent',
             'gen_need_changes', 'gen_approved', 'gen_finished'})
+
+    def test_readjust_request_is_not_a_target(self):
+        """«Reajuste solicitado» nace de una petición de la IES y sube
+        hasta el eje: la válvula no lo ofrece, y un intento no mueve el
+        grupo, ni su observable ni el eje."""
+        self.assertNotIn(
+            'cp_voluntary_readjust', admin_target_names('cp'))
+        force(self.axis_value, 'cp_in_review')
+        force(self.obs_response, 'cp_completed')
+        force(self.group_b, 'cp_completed')
+        self.client.force_authenticate(self.admin)
+        url = admin_url('answer', 'groupresponse', self.group_b.pk)
+        response = self.client.post(url, {
+            'target_status': 'cp_voluntary_readjust', 'comment': 'z'})
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn('no es un destino válido', response.json()['detail'])
+        for obj, name in ((self.group_b, 'cp_completed'),
+                          (self.obs_response, 'cp_completed'),
+                          (self.axis_value, 'cp_in_review')):
+            obj.refresh_from_db()
+            self.assertEqual(obj.status_id, name)
+        self.assertFalse(FlowEvent.objects.exists())
 
     def test_status_rows_carry_their_group_admin_targets(self):
         self.client.force_authenticate(self.reviewer)

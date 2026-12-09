@@ -3,7 +3,6 @@ type: task
 id: task-70
 title: Editar y borrar los comentarios propios mientras el envío siga de tu lado
 state: closed
-validate-paths: false
 date: 2026-08-06
 owner: ai
 parent: "[[task-99]]"
@@ -34,7 +33,7 @@ Ricardo cerró la regla en diálogo ([[2026-10-02-comentarios-editables-y-valvul
 
 ## Lo construido (2026-10-02)
 
-`PATCH` y `DELETE` sobre `/flow/<app>/<model>/<pk>/events/<event_pk>/` (`FlowEventDetailView`), con guards en orden: pertenencia, comentario no vacío, lado, raíz en turno, ronda. Edición y borrado inline en `FlowTimeline` (lápiz, bote con confirmación en línea), API en `FlowComments`, regla espejo `canEditComment` en el store; `:root` llega a `FlowComments` desde `GeneralGroupPanel`, `CpGroupCard`, `GoodPracticeEditSimple` y el diálogo de la IES. Tests `CommentEditTests`, `CommentRootTurnTests`, `CommentRoundTests` y `CriterionCommentsLockTests`; Vitest de `canEditComment`/`eventSide`. Pasada en navegador del 2026-10-02 (capturas en `.claude/scratch/browser-pass/`). Reglas en la skill `flow` (references/comments.md).
+`PATCH` y `DELETE` sobre `/flow/<app>/<model>/<pk>/events/<event_pk>/` (`FlowEventDetailView`), con guards en orden: pertenencia, comentario no vacío, lado, raíz en turno, ronda. Edición y borrado inline en `FlowTimeline` (lápiz, bote con confirmación en línea), API en `FlowComments`, regla espejo `canEditComment` en el store; `:root` llega a `FlowComments` desde `GeneralGroupPanel`, `CpGroupCard`, `GoodPracticeEditSimple` y el diálogo de la IES. Tests `CommentEditTests`, `CommentRootTurnTests`, `CommentRoundTests` y `CriterionCommentsLockTests`; Vitest de `canEditComment`/`eventSide`. Pasada en navegador del 2026-10-02 (capturas en `~/respaldos/onigies-flow-2026-12-08/scratch/browser-pass/`). Reglas en la skill `flow` (references/comments.md).
 
 ## Criterios de aceptación
 

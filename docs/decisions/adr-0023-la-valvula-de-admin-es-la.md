@@ -49,7 +49,7 @@ Se eligió la tercera. Es una válvula, no una transición: no se agrega a `NEXT
 - **La válvula exige las revisiones de «Dictaminar».** Ricardo: «Sí hagamos la corrección para que pase también por las válvulas», confirmado con «P52. Sí». La válvula sigue saltando las reglas de entrada que ordenan el flujo, pero corre las que dicen qué es el destino (`EVERY_DOOR_RULES` en `api/flow/entry_rules.py`: `group_ruling_ready` y `has_ruled_child`), de modo que nada llega a «Resuelto por dictamen» sin un dictamen completo y dentro de los topes, o sin un hijo resuelto por dictamen. Así se cumple lo que [[adr-0044]] ya decía de las dos salidas de la fase, «por cualquier puerta (menú o válvula de administración)».
 - **«Reajuste solicitado» deja de ser destino.** Ricardo: «P46. Opción 1». Los status que se propagan hacia arriba (`propagates_up`; en el catálogo de hoy, el único que era destino es `cp_voluntary_readjust`) quedan fuera de los destinos: los pone la IES con su propia acción y suben hasta la raíz, que la válvula nunca mueve, así que por ella llegarían como una petición que la IES no hizo. Descartada la opción 2: que ningún movimiento de la válvula se propague hacia arriba, más general pero cambia la válvula para todos los status que se propagan.
 
-Código en `f50d70c` (`admin_target_names` y `validate_admin_transition` en `api/flow/services.py`), rama `valvula-reglas-de-entrada`, sin desplegar al escribir esto.
+Código en `f50d70c` (`admin_target_names` y `validate_admin_transition` en `api/flow/services.py`), desplegado el 8 de diciembre.
 
 ### Consecuencias
 

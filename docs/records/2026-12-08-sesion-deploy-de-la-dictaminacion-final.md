@@ -1,20 +1,20 @@
 ---
 type: record
 id: 2026-12-08-sesion-deploy-de-la-dictaminacion-final
-title: Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción, tres deploys chicos el mismo día, cierres del grafo y ajustes del HP con el auditor de flow
+title: Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción, cuatro deploys chicos el mismo día, cierres del grafo y ajustes del HP con el auditor de flow
 date: 2026-12-08
 session: 8b69fcae-63e1-490a-a35d-911aac1bcbe8
 source: ["[[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]"]
 related: ["[[task-218]]", "[[task-204]]", "[[task-165]]", "[[task-169]]", "[[task-186]]", "[[task-221]]", "[[task-219]]", "[[global:fb-1971]]", "[[global:fb-1975]]", "[[global:fb-1996]]", "[[global:fb-1997]]", "[[global:fb-1998]]", "[[global:fb-1999]]", "[[global:fb-2000]]", "[[global:fb-2001]]", "[[global:fb-2002]]", "[[global:fb-2003]]", "[[global:fb-2004]]", "[[global:fb-2005]]", "[[global:fb-2006]]", "[[global:fb-2007]]", "[[adr-0044]]", "[[adr-0023]]", "[[task-167]]"]
 ---
 
-# Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción, tres deploys chicos el mismo día, cierres del grafo y ajustes del HP con el auditor de flow
+# Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción, cuatro deploys chicos el mismo día, cierres del grafo y ajustes del HP con el auditor de flow
 
-Corrió el 8 de diciembre de 2026, de las 12:04 a las 15:32 (hora de México) hasta el primer cierre y de las 16:32 en adelante tras él, en modo automático. Empezó en la rama `dictaminacion-final` en `bd8d37e`; al primer cierre estaba en `catalogo-personas-admin`, con `main` = `production` = `origin/main` = `origin/production` = `f354bc7`; tras el tercer deploy, en `catalogo-personas-recorte`, con los cuatro en `e90d6c4`. Siguió hasta pasada la medianoche UTC (19:53 hora de México en el último corte). Hubo cuatro deploys en el día: `bd8d37e` (la dictaminación final), `f354bc7` (los nombres en la línea de tiempo), `e90d6c4` (el recorte del catálogo de personas) y `278f150` (el aviso de periodo cerrado de buenas prácticas, solo frontend). Al último corte, `production` = `origin/production` = `278f150`, y `main` = `origin/main` = `096cd49` va adelante solo con comentarios, pruebas, skills y documentación, más el borrado de `repair_sent_at.py` (ver «Después del crítico»). Bitácora: `8b69fcae-63e1-490a-a35d-911aac1bcbe8`. `.claude/tmp/deploy-2026-12-08/` guarda las salidas crudas del ensayo y las capturas del smoke, sin versionar.
+Corrió el 8 de diciembre de 2026, de las 12:04 a las 15:32 (hora de México) hasta el primer cierre y de las 16:32 en adelante tras él, en modo automático. Empezó en la rama `dictaminacion-final` en `bd8d37e`; al primer cierre estaba en `catalogo-personas-admin`, con `main` = `production` = `origin/main` = `origin/production` = `f354bc7`; tras el tercer deploy, en `catalogo-personas-recorte`, con los cuatro en `e90d6c4`. Siguió hasta pasada la medianoche UTC; la última respuesta de Ricardo que recoge este registro es de las 20:54 (hora de México). Hubo cinco deploys en el día: `bd8d37e` (la dictaminación final), `f354bc7` (los nombres en la línea de tiempo), `e90d6c4` (el recorte del catálogo de personas), `278f150` (el aviso de periodo cerrado de buenas prácticas, solo frontend) y `735f52e` (la válvula de administración con las revisiones de «Dictaminar», más todo lo acumulado desde la tarde). Al último corte, `main` = `production` = `origin/main` = `origin/production` = `735f52e`, y en el repo quedan solo las ramas `main` y `production`. Bitácora: `8b69fcae-63e1-490a-a35d-911aac1bcbe8`. `.claude/tmp/deploy-2026-12-08/` guarda las salidas crudas del ensayo y las capturas del smoke, sin versionar.
 
 ## Cómo empezó y cómo terminó
 
-Ricardo abrió con: «Hagamos el deploy de lo pendiente, ya no tenemos decisiones pendientes y el runbook está claro, intenta porfa hacerlo todo como "auto mode" y solo si te atoras en algo, me avisas y cambio temporalmente a "manual mode"». El runbook era el de [[task-218]]. El deploy salió sin ninguna condición de paro a las 12:14. El smoke en navegador destapó que los comentarios de la reparación, firmados por `rickrebel`, se veían como «Revisora», y de ahí salió un segundo deploy, chico y sin migraciones, a las 15:21. El primer corte llegó con «P14. Sí, pero ya no dialogues conmigo hasta que todos los agentes regresen». No fue el final: Ricardo siguió en la misma sesión con un tercer y un cuarto deploy, una ronda de cierres del grafo, los ajustes del HP y el auditor de `flow` que pidió, todo en «Después del primer cierre». Este registro describe un corte, no una sesión terminada: lo que queda para Ricardo sigue en diálogo.
+Ricardo abrió con: «Hagamos el deploy de lo pendiente, ya no tenemos decisiones pendientes y el runbook está claro, intenta porfa hacerlo todo como "auto mode" y solo si te atoras en algo, me avisas y cambio temporalmente a "manual mode"». El runbook era el de [[task-218]]. El deploy salió sin ninguna condición de paro a las 12:14. El smoke en navegador destapó que los comentarios de la reparación, firmados por `rickrebel`, se veían como «Revisora», y de ahí salió un segundo deploy, chico y sin migraciones, a las 15:21. El primer corte llegó con «P14. Sí, pero ya no dialogues conmigo hasta que todos los agentes regresen». No fue el final: Ricardo siguió en la misma sesión con tres deploys más, una ronda de cierres del grafo, los ajustes del HP y el auditor de `flow` que pidió, todo en «Después del primer cierre». Este registro describe un corte, no una sesión terminada: lo que queda para Ricardo sigue en diálogo.
 
 ## Lo decidido
 
@@ -251,7 +251,7 @@ Quedó como [[global:fb-2006]].
 
 ### Los commits de esa ronda
 
-Los tres en `main`, con push (`origin/main` = `096cd49`); ninguno desplegado, porque son comentarios, pruebas, skills y documentación: producción sigue en `278f150`.
+Los tres en `main`, con push (`origin/main` = `096cd49`); ninguno desplegado al escribir esta sección, porque son comentarios, pruebas, skills y documentación: producción seguía en `278f150`. Entraron a producción con el quinto deploy (ver «Deploy 5: la válvula»).
 
 - `c434ff0` (18:50): la limpieza de código que pedía el HP. Ids del grafo fuera de 77 comentarios en 51 archivos; el comando `repair_sent_at.py` de `api/flow/` borrado; la prueba e2e del aviso de periodo cerrado de buenas prácticas.
 - `d78931f` (18:50): los ajustes del HP (una sola casa para la regla de completitud y para el alcance de administración, la quinta puerta de estatus, `deploy-api` sin aprobación por comando) y los cierres de la ronda.
@@ -307,7 +307,7 @@ Queda abierto, como líneas de este registro y sin nodo nuevo:
 
 - **«Dictaminar» no se ha visto en producción.** [[task-218]] y [[task-204]] lo anotaban y las dos se cerraron; ningún eje de producción estaba en la fase de dictaminación final. Se verifica la primera vez que uno entre.
 - **El autor sin nombre tras el recorte del catálogo** (hallazgo que espera a Ricardo; **resuelto por P48**, ver «La última ronda: P45–P52»). Con la fila recortada, una persona sin nombre ni apellido le aparece a una IES en la línea de tiempo con el literal «Revisora» como nombre (`FlowTimeline.vue:44`): «Revisora Revisora» si es del lado de la revisión, «Institución Revisora» si es de una IES. Consulta del coordinador del 8 de diciembre: en producción hay 0 cuentas de IES sin nombre y 1 cuenta sin nombre fuera de las IES, `admin.test@unam.mx`, con 0 eventos de flujo; hoy no se ve en ninguna pantalla. Opciones para Ricardo: dejarlo así, o que una persona presente en el catálogo pero sin nombre muestre solo su rol (cambio de frontend con deploy).
-- **`repair_sent_at.py`** está borrado en `main` (`c434ff0`), pero el clon del servidor de producción lo conserva hasta el siguiente deploy del API.
+- **`repair_sent_at.py`** está borrado en `main` (`c434ff0`), pero el clon del servidor de producción lo conserva hasta el siguiente deploy del API. **Resuelto con el quinto deploy:** en el servidor el comando ya no existe.
 
 Desviaciones del coordinador que encontró el crítico y que no tenían nodo:
 
@@ -339,10 +339,44 @@ Su primera línea lleva la etiqueta P46, pero por el texto contesta P45, y P46 s
 
 Lo que se hizo:
 
-- **Código (P45, P46 y P48), commit `f50d70c` en la rama `valvula-reglas-de-entrada`:** la válvula de administración corre las reglas de entrada de toda puerta (`EVERY_DOOR_RULES` en `api/flow/entry_rules.py`: `group_ruling_ready` y `has_ruled_child`), así que entra a «Resuelto por dictamen» con las mismas revisiones de «Dictaminar»; `admin_target_names` deja fuera los estatus que se propagan hacia arriba (hoy, `cp_voluntary_readjust`); en `FlowTimeline.vue`, un autor presente en el catálogo pero sin nombre muestra solo su rol, y el literal «Revisora» queda para el autor ausente del catálogo. Con sus pruebas (`AdminTargetCatalogTests`, `RulingHooksTests`) y los dos comentarios que el auditor señaló como falsos (`api/flow/seed.py`, `api/answer/final_ruling.py`), ya verdaderos. **Sin desplegar:** producción sigue en `278f150`. El cambio no pide `seed_flow` ni migración: no toca el catálogo ni el esquema.
+- **Código (P45, P46 y P48), commit `f50d70c` en la rama `valvula-reglas-de-entrada`:** la válvula de administración corre las reglas de entrada de toda puerta (`EVERY_DOOR_RULES` en `api/flow/entry_rules.py`: `group_ruling_ready` y `has_ruled_child`), así que entra a «Resuelto por dictamen» con las mismas revisiones de «Dictaminar»; `admin_target_names` deja fuera los estatus que se propagan hacia arriba (hoy, `cp_voluntary_readjust`); en `FlowTimeline.vue`, un autor presente en el catálogo pero sin nombre muestra solo su rol, y el literal «Revisora» queda para el autor ausente del catálogo. Con sus pruebas (`AdminTargetCatalogTests`, `RulingHooksTests`) y los dos comentarios que el auditor señaló como falsos (`api/flow/seed.py`, `api/answer/final_ruling.py`), ya verdaderos. El cambio no pide `seed_flow` ni migración: no toca el catálogo ni el esquema. Se desplegó esa misma noche, con el sí de Ricardo (P53; ver «Deploy 5: la válvula»).
 - **Skills (P45, P46, P47, P49):** `flow` (`SKILL.md`, `references/admin-override.md`, `references/permissions.md`, `references/cp.md`) dice lo nuevo de la válvula, y la regla de los nombres de estatus se reescribió como se practica (el motor no nombra ningún estatus fuera de su seed; el código de dominio prefiere banderas, reglas de hijos y reglas de entrada, y nombra un estatus solo cuando su propia regla trata de él), con la skill como casa y `api/CLAUDE.md` como apuntador; `deploy-api` apunta a este registro en la frase de la recarga.
 - **ADR:** [[adr-0023]] lleva una corrección fechada (sus destinos sí incluían estatus de rol IES, C4) y las dos decisiones; [[adr-0044]], una nota de que la válvula cumple «Dictaminar» desde `f50d70c`.
-- **Ramas (P50):** el coordinador borró `mantenimiento-grafo` (local y en `origin`), `dictaminacion-final`, `catalogo-personas-admin`, `catalogo-personas-recorte`, `aviso-periodo-cerrado-bp` y `limpieza-hp`. [[task-186]] sigue abierta por `cp-backend` (con su worktree), `reviewer-role-naming` y `claude/gallant-jemison`.
+- **Ramas (P50):** el coordinador borró `mantenimiento-grafo` (local y en `origin`), `dictaminacion-final`, `catalogo-personas-admin`, `catalogo-personas-recorte`, `aviso-periodo-cerrado-bp` y `limpieza-hp`. [[task-186]] seguía abierta por `cp-backend` (con su worktree), `reviewer-role-naming` y `claude/gallant-jemison`; se cerró después con P54–P56 (ver «La limpieza de ramas: P54–P56»).
 - **[[task-4]] (P51):** cerrada; la casilla de los respaldos del servidor se tachó con la razón de que el runbook de deploy los nombra como sobrantes esperados.
 
-Queda como línea de este registro, sin nodo: **un caso límite de la reversión que el ejecutor encontró y no cubrió.** Un grupo que el inicio de la fase no movió y que llega por la válvula a «Resuelto por dictamen» dentro de la fase se queda ahí si la fase se revierte, sin dictamen vigente (la reversión solo devuelve lo que el inicio movió). No se reprodujo.
+**Un caso límite de la reversión, conocido y aceptado.** El ejecutor lo encontró al leer el código y no lo cubrió: un grupo que el inicio de la fase no movió y que llega por la válvula a «Resuelto por dictamen» dentro de la fase se queda ahí si la fase se revierte, sin dictamen vigente (la reversión solo devuelve lo que el inicio movió). No se reprodujo. Para que ocurra hacen falta cuatro pasos seguidos: una dictaminación final revertida, un dictamen que sobrevive a esa reversión, la válvula sobre ese bloque dentro de una segunda fase y una segunda reversión; si ocurre, administración lo corrige con la misma válvula. Ricardo preguntó si hacía falta resolverlo («Neta es necesario resolverlo? Cómo los resolvemos?»), el coordinador le contestó que no y por qué, y Ricardo siguió con P54–P56 sin objetarlo. No se resuelve: es conducta conocida de la válvula, no un pendiente.
+
+### Deploy 5: la válvula (P53)
+
+El consolidado de las 20:47 (hora de México) preguntó si se desplegaba lo de P45–P52 (P53). Ricardo, a las 20:50, textual:
+
+> P53. Sí por favor
+
+Push de `main` a `production` por fast-forward: `production` = `735f52e`, que lleva también los commits de la ronda del HP (`c434ff0`, `d78931f`, `096cd49`), el corte `c0225c2` y `f50d70c`. Sin migraciones ni `seed_flow`. Build de Netlify `a8ccf6bd`, publicado en `onigies.netlify.app` y en `onigies.unam.mx`. Cero respuestas 5xx de ONIGIES en el log de accesos de nginx del día (UTC). Comprobado en el servidor tras el reinicio: la válvula ya no ofrece «Reajuste solicitado» y sí ofrece «Resuelto por dictamen» con sus dos reglas (`group_ruling_ready` y `has_ruled_child`), y el comando `repair_sent_at` ya no existe.
+
+### La limpieza de ramas: P54–P56
+
+En el mismo mensaje, Ricardo pidió cerrar lo que el consolidado dejaba en «Lo que queda anotado» (el caso límite de arriba y [[task-186]]). El coordinador revisó qué sostenía cada rama y preguntó, a las 20:51: P54, borrar `reviewer-role-naming` (sus cinco commits de septiembre ya están en `main` con el mismo contenido; `git cherry` los marca como aplicados); P55, borrar `claude/gallant-jemison`, local y remota (un commit de abril; la parte del registro por invitación ya está en `main` y el resto toca componentes reescritos con el motor de flujo, hipótesis no comprobada caso por caso; recomendó borrarla); P56, respaldar el scratch del worktree `~/dev/unam/onigies-flow` en `~/respaldos/onigies-flow-2026-12-08/`, quitar el worktree y la rama `cp-backend` (sin nada fuera de `main`) y corregir las rutas que citan tres nodos. Ricardo, a las 20:54, textual:
+
+> P54. Sí borrar
+>
+> P55. Sí borrar
+>
+> P56. De acuerdo
+
+Lo hecho:
+
+- **Respaldo:** `~/respaldos/onigies-flow-2026-12-08/` guarda `scratch/` (54 archivos, entre ellos las 46 capturas de `browser-pass/`; copia idéntica según `diff -rq`), `.documenter.json` y `cambio-sin-commit-skill-flow.patch`, el único cambio sin commit del worktree, ya superado por lo del día. Después se quitó el worktree.
+- **Ramas borradas:** `reviewer-role-naming` (`37f202a`), `claude/gallant-jemison` local y en `origin` (`111e7c1`), `cp-backend` (`310dd8a`) y `valvula-reglas-de-entrada`, la rama de trabajo de P45–P52, ya en `main`. Quedan solo `main` y `production`.
+- **Rutas:** el record [[2026-10-02-comentarios-editables-y-valvula-de-admin]], [[task-190]] y [[task-70]] citan ahora el scratch en el respaldo y ya no llevan `validate-paths: false`; [[adr-0023]] y [[adr-0044]] dicen que `f50d70c` se desplegó el 8 de diciembre, sin la rama que ya no existe.
+- [[task-186]], con todas sus casillas marcadas.
+
+### Feedback del último mensaje
+
+Ricardo, a las 20:50, en el mismo mensaje de P53, textual:
+
+> Ya cerremos el tema por completo,  ya sin "Lo que queda anotado" (FB: no me dejes mini detalles pendientes) Neta es necesario resolverlo? Cómo los resolvemos?
+
+El consolidado de las 20:47 cerraba con una sección «Lo que queda anotado»: el caso límite de la válvula y [[task-186]] abierta. Quedó como recurrencia en [[global:fb-2000]].
+

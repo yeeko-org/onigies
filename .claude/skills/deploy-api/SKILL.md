@@ -93,7 +93,7 @@ sudo supervisorctl restart apionigies       # 8. reload (brief downtime, seconds
 Step 1 checks tracked files only: the server clone always carries untracked paths (backups, uploaded files, S3 migration reports).
 
 Reload gotchas (multi-tenant box, ~20 client apps under one supervisord):
-- Reload right after `migrate` and the seeds, before any one-off data command (repairs, history snapshots): until the reload, the old workers serve on the migrated schema. On 2026-12-08 that window lasted about two minutes and returned two 500s.
+- Reload right after `migrate` and the seeds, before any one-off data command (repairs, history snapshots): until the reload, the old workers serve on the migrated schema. On 2026-12-08 that window lasted about two minutes and returned two 500s. See `docs/records/2026-12-08-sesion-deploy-de-la-dictaminacion-final.md`.
 - `supervisorctl` needs **sudo** (plain `supervisorctl` fails with `Permission denied` — do not misread it as a missing socket).
 - Zero-downtime alternative to restart: `sudo kill -HUP $(pgrep -f "unam/onigies/api/venv/bin/gunicorn" -P $(pgrep -x supervisord))` — reloads workers in place (the master also runs as root).
 - **Never** `systemctl restart supervisor` or `supervisorctl stop/restart all` — it takes every client app down. Only ever touch `apionigies` (port `6018`; the old `[program:onigies]` on `:6005` with venv `~/env/onigies` is NOT this app — this app's venv is `~/unam/onigies/api/venv`).

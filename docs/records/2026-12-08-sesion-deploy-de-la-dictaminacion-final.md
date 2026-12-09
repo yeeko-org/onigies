@@ -135,3 +135,55 @@ El coordinador contestó que las guardaba para el resto de la sesión. Después 
 - [[task-218]] se cerró. Sus dos casillas abiertas no eran del deploy: el aviso a las IES y la nota a UNAM, CIAD y UAZ pasaron a [[task-165]], con los borradores donde estaban; las cinco bases locales con copia de producción y las capturas del smoke pasaron a [[task-219]].
 - La tarea de las marcas de permisos (task-222) nació en el primer cierre sin que Ricardo la pidiera ni la aceptara (FB2). Ricardo pidió borrarla el 8 de diciembre («Borrar»), porque nadie la pidió, y se borró. Lo que guardaba y no está en otro lado queda en esta sección: las propuestas de P11 (agregar superusuario y staff al formulario de alta del admin; la fila propia en «Personas staff y revisoras», con las casillas deshabilitadas y el motivo, o editable salvo superusuario y activo; el admin en español), que Ricardo no eligió; que, desde el recorte, una cuenta de administración se ve en la línea de tiempo bajo el rol «Revisora», sin etiqueta propia; y que en la columna «Nombre» de «Personas staff y revisoras» una cuenta de staff sin nombre ni apellido muestra su usuario o correo.
 - Las propuestas que quedaban de [[task-221]] §5 se le ofrecen en esta misma sesión (FB3).
+
+### La ronda de cierres del grafo
+
+Con las correcciones de arriba, Ricardo aprobó una ronda de cierres sin abrir nada nuevo:
+
+- Cerradas, porque ya estaban hechas: [[task-204]], [[task-215]] y [[task-33]].
+- Cerrada [[task-74]]: el aviso «El periodo de envío ya cerró.» queda en información base y en buenas prácticas; el del cuestionario sigue en [[task-208]].
+- Cerrada [[task-101]] con sus dos casillas hechas; sus hijas abiertas [[task-109]] y [[task-120]] quedan sueltas, sin `parent`.
+- Cerrada [[task-89]]: el recordatorio previo al cierre vive en [[task-165]], «Extras por cotizar», y se construye si Rubén lo aprueba.
+- task-222 borrada, como se cuenta arriba.
+- Las cinco ediciones del HP propuestas, aplicadas.
+- **Deploy 4, chico:** en buenas prácticas, el aviso de periodo cerrado ya no exige haber contestado el Sí/No, así que lo ve también la IES que nunca contestó la pregunta inicial. Commit `278f150`; build `67815e7f`.
+
+### La ronda del HP (P25–P38)
+
+El mensaje del coordinador de las 17:38 (hora de México) presentó los cierres, el deploy pendiente del aviso y las diez casillas abiertas de [[task-221]] con su recomendación, más [[task-109]] y [[task-120]]. Ricardo contestó a las 18:41, textual:
+
+> P25. Sí por favor, te lo pido
+> P26. Ok
+> P27. Hablaba de tus confusiones, no las de las IES.
+> Sí corregir el resto hoy con tu recomendación (p28-p36). Cuál sería la mejor casa para p31? Del P33, antes de que lo escribas, te pregunto: tiene sentido que existan dos Dialog de confirmación?; lo de P34, lo movemos a otra tarea?. Del resto no tengo comentarios
+> Todos estos cambios hacen necesario un nuevo auditor (aún no), que vea a fondo flow y su documentación para asegurarnos que todo está bien alineado y dice la verdad.
+> P37. De acuerdo, cerrar con esa razón
+> P38. Hoy no la resolvemos
+> FB: las correcciones al HP deben hacerse en la misma sesión (ya es un FB, verdad?)
+
+Su FB final ya estaba capturado como [[global:fb-2003]].
+
+Lo aplicado:
+
+- **P25, deploy del aviso de buenas prácticas** (`278f150`) y **P26, su prueba de regresión e2e**: desplegado con el build `67815e7f` en los dos hosts (solo frontend; el clon del servidor quedó alineado sin reinicio), y la prueba `nuxt/e2e/bp-period-closed.test.ts` falla con la condición vieja y pasa con la nueva.
+- **P28:** `repair_sent_at.py` borrado; la skill `deploy-api` cita ahora `repair_preliminary_groups` como patrón de comando re-ejecutable (simulación por omisión, `--apply` explícito, `--user` obligatorio al aplicar, filtros que solo tocan lo no reparado).
+- **P29:** ids del grafo quitados de los comentarios de código por un ejecutor; 77 comentarios reescritos en 51 archivos; el grep de ids sobre el código da cero.
+- **P30:** la línea del «no rojo» en `nuxt/CLAUDE.md`, con el alcance de Ricardo, escrita por el coordinador.
+- **P31:** la regla de completitud del bloque vive solo en `flow/references/permissions.md`; la skill `cp-questionnaire`, `cp.md` y el cuerpo de la skill `flow` apuntan a ella. El alcance de `is_admin` vive solo en el cuerpo de la skill `flow`, que ganó dos acciones que le faltaban contra el código (escribir un catálogo sin `permission = "editor"` y borrar una invitación); `admin-override.md` y `nuxt/CLAUDE.md` apuntan ahí. `cp.md` quedó en 11 568 caracteres, bajo el umbral de alerta.
+- **P32:** la skill `flow` nombra cinco puertas que escriben un estatus; la quinta, los comandos de reparación de datos que llaman a `record_status` con un evento de dominio firmado.
+- **P35:** la línea «Acá estarán los campos de edición:» se queda; casilla tachada en [[task-221]].
+- **P36:** la skill `deploy-api` ya no pide la aprobación de Ricardo del inventario de escrituras: basta que el inventario y las cifras esperadas queden escritos en la tarea del deploy antes de correr el comando. La aprobación explícita sigue donde la skill la pide por otra razón (`--force` del seed, migración enmendada).
+- **P37:** [[task-109]] cerrada como descartada, con la razón presentada.
+- **P38:** [[task-120]] sigue abierta, con la alternativa del sector «Titular de la IES» anotada.
+
+Lo que queda abierto en [[task-221]], y por qué:
+
+- **P27:** Ricardo hablaba de las confusiones del coordinador (la lectura (b)). Lo que pidió para evitarlas es un auditor que vea a fondo `flow` y su documentación, «(aún no)»: la casilla queda como ese auditor, cuando él lo pida.
+- **P33**, `ConfirmActionDialog.vue` en `nuxt/CLAUDE.md`: Ricardo preguntó si tiene sentido que existan dos diálogos de confirmación; espera respuesta.
+- **P34**, el catálogo de estatus de las pruebas del frontend: la recomendación fue dejarlo así y Ricardo preguntó si se mueve a otra tarea; espera respuesta.
+
+Corrección de Ricardo, a las 18:44, textual:
+
+> Oye, si tenía dudas específicas, no era mejor aclararlas antes de enviar los SAG? (FB nuevo)
+
+Su mensaje traía tres dudas (la mejor casa para la regla duplicada de P31, si tiene sentido que existan dos diálogos de confirmación en P33, y si P34 se mueve a otra tarea) y el coordinador lanzó a los delegados sin contestarlas. Quedó como [[global:fb-2005]], pariente de [[global:fb-1996]]. La casa de P31 ya la había propuesto el auditor del 7 de diciembre y se aplicó; las otras dos se quedaron sin ejecutar.

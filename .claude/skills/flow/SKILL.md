@@ -35,7 +35,7 @@ Each `Status` has a nullable `role`: who may execute its outgoing transitions. `
 Two user flags, mirrored backend (`User` properties) and frontend (`authStore`), and only these two in components:
 
 - `is_reviewer` = `is_superuser || is_staff || reviewer` → `auth.flow_role` is `'reviewer'`, else `'ies'`. Dual-audience UI reads `auth.is_reviewer` in each component, never `is_staff` (real reviewers carry `reviewer` without `is_staff`) and never through a prop.
-- `is_admin` = `is_superuser || is_staff` → the admin-only actions (the valve, reverting the cp final ruling, correcting an admin change's reason, the bp content exemption, closing the questionnaire); never the audience.
+- `is_admin` = `is_superuser || is_staff` → the admin-only actions, and this list is their one home: the valve ([admin-override.md](references/admin-override.md)), reverting the cp final ruling, correcting an admin change's reason, the bp content exemption ([permissions.md](references/permissions.md)), writing any catalog whose schema does not declare `permission = "editor"` (closing the questionnaire among them; skill `manage-collections`) and deleting an invitation. Never the audience.
 
 ## Two permissions, and the root governs
 
@@ -47,16 +47,17 @@ The root governs transitions too, in both directions: a child reaches a reviewer
 
 `validate_transition` checks, in order: `target ∈ current.next_statuses` → target applies to the model (`applicable_models`) → user role = `current.role` → root turn (`root_turn_errors`) → children rule (all children in `target.valid_child_statuses`) → the target's `entry_rules` → required comment → the model's own `validate_flow_transition(user, target)` hook (duck typing: the motor stays generic, each participant vetoes with its own domain). `execute_transition` re-reads the row under `select_for_update`, records the change and propagates (`propagates_up` / `propagates_down`: automatic, no role or comment check, only onto objects where the status applies and that don't already hold it), then emits `transition_executed` — `flow/notifications.py` turns it into an email to the IES when a **root** returns to the IES's turn or closes; manual transitions only, never the propagated ones.
 
-**No status name is written in `api/flow/`**, and domain code decides by catalog flags (`is_public` = closed, `review_started`, `ruling_editable`, `clears_rulings`, `on_save`, and the derived `Status.commits_content` — reviewer role + `content_editable`, the completion gate of cp and gen (bp gates with its `practice_complete` entry rule)), not by lists of names: a condition the graph cannot express becomes a flag, a child rule or a named entry rule in the seed.
+**No status name is written in `api/flow/`**, and domain code decides by catalog flags (`is_public` = closed, `review_started`, `ruling_editable`, `clears_rulings`, `on_save`, and the derived `Status.commits_content`, whose completeness rule lives in [permissions.md](references/permissions.md)), not by lists of names: a condition the graph cannot express becomes a flag, a child rule or a named entry rule in the seed.
 
 Every status write goes through `record_status`: it creates the `FlowEvent` (with its `kind`: `flow`, `admin` or `domain`), does a **full `obj.save()`** on purpose (with `update_fields=['status']` whatever the model's `save()` derives from the status was silently dropped — that is how `sent_at` never persisted) and emits `status_recorded`. Whatever must hang on every status change listens to that signal (today, the cp answer history); hooks in `save()` just work, nothing to register in `flow`.
 
-Four doors write a status; the menu only reaches the first:
+Five doors write a status; the menu only reaches the first:
 
 - `execute_transition` — every manual change; the children rule always runs before propagation.
 - `execute_admin_transition` — the admin override: same effects, its own validation ([admin-override.md](references/admin-override.md)). Never add its targets to the seed graph: the normal endpoint keeps rejecting off-graph targets for everyone.
 - `assign_auto_status` — saving content: the object and each ancestor whose status declares `on_save` move there (the first save starts the round: «Por iniciar» → «En llenado», «Requiere ajustes» → «En ajustes»; editing something marked complete or adjusted sends it back to capture, so a marked object never differs from what was checked). The capture views call it; it names no status.
 - The domain doors — `assign_status_tree` forces a status on an object and all its descendants, skipping role, graph and children rule (the initial «No» of a cp observable, `answer.services`); `answer.final_ruling` starts and reverts the cp final ruling ([cp.md](references/cp.md)). A status no edge reaches (`cp_final_ruling`) is entered only this way.
+- Data-repair commands — a management command in the section's own app that calls `record_status` directly, with a `domain` event signed by the account passed on the command line and the reason in its comment; it skips role, graph, children rule and hooks, so the command itself decides which objects may move (`api/answer/management/commands/repair_preliminary_groups.py`). Their deploy discipline: skill `deploy-api`.
 
 `entry_rules` are named rules an object must pass to ENTER a status. Two registries with the same names and texts: `api/flow/entry_rules.py` (name → dotted path of a function living in the section's own app; the motor enforces it on the POST) and `flowRules.js` (pre-blocks or hides the menu item). A new rule is added on both sides; an unknown name warns and passes on both. The children rule works alike: a client pre-check (`getChildrenNotReady`) feeds the blocked dialog, the POST enforces it.
 

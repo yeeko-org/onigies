@@ -2,7 +2,7 @@
 type: task
 id: task-74
 title: Avisar en la interfaz que el periodo cerró y ya no se puede editar
-state: open
+state: closed
 date: 2026-08-06
 owner: ai
 parent: "[[task-98]]"
@@ -20,5 +20,5 @@ El aviso es la cara visible del candado que [[task-193]] endurece en el backend 
 
 ## Criterios de aceptación
 
-- [ ] Con el periodo cerrado, la IES ve un aviso explícito de que ya no puede editar
-- [ ] El aviso se muestra al entrar a la sección, no solo al intentar una acción bloqueada
+- [x] Con el periodo cerrado, la IES ve un aviso explícito de que ya no puede editar — «El periodo de envío ya cerró.» en información base (`nuxt/app/components/dashboard/survey/GeneralGroupList.vue`) y en buenas prácticas (`nuxt/app/components/dashboard/example/good_practice/GoodPracticeList.vue`), con la condición `!isReviewer && !periodOpen && packageStatus?.role === 'ies'`; en buenas prácticas el 8 de diciembre se quitó el requisito de haber contestado el Sí/No, que dejaba sin aviso a la IES que nunca contestó. Desplegado el 8 de diciembre (commit `278f150`). El del cuestionario va en [[task-208]]
+- [x] El aviso se muestra al entrar a la sección, no solo al intentar una acción bloqueada — se pinta con el paquete cargado, leyendo el cierre que calcula el backend

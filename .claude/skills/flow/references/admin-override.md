@@ -6,7 +6,7 @@ Read when touching `admin-transitions/`, `FlowAdminOverride`, `useFlowAdminOverr
 
 The only exit from a terminal status, and the only off-graph move a person can make. It moves a **child or grandchild, never a root**, while the **root has role `reviewer`**, to any status of the group in `admin_target_names(group)`: the destinations of transitions leaving a reviewer-role status, plus the reviewer-role statuses themselves (to undo and hand the turn back to review), **minus the current status and its `next_statuses`** (those go through the status menu) and minus any status no edge reaches (`cp_final_ruling`: it is entered only by a domain action that does more than change a status). Derived from the seeded graph — never a status only the IES sets, and no name written in code.
 
-Door: `User.is_admin` (`is_superuser or is_staff`), never `is_reviewer`.
+Door: `is_admin`, never `is_reviewer` (the flag and every admin-only action: [SKILL.md](../SKILL.md)).
 
 ## Backend (`api/flow/services.py`, `views.py`)
 
@@ -20,7 +20,7 @@ The catalog (`StatusSerializer`) is the only source of `admin_targets`, a comput
 
 ## Frontend
 
-`authStore.is_admin` is the only door; no component reads `is_staff`.
+`authStore.is_admin` is the client door.
 
 - `useFlowActions` returns `root()` and `afterTransition(ev)` (= `options.onTransitioned`), and `FlowStatusActions` mounts `FlowAdminOverride` whenever `actions.root()` exists — so every child surface that already passes `options.root` gets the valve without changes. The button is **not** an item of `FlowTransitionMenu` on purpose: the menu lists the legal flow and the valve there would read as an equivalent option.
 - `FlowAdminOverride` (`v-model` record; props `appLabel`, `modelName`, `root`, `size`; emits `transitioned(ev)`): icon button next to the chip plus its own dialog (radios of the off-graph targets, an info alert instead when there are none, required reason, the record's timeline; the current status shows only as the «Estatus actual» chip). Blocked — `aria-disabled` with the reason in the tooltip, not hidden — unless `flowStore.getAdminRootBlock(root)` is empty, i.e. the root has role `reviewer`; an IES-side root shows `not_sent_message`, a terminal root «El envío ya está cerrado».

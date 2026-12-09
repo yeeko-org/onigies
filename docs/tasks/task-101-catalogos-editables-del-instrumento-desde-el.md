@@ -2,7 +2,7 @@
 type: task
 id: task-101
 title: Catálogos editables del instrumento desde el dashboard
-state: open
+state: closed
 date: 2026-08-11
 owner: ai
 source: ["[[2026-08-11-reunion-con-ruben-sobre-la-informacion-base]]"]
@@ -28,6 +28,8 @@ La adaptación del frontend al contrato nuevo va aparte, en [[task-113]], porque
 Compromiso operativo de esta semana: dejar lista la edición de `GeneralGroup` y `GeneralQuestion` poco antes de la presentación del viernes, para que el equipo de Rubén edite lo fino sin tocar el seed ni el admin.
 
 **2026-09-07:** `QuestionType` entró al dashboard como catálogo editable con guardas (nombre público, ponderación por defecto y orden; entrada de menú «Tipos de pregunta»), y sus nombres son la fuente de las etiquetas del cuestionario ([[adr-0015]]). Pendiente conectarlo a `/respuestas` cuando se rehaga esa captura ([[task-132]]).
+
+**2026-12-08, cierre:** con sus dos criterios cumplidos, Ricardo decidió desvincular las hijas que seguían abiertas y cerrar esta raíz. [[task-109]] y [[task-120]] quedan sueltas, sin `parent`; las hijas ya cerradas conservan el suyo como historia.
 
 ## Acuerdos de la reunión con Rubén (2026-09-04)
 

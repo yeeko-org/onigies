@@ -44,11 +44,11 @@ When the working tree has uncommitted changes you don't want to carry (another s
 
 ## Data-writing management commands
 
-Any command in the deploy plan that writes rows (seeds included, migrations aside) requires, **before Ricardo approves it**:
+Any command in the deploy plan that writes rows (seeds included, migrations aside) requires the following, **written in the deploy's task before the command runs**. Ricardo does not approve each command: the written inventory and expected counts are the check.
 
-1. **Write inventory** — enumerate every model.column the command writes, read from its code, not from its docstring or from what a past record says about it. The decision is presented with the full inventory, never with just the one risk currently under discussion. A written safety claim («idempotente, re-ejecutable») is a snapshot with an expiry condition: it must be re-verified against today's code, not cited.
+1. **Write inventory** — enumerate every model.column the command writes, read from its code, not from its docstring or from what a past record says about it. The task carries the full inventory, never just the one risk currently under discussion. A written safety claim («idempotente, re-ejecutable») is a snapshot with an expiry condition: it must be re-verified against today's code, not cited.
 2. **Pre/post data probe** — grouped counts over the affected columns (`SELECT <col>, COUNT(*) ... GROUP BY <col>`) taken before the run, with the expected after-counts written down in advance, and compared after. A number in the output means nothing without a prior expectation — that is how a damage fingerprint reads as success.
-3. **Re-runnable commands follow the `repair_sent_at` pattern** (`api/flow/management/commands/repair_sent_at.py`): dry-run by default, explicit `--apply`, filters that only touch uninitialized rows. Never an unconditional write from a source that stopped being authoritative.
+3. **Re-runnable commands follow the `repair_preliminary_groups` pattern** (`api/answer/management/commands/repair_preliminary_groups.py`): dry-run by default, explicit `--apply`, `--user` required with `--apply` so every write is signed, filters that only touch what is not repaired yet (a second run finds nothing to move). Never an unconditional write from a source that stopped being authoritative.
 
 > **Incident 2026-08-12:** re-running `migrate_flow_data` (retired since) silently reset 179 advanced flow statuses to their frozen legacy values — no FlowEvents, smoke all green. The deploy decision had assessed only comment resurrection; the status branch was never enumerated. Its own output carried the fingerprint («1 reconciliación bp_draft → bp_completed») and was read as success. See `docs/records/2026-08-12-incidente-migrate-flow-data.md`.
 

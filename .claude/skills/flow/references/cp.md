@@ -30,7 +30,7 @@ Groups without capture (type with `QuestionType.model_response` null, today `pop
 
 Child rules worth knowing: every status with a rule that a parent and its child can both hold is a valid child of itself (the two preliminary statuses are observable-only, so they list no self); `cp_need_changes` accepts neither `cp_completed`/`cp_adjusted` nor `cp_voluntary_readjust` children, so the reviewer decides and returns **bottom-up** — group, observable, axis, each transitioned separately; `cp_postponed` requires every group resolved or postponed itself, and a postponed group stops its observable neither from being marked `cp_adjusted` nor from `cp_partial_approved`; `cp_ruled` is a valid child only of `cp_ruled`, and an approved parent never holds a ruled child.
 
-What the IES can type is guarded by `answer/group_validation.py` on every status with `Status.commits_content` (reviewer role + `content_editable`: `cp_completed`, `cp_adjusted`) and by the answer gate on everything (skill `cp-questionnaire`). The same completion check runs on every arrival of a group at a `clears_rulings` status: «Aprobado» means declared content complete and within caps through any door, the admin valve included.
+What the IES can type is guarded by the completeness rule ([permissions.md](permissions.md), «The completeness rule») and by the answer gate on everything (skill `cp-questionnaire`).
 
 ## Reopening what was closed
 

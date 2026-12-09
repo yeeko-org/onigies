@@ -2,7 +2,7 @@
 type: task
 id: task-89
 title: Proponer a Rubí el recordatorio automático antes del cierre del periodo
-state: open
+state: closed
 date: 2026-08-06
 owner: ricardo
 source: ["[[2026-08-06-temas-reunion-fer]]"]
@@ -28,4 +28,4 @@ Las fechas que se mencionaron en ese tramo de la llamada fueron **ejemplo retór
 
 - [x] Rubí conoce la propuesta
 - ~~Está cotizada y Rubén decidió, con el costo delante, si entra~~ — paso externo: pasó a la agenda con Rubén, [[task-165]], sección «Extras por cotizar» (2026-11-27)
-- [ ] Las IES que ya empezaron a capturar reciben un recordatorio automático X días antes del cierre del periodo, con la fecha de cierre a la que se engancha definida al implementarlo. Es idea de producto: se construye solo si Rubén la aprueba con el costo delante (agenda de [[task-165]])
+- ~~Las IES que ya empezaron a capturar reciben un recordatorio automático X días antes del cierre del periodo, con la fecha de cierre a la que se engancha definida al implementarlo. Es idea de producto: se construye solo si Rubén la aprueba con el costo delante (agenda de [[task-165]])~~ — mudada a [[task-165]], sección «Extras por cotizar», donde la aprobación de Rubén abre la construcción (2026-12-08)

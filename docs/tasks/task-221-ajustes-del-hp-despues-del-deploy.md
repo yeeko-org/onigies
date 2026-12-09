@@ -28,7 +28,7 @@ Preguntarle cuál era antes de proponer nada.
 
 ## 2. Lo que quedó del punto 6 de [[task-218]] (contradicciones del auditor de la sesión de implementación)
 
-- **Un comando que escribe nombres de estatus dentro de `api/flow/`.** `api/flow/management/commands/repair_sent_at.py` escribe `bp_sent`, `gen_sent` y otros, contra la regla de `api/flow/` sin nombres de estatus, y la skill `deploy-api` lo cita como patrón a copiar. Opciones: moverlo a `api/survey/` o `api/example/` y corregir la cita; declarar la excepción para comandos de reparación; o borrarlo y citar en su lugar `repair_preliminary_groups`, que vive en `answer/` y sigue el mismo patrón.
+- **Un comando que escribe nombres de estatus dentro de `api/flow/`.** ~~`api/flow/management/commands/repair_sent_at.py`~~ escribe `bp_sent`, `gen_sent` y otros, contra la regla de `api/flow/` sin nombres de estatus, y la skill `deploy-api` lo cita como patrón a copiar. Opciones: moverlo a `api/survey/` o `api/example/` y corregir la cita; declarar la excepción para comandos de reparación; o borrarlo y citar en su lugar `repair_preliminary_groups`, que vive en `answer/` y sigue el mismo patrón.
 - **Comentarios de código con ids del grafo**, contra la regla global. Persisten los previos (`api/flow/services.py` con adr-0023, `api/flow/permissions.py` con adr-0032) y la sesión del 7 de diciembre agregó más (`api/ies/tests.py` con adr-0043; `api/answer/test_flow_dead_ends.py` y `api/TESTING.md` con «task-218 punto 4»). Opciones: quitar los nuevos, quitarlos todos, o declarar la excepción del proyecto.
 - **El «no rojo» de Rubén no está escrito en el HP**: solo vive en un comentario de `nuxt/app/components/dashboard/answer/capture/CpRulingSelect.vue`. El recoloreo ya está hecho («No acreditada» en café, el 7 de diciembre), así que el seed no tiene estatus rojos; falta la línea en `nuxt/CLAUDE.md` con el alcance que dio Ricardo («los colores de estatus y calificaciones, no la interfaz en general»). De paso, `nuxt/app/components/dashboard/flow/FlowTransitionDialogs.vue` dice «terminales rojos/cafés» en un comentario desactualizado.
 
@@ -38,7 +38,7 @@ Preguntarle cuál era antes de proponer nada.
 - **«Four doors write a status»** de la skill `flow` no nombra los comandos de reparación, que llaman a `record_status` directo (`repair_preliminary_groups`, `repair_sent_at`).
 - **`nuxt/CLAUDE.md` presenta `nuxt/app/components/dashboard/common/dialog/DialogDelete.vue` como el diálogo de confirmación reutilizable**, y existe `nuxt/app/components/dashboard/common/dialog/ConfirmActionDialog.vue`, usado en siete archivos (entre ellos la confirmación del «No» del 7 de diciembre), sin mencionar. Choca con su propia línea de reusar antes de construir.
 - **Un docstring de código que dice de más:** `Status.commits_content` en `api/flow/models.py` se describe como «la compuerta de contenido completo de cada sección», y solo la usan cuestionario e información base (buenas prácticas valida con su regla de entrada `practice_complete`). La skill ya se corrigió, y el coordinador corrigió el docstring el 7 de diciembre: hoy dice «de cp y gen». Hecho.
-- **`cp.md` de la skill `flow` ronda los 12 000 caracteres**, el umbral de alerta de `create-skill`.
+- ~~**`cp.md` de la skill `flow` ronda los 12 000 caracteres**, el umbral de alerta de `create-skill`.~~ — medido el 8 de diciembre: 11 568 caracteres tras mover la regla de completitud a `permissions.md` (antes, 11 821); por debajo del umbral
 
 ## 4. Otros puntos de [[task-218]] que no se trataron
 
@@ -62,15 +62,15 @@ Propuestas del cierre de esa sesión ([[2026-12-08-sesion-deploy-de-la-dictamina
 
 ## Criterios de aceptación
 
-- [ ] Ricardo dijo a qué «confusiones» se refería y lo que pidió para evitarlas está aplicado
-- [ ] Ricardo decidió el comando `repair_sent_at.py` y la cita de `deploy-api`
-- [ ] Ricardo decidió los ids del grafo en comentarios de código
-- [ ] La línea del «no rojo» está en `nuxt/CLAUDE.md` con su alcance, o Ricardo la descartó
-- [ ] Ricardo decidió la casa única de la regla del gancho de completitud y del alcance de `is_admin`
-- [ ] La skill `flow` nombra los comandos de reparación entre las puertas que escriben un estatus, o Ricardo lo descartó
-- [ ] `nuxt/CLAUDE.md` nombra `ConfirmActionDialog.vue`, o Ricardo lo descartó
+- [ ] Lo que queda de las «confusiones»: Ricardo contestó, el 8 de diciembre, «Hablaba de tus confusiones, no las de las IES» —la lectura (b)— y anunció que estos cambios hacen necesario un nuevo auditor que vea a fondo `flow` y su documentación «para asegurarnos que todo está bien alineado y dice la verdad», «(aún no)». Queda el auditor de `flow`, cuando él lo pida
+- [x] Ricardo decidió el comando `repair_sent_at.py` y la cita de `deploy-api` — borrado el 8 de diciembre; la skill `deploy-api` cita ahora `repair_preliminary_groups` como patrón re-ejecutable
+- [x] Ricardo decidió los ids del grafo en comentarios de código — quitados el 8 de diciembre; 77 comentarios reescritos en 51 archivos; el grep de ids sobre el código da cero
+- [x] La línea del «no rojo» está en `nuxt/CLAUDE.md` con su alcance, o Ricardo la descartó — agregada el 8 de diciembre por el coordinador, con el alcance de Ricardo
+- [x] Ricardo decidió la casa única de la regla del gancho de completitud y del alcance de `is_admin` — la regla de completitud vive en `flow/references/permissions.md` (la skill `cp-questionnaire`, `cp.md` y el cuerpo de la skill `flow` apuntan a ella); el alcance de `is_admin`, en el cuerpo de la skill `flow`, con dos acciones que le faltaban (escribir los catálogos sin `permission = "editor"`, borrar una invitación); `admin-override.md` y `nuxt/CLAUDE.md` apuntan ahí
+- [x] La skill `flow` nombra los comandos de reparación entre las puertas que escriben un estatus, o Ricardo lo descartó — quinta puerta agregada el 8 de diciembre, con `repair_preliminary_groups` como instancia
+- [ ] `nuxt/CLAUDE.md` nombra `ConfirmActionDialog.vue`, o Ricardo lo descartó — espera su respuesta: antes preguntó si tiene sentido que existan dos diálogos de confirmación
 - [x] El docstring de `Status.commits_content` dice «de cp y gen»
-- [ ] Ricardo decidió el punto 12 (catálogo de las pruebas del frontend)
-- [ ] Ricardo decidió el punto 7 (línea de depuración del panel genérico)
-- [ ] Ricardo decidió si `deploy-api` sigue pidiendo su aprobación del inventario de escrituras
+- [ ] Ricardo decidió el punto 12 (catálogo de las pruebas del frontend) — la recomendación fue dejarlo así; Ricardo preguntó «¿lo movemos a otra tarea?» y espera respuesta
+- ~~Ricardo decidió el punto 7 (línea de depuración del panel genérico)~~ — descartado: Ricardo aceptó «dejarlo así» el 8 de diciembre
+- [x] Ricardo decidió si `deploy-api` sigue pidiendo su aprobación del inventario de escrituras — ya no: basta que el inventario y las cifras esperadas queden escritos en la tarea del deploy antes de correr el comando; aplicado en la skill el 8 de diciembre
 - [x] Ricardo decidió las cinco propuestas que quedan del deploy del 8 de diciembre (árbol limpio del servidor, rama de la revisión de migraciones, los dos admins, reinicio tras `migrate`, 5xx en el log de accesos); la sexta, la frase desactualizada de `flow`, se corrigió en `e90d6c4` — aprobadas («P21. Sí») y aplicadas el 8 de diciembre en la skill `deploy-api` y el `CLAUDE.md` raíz

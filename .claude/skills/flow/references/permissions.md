@@ -30,6 +30,8 @@ Content writes check it on the server in the three sections. gen: the `Survey` P
 - `ObservableResponse`: gate + the initial question answered for the statuses with `commits_content`.
 - `GroupResponse`: a group without capture refuses every menu transition (it sits in `cp_approved`, an IES-role status that would offer a readjust of nothing); then gate + `answer.group_validation.completion_errors`, which checks the statuses with `commits_content` and every `clears_rulings` arrival.
 
+**The completeness rule** — the one place it is written. Entering a status with `Status.commits_content` (reviewer role + `content_editable`: `cp_completed`, `cp_adjusted`, `gen_completed`, `gen_adjusted`) demands the whole block: a gen group through `survey.general_validation`, a cp group through `answer/group_validation.py` (its per-type rules: skill `cp-questionnaire`), a cp observable through its initial answer. A cp group also passes `group_validation` on every arrival at a `clears_rulings` status (`cp_approved`), since «Aprobar» publishes the declared values as they are: «Aprobado» means declared content complete and within caps. The hooks run on the menu and on the admin valve alike; the only domain door that lands a group on `cp_approved` moves groups without capture, which have nothing to check. bp's `bp_completed` / `bp_adjusted` carry `commits_content` too, but no bp hook reads it: bp gates with its `practice_complete` entry rule. «Dictaminar» checks the same rules over the granted values (`answer.rulings.ruling_errors`), as an entry rule of `cp_ruled`, so only on the menu.
+
 The bp package's `discard/` and `reopen/` actions check the period and the IES turn themselves before calling `execute_transition`.
 
 ## Attachments (`api/flow/attachment_views.py`)

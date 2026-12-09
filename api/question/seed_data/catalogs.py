@@ -8,7 +8,7 @@ from decimal import Decimal
 # Escala global de respuesta para las preguntas de institucionalización
 # (AQuestion). En el cuestionario original cada opción tenía una columna
 # "Sí" constante: la respuesta es marcar o no cada opción.
-# «Parcialmente» (adr-0033) vale la mitad y va en medio; el valor no se
+# «Parcialmente» vale la mitad y va en medio; el valor no se
 # muestra.
 A_OPTIONS = [
     {"text": "Sí", "value": Decimal("1")},

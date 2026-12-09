@@ -44,7 +44,7 @@ const GROUP_COMPONENTS = {
 const OWN_INSTRUCTION_GROUPS = ['autoridades']
 
 // Transiciones que comprometen el contenido del grupo ante la revisión y
-// por eso pasan por la compuerta de campos vacíos (task-106), leídas del
+// por eso pasan por la compuerta de campos vacíos, leídas del
 // catálogo: el destino pasa el turno a la revisión y la IES aún puede
 // editarlo («Completado», «Ajustes atendidos»). Guardar nunca valida: la
 // captura ocurre en varias sesiones. Gemela de `Status.commits_content`.

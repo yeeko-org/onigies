@@ -360,7 +360,7 @@ STATUSES = {
                "como completado antes de reenviar el eje.",
           hint_wait="En espera de que la institución complete los bloques "
                     "pospuestos de este observable."),
-        # Fase por eje (adr-0031). Ninguna arista llega
+        # Fase por eje. Ninguna arista llega
         # aquí: se entra solo por la acción de dominio
         # (`answer.final_ruling`), que mueve también a los hijos no
         # resueltos; `rule` abre los campos de dictamen.
@@ -609,7 +609,7 @@ VALID_CHILD_STATUSES = {
     # nacen aprobados y tampoco pueden frenarlo.
     #
     # cp_ruled solo vale en el cierre por dictamen: un padre con un hijo
-    # resuelto por dictamen no puede quedar «Aprobado» (adr-0031), y un
+    # resuelto por dictamen no puede quedar «Aprobado», y un
     # eje con un dictamen vigente —todo bloque resuelto por dictamen lo
     # tiene— no vuelve a la IES (`nothing_ruled_in_axis` en
     # cp_need_changes), así que ninguna regla

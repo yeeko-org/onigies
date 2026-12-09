@@ -5,7 +5,7 @@
  *
  * Las autoridades no declaran presencia (no son poblaciones objetivo): solo
  * generan filas de PopulationQuantity, sin el tri-estado de poblaciones. Su
- * escape es el opt-out «No aplica» por renglón (`no_apply`, task-56), para
+ * escape es el opt-out «No aplica» por renglón (`no_apply`), para
  * el cuerpo que una IES pueda no tener.
  *
  * La titular es unipersonal: se pregunta por su sexo-género con un radio y
@@ -36,7 +36,7 @@ const { iesHead, authorityBodies, rowFor, ensureRows, clearCounts, rowTotal } =
 watch(survey, ensureRows, { immediate: true })
 
 // Una sola bandera para las dos tablas: es capacidad de medición de la
-// institución, no propiedad de cada tabla (task-110).
+// institución, no propiedad de cada tabla.
 const showNonBinary = computed(() => survey.value?.measures_non_binary === true)
 
 const headSex = computed({

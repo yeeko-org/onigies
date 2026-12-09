@@ -4,7 +4,7 @@ import { useFlowStore } from '~/store/flow.js'
 import { useFlow } from '~/composables/useFlow.js'
 
 /**
- * Kernel de la válvula de admin (adr-0023, task-190): lleva un hijo o nieto
+ * Kernel de la válvula de admin: lleva un hijo o nieto
  * a cualquier status que la revisión establece, saltando el rol propio y
  * `next_statuses`, mientras la raíz esté del lado de la revisión. Hermano de
  * useFlowActions y no parte de él: no comparte entry_rules, regla de hijos

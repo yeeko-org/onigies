@@ -4,8 +4,8 @@ Reglas de dominio de la captura del cuestionario principal (`cp`).
 La pregunta inicial de cada observable («¿cuenta con la medida?») decide
 sola el destino de sus grupos: un «No» vale cero, es terminal y no se
 revisa (`cp_not_present`); volver a «Sí» o a «Parcialmente» reabre la
-captura (`cp_filling`). «Parcialmente» sigue en todo la rama del «Sí»
-(adr-0033): la pregunta inicial no puntúa, solo abre las preguntas.
+captura (`cp_filling`). «Parcialmente» sigue en todo la rama del «Sí»:
+la pregunta inicial no puntúa, solo abre las preguntas.
 Ninguno de esos movimientos es una transición del menú: los ejecuta
 este módulo a través de `flow.services.assign_status_tree`.
 """

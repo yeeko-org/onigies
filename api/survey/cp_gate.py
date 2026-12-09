@@ -1,7 +1,7 @@
 """
 Compuerta de respuesta del cuestionario principal (flujo `cp`).
 
-Dos condiciones, ambas del lado del servidor (task-153 y adr-0007): el
+Dos condiciones, ambas del lado del servidor: el
 periodo abrió las respuestas (`Period.cp_open_at` ya pasó) y la
 información base de la IES quedó validada (su `GeneralPackage` en
 `gen_finished`, que exige los cinco grupos en `gen_approved`). Mientras

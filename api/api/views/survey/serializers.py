@@ -3,9 +3,9 @@ Serializers de Survey — el contenedor donde vive el contenido de las
 preguntas generales (grupo de flujo `gen`).
 
 Las respuestas se escriben SIEMPRE contra el Survey, no contra el grupo:
-las escalares son filas de `GeneralQuestionResponse` (task-117) y las
+las escalares son filas de `GeneralQuestionResponse` y las
 poblaciones/autoridades son filas de `PopulationQuantity`, donde también
-vive su existencia (`is_present`, adr-0012).
+vive su existencia (`is_present`).
 Los `GeneralGroupResponse` solo llevan flujo (ver `general_serializers`).
 """
 from django.db import transaction
@@ -109,8 +109,7 @@ class SurveySerializer(serializers.ModelSerializer):
 
     `population_quantities` y `question_responses` se sincronizan por
     upsert: las filas que llegan se crean o actualizan y las ausentes se
-    quedan como están — una fila contestada sin conteos debe sobrevivir
-    (adr-0012).
+    quedan como están — una fila contestada sin conteos debe sobrevivir.
 
     La IES escribe solo con el paquete en su turno, y cada grupo cuyo
     contenido cambia debe ser editable para ella
@@ -123,13 +122,13 @@ class SurveySerializer(serializers.ModelSerializer):
     question_responses = GeneralQuestionResponseSerializer(
         many=True, required=False)
     # Contrato heredado: el frontend lee `sectors` como lista de ids.
-    # Ahora es derivado y de solo lectura (adr-0012).
+    # Ahora es derivado y de solo lectura.
     sectors = serializers.ReadOnlyField()
 
     class Meta:
         model = Survey
         # `sectors_legacy` no se expone: es la fuente histórica que ya no
-        # se escribe (adr-0012) y con `__all__` viajaba como M2M editable,
+        # se escribe y con `__all__` viajaba como M2M editable,
         # o sea una segunda forma de declarar presencia que contradice a
         # `is_present`.
         exclude = ['sectors_legacy']

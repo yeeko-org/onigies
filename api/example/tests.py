@@ -33,9 +33,9 @@ class PracticeReviewTurnTests(FlowSecurityTestCase):
             validate_transition(self.reviewer, practice, for_ruling), [])
 
     def test_ies_waits_while_the_package_is_in_review(self):
-        """La otra mitad (adr-0032): una práctica devuelta con ajustes
-        tiene rol ies, pero la IES no la mueve mientras el paquete siga
-        en turno de la revisión."""
+        """La raíz gobierna el turno también hacia la IES: una práctica devuelta
+        con ajustes tiene rol ies, pero la IES no la mueve mientras el paquete
+        siga en turno de la revisión."""
         adjusted = Status.objects.get(name='bp_adjusted')
         practice = GoodPractice.objects.create(
             package=self.package_a, name='Práctica X',
@@ -64,7 +64,7 @@ class PracticeReviewTurnTests(FlowSecurityTestCase):
 
 class CriterionCommentsLockTests(FlowSecurityTestCase):
     """Candado de `FeatureGoodPractice.comments`, la nota privada de la
-    revisión por criterio (task-70): solo la escribe la revisión con el
+    revisión por criterio: solo la escribe la revisión con el
     paquete en su turno; la IES no la ve y su `''` se descarta."""
 
     @classmethod

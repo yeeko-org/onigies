@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.db import migrations, models
 
 # La escala A pasa a decimal (los enteros 1 y 0 se convierten a 1.00 y
-# 0.00) y gana «Parcialmente» = .5 (adr-0033). Escribe una sola fila,
+# 0.00) y gana «Parcialmente» = .5. Escribe una sola fila,
 # solo si no existe ya una opción con ese valor.
 PARTIAL = Decimal('0.5')
 

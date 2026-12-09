@@ -452,7 +452,7 @@ class NoDoorAndPreliminaryTests(PreliminaryHelpers, DeadEndTestCase):
         self.assertEqual(self.o1.status_id, 'cp_approved')
 
     def test_ruling_in_force_locks_the_return_until_approved(self):
-        """adr-0035 con el dictamen vigente: el reajuste del único bloque
+        """Con el dictamen vigente, el reajuste del único bloque
         resuelto por dictamen lo saca de «Resuelto por dictamen» con el
         dictamen intacto, y nada vuelve a la IES; la revisión conserva
         sus dos salidas. Cuando aprueba lo declarado (el dictamen se

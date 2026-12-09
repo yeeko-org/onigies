@@ -251,7 +251,7 @@ class Period(models.Model):
         blank=True, null=True,
         help_text="Último día para enviar las preguntas generales; al "
                   "día siguiente el periodo cierra solo.")
-    # Compuerta de respuesta del cuestionario principal (task-153): las
+    # Compuerta de respuesta del cuestionario principal: las
     # IES ven el instrumento siempre; capturan a partir de esta fecha y
     # hora. Nulo = todavía sin fecha de apertura. Se adelanta o atrasa
     # desde el admin sin tocar código.

@@ -1,6 +1,6 @@
 <script setup>
 /**
- * Válvula de admin del flujo (adr-0023, task-190): botón de ícono junto al
+ * Válvula de admin del flujo: botón de ícono junto al
  * chip de status + diálogo propio para llevar un hijo o nieto a un status
  * que la revisión establece, fuera de `next_statuses`. Solo existe para
  * `authStore.is_admin` y con raíz; con la raíz fuera del lado de la revisión

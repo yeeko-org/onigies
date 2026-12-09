@@ -68,7 +68,7 @@ test.describe('Información base — captura', () => {
       await expect.poll(() => captured.length).toBe(1)
 
       // Un «no» explícito es respuesta: la fila viaja aunque no lleve
-      // conteo, porque la existencia vive en ella (adr-0012).
+      // conteo, porque la existencia vive en ella.
       const rows = captured[0].population_quantities as Record<
         string, unknown>[]
       expect(rows).toContainEqual(expect.objectContaining({
@@ -104,7 +104,7 @@ test.describe('Información base — captura', () => {
       await saveGenGroup(page, 'Estructuras')
       await expect.poll(() => captured.length).toBe(1)
 
-      // Desde task-117 el escalar ya no es columna del Survey: viaja en la
+      // El escalar no es columna del Survey: viaja en la
       // fila de su pregunta, en la columna que dicta su `q_type`.
       expect(captured[0].question_responses).toContainEqual({
         general_question: QUESTION_ACADEMIC_INSTANCES,

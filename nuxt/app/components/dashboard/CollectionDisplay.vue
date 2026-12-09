@@ -266,7 +266,7 @@ function selectItem(item) {
 }
 
 // Dueño de `results`: aplica aquí las mutaciones que los Panel* solo
-// anuncian por evento (task-22: no mutar props).
+// anuncian por evento, sin mutar sus props.
 function applyItemSaved({res, is_new}) {
   if (is_new) {
     results.value.unshift(res)

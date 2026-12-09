@@ -1,5 +1,5 @@
 """
-Dictamen de la revisora sobre las respuestas tipadas (adr-0034).
+Dictamen de la revisora sobre las respuestas tipadas.
 
 El dictamen vive en la misma fila que lo declarado, un campo `final_*`
 por campo declarado (`TypedResponse.RULINGS`). Vacío = se acepta lo
@@ -124,7 +124,7 @@ def granted_values(row, as_ids: bool = False) -> dict:
 
 def granted_score(a_response) -> Decimal:
     """Puntaje otorgado de una respuesta A: el valor de la opción
-    dictaminada o declarada; sin ninguna, cero (adr-0034)."""
+    dictaminada o declarada; sin ninguna, cero."""
     option = granted_values(a_response)['selected_option']
     return option.value if option is not None else ZERO
 
@@ -144,7 +144,7 @@ def group_has_ruling(group) -> bool:
 
 
 def clear_group_rulings(group) -> None:
-    """Borra los dictámenes de todo el grupo («Aprobar», adr-0031). Por
+    """Borra los dictámenes de todo el grupo («Aprobar»). Por
     consulta y no por fila: no dispara `save()` de las filas."""
     from answer.models import ReachResponse, TYPED_RESPONSE_MODELS
 

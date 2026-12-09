@@ -57,7 +57,7 @@ def _same_value(instance, name: str, value) -> bool:
 def check_review_turn(serializer, attrs: dict, names: list[str],
                       practice) -> None:
     """La calificación y la nota privada del criterio se escriben solo
-    con el envío en turno de la revisión (task-70, task-198); fuera de
+    con el envío en turno de la revisión; fuera de
     turno se corrige con la válvula de admin. Un valor sin cambios no
     cuenta como escritura, porque la revisión reenvía la ficha completa.
     """

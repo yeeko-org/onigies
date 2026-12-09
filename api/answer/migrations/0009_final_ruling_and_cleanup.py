@@ -5,8 +5,8 @@ from django.db import migrations, models
 
 from flow.migration_helpers import fill_missing_status
 
-# Pregunta inicial: el booleano `value` pasa a `init_answer` con CHOICES
-# (adr-0033). Escribe solo las filas ya respondidas: true → 'yes',
+# Pregunta inicial: el booleano `value` pasa a `init_answer` con CHOICES.
+# Escribe solo las filas ya respondidas: true → 'yes',
 # false → 'no'; las nulas siguen nulas.
 
 

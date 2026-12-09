@@ -46,8 +46,9 @@ const commentPrompt = computed(() => {
       :loading="sending"
       @confirm="confirmAction"
     >
-      <!-- El aviso toma el color del status destino (el motor manda): los
-           terminales rojos/cafés se ven severos, los envíos toman su morado. -->
+      <!-- El aviso toma el color del status destino (el motor manda): ningún
+           status es rojo —el rechazo y el descarte son cafés— y los envíos
+           toman su morado o índigo. -->
       <v-alert
         v-if="pendingTransition.confirm_text"
         :color="pendingTransition.color || 'warning'"

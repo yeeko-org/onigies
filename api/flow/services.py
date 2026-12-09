@@ -220,7 +220,7 @@ def _apply_transition(user, obj, locked, target: Status,
 
 
 def admin_target_names(group: str) -> list[str]:
-    """Destinos de la válvula de admin en un grupo (adr-0023): lo que la
+    """Destinos de la válvula de admin en un grupo: lo que la
     revisión establece —destinos de las transiciones que salen de un
     status de rol reviewer— más los propios status de rol reviewer, que
     sirven para deshacer y devolverle el turno a la revisión. Se deriva
@@ -244,7 +244,7 @@ def admin_target_names(group: str) -> list[str]:
 
 
 def is_admin_event(event: FlowEvent) -> bool:
-    """True si el evento es un cambio administrativo (adr-0023): lo
+    """True si el evento es un cambio administrativo: lo
     escribió la válvula de admin o la reversión de una acción de dominio
     hecha por administración. Espejo de `flowStore.isAdminEvent`."""
     return event.kind == KIND_ADMIN
@@ -256,7 +256,7 @@ def validate_admin_transition(
     target: Status,
     comment: str | None = None,
 ) -> list[str]:
-    """Valida la válvula de admin (adr-0023) sin ejecutarla.
+    """Valida la válvula de admin sin ejecutarla.
 
     Salta el rol del status propio y `next_statuses` —terminales
     incluidos— y rechaza los destinos legales, que van por el menú;
@@ -318,7 +318,7 @@ def execute_admin_transition(
     target: Status,
     comment: str | None = None,
 ) -> FlowEvent:
-    """Válvula de admin (adr-0023): valida con
+    """Válvula de admin: valida con
     `validate_admin_transition` y aplica los mismos efectos que
     `execute_transition`. Lanza ValueError con la lista de errores."""
     locked = type(obj).objects.select_for_update().get(pk=obj.pk)

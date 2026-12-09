@@ -106,7 +106,7 @@ class FlowTransitionView(FlowObjectMixin, APIView):
 
 class FlowAdminTransitionView(FlowObjectMixin, APIView):
     """
-    POST — válvula de admin (adr-0023): lleva un hijo o nieto a cualquier
+    POST — válvula de admin: lleva un hijo o nieto a cualquier
     destino de la revisión mientras la raíz esté en rol reviewer, fuera
     de `next_statuses`. Mismo payload y misma respuesta que
     `FlowTransitionView`, con el comentario obligatorio.

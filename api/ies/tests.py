@@ -96,7 +96,7 @@ class InvitationEmailUniquenessTests(APITestCase):
 
 
 class AdminOnlyCatalogTests(APITestCase):
-    """adr-0043: un catálogo sin permiso declarado es solo de
+    """Un catálogo sin permiso declarado es solo de
     administración; el de periodos lo es. Una revisora sin `is_staff`
     (como las reales) lo lee pero no lo escribe."""
 

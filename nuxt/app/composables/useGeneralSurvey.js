@@ -91,7 +91,7 @@ export function useGeneralSurvey(survey) {
     }
   }
 
-  // Respuesta y metadatos de cada pregunta escalar (task-117): valor y
+  // Respuesta y metadatos de cada pregunta escalar: valor y
   // «No aplica» viven en la misma fila, para que agregar una pregunta no
   // exija una columna nueva en Survey.
   const questionRows = computed(
@@ -132,7 +132,7 @@ export function useGeneralSurvey(survey) {
     if (row) row[valueField(question)] = value ?? null
   }
 
-  // La existencia vive en la propia fila desde adr-0012; `Survey.sectors`
+  // La existencia vive en la propia fila; `Survey.sectors`
   // ya no se escribe (es derivado y de solo lectura en el serializer).
   const isPresent = (sectorId) => rowFor(sectorId)?.is_present === true
 
@@ -167,7 +167,7 @@ export function useGeneralSurvey(survey) {
    * derivado de las filas y el serializer lo ignora.
    *
    * Qué filas viajan: las que llevan alguna respuesta, aunque no lleven
-   * conteo — un «no» explícito o un «no aplica» son respuesta (adr-0012), y
+   * conteo — un «no» explícito o un «no aplica» son respuesta, y
    * el serializer hace upsert sin borrar las omitidas.
    */
   function buildPayload() {

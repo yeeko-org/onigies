@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { saveThenTransition } from '~/utils/cp_capture.js'
 
-// task-174: el primer guardado de un grupo «Por iniciar» ya lo promueve a
+// El primer guardado de un grupo «Por iniciar» ya lo promueve a
 // «En llenado»; el POST de esa misma transición volvía 400.
 describe('saveThenTransition', () => {
   const filling = { name: 'cp_filling', public_name: 'En llenado' }

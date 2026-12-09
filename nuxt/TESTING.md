@@ -33,6 +33,7 @@ Playwright levanta el servidor solo (`pnpm run dev:test`, puerto 3019 sobre HTTP
 | `gen-non-binary.test.ts` | la pregunta previa de la categoría no binaria: agrega o retira la columna en las dos tablas y la tercera opción del radio de la titular, y apagarla borra los conteos ya capturados |
 | `cp-final-ruling.test.ts` | cuestionario principal: «Parcialmente» en la pregunta inicial sale como `init_answer: 'partial'` (IES en `/respuestas`), y la revisora, con el eje en dictaminación final, dictamina una pregunta de armonización e institucionalización desde la colección «Ejes del cuestionario» y el PATCH lleva solo `final_option`; con el eje en la fase y `revert_errors` en el payload, administración ve «Revertir dictaminación final» deshabilitado con el motivo |
 | `cp-init-no-confirm.test.ts` | cuestionario principal, IES en `/respuestas`: pasar a «No» desde una respuesta dada pide confirmación con el texto aprobado; cancelar deja el radio en su valor previo y no manda nada; continuar manda `init_answer: 'no'`; desde «sin responder» el «No» se guarda sin preguntar |
+| `bp-period-closed.test.ts` | buenas prácticas, IES en `/respuestas`: con el periodo de envío cerrado y el Sí/No sin contestar, sale «El periodo de envío ya cerró.» y no aparece ningún radio |
 | `gen-validation-gate.test.ts` | la compuerta de completado: bloquea enumerando qué falta y marcando los campos, no estorba al guardar sin transicionar, y deja pasar la transición con el grupo completo |
 
 ## Fixtures y credenciales

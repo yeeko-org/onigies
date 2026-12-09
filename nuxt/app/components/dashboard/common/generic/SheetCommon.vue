@@ -56,7 +56,7 @@ const elem_id = computed(() => {
   return props.collection_data.pk
 })
 
-// Los Panel* ya no mutan sus props (task-22); el dueño de la lista aplica
+// Los Panel* ya no mutan sus props; el dueño de la lista aplica
 // el cambio. Aquí la lista es el array anidado en `full_main`.
 function applyItemSaved(child, {res, is_new}) {
   if (is_new) {

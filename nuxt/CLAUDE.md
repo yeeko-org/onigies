@@ -40,7 +40,7 @@ The dashboard is schema-driven by `/catalogs/all/` (loaded via `middleware/dashb
 ## Stores (`app/store/`)
 
 - `index.js` (`useMainStore`) — central: `cats`, `schemas`, `all_nodes`, `current_collection_data`, all CRUD actions. **Contract:** every CRUD action returns `{data}` on success or `{errors}` on failure (helpers `ok`/`fail` in `utils/api.js`). Pass an optional `error_msg` as the **last** arg to auto-show the error snackbar; omit it to handle the error inline (e.g. `EditCommon`).
-- `auth.js` (`useAuthStore`) — `user_onigies`, `is_logged`, token; role getters `is_staff`, `is_full_editor`, `is_reviewer` (the one that picks the audience), `is_admin` (only the admin-only actions — the flow valve, reverting the final ruling, admin reasons, the bp content exemption, closing the questionnaire; never the audience)
+- `auth.js` (`useAuthStore`) — `user_onigies`, `is_logged`, token; role getters `is_staff`, `is_full_editor`, `is_reviewer` (the one that picks the audience), `is_admin` (only the admin-only actions, listed in the `flow` skill; never the audience)
 - `ies.js` (`useIesStore`) — `ies_data`, `surveys`, `current_period`
 - `dash.js` — dashboard ephemeral state
 
@@ -74,4 +74,5 @@ The dashboard is schema-driven by `/catalogs/all/` (loaded via `middleware/dashb
 - **Cross-cutting visual conventions** live in `defaults`/`aliases` of `app/plugins/vuetify.ts`. Never replicate them by repeating props at each usage, nor by wrapping a single Vuetify element in a component just to fix its props.
 - Generic CRUD primitives in `common/generic/` and dialogs in `common/dialog/`.
 - **Reuse before building:** before implementing a control or layout (a Sí/No input, a header, a save button, an evidence block), search for the component that already solved it in gen, bp or the dashboard and adapt it; a fresh implementation repeats the mistakes those already fixed.
+- **No red in status and score colors:** Rubén asked that no status nor calificación reads as punitive. It covers the colors of statuses and scores, not the interface in general (errors and destructive actions keep theirs).
 - **No side stripes:** no `border-left`, `v-alert border="start|end"` nor colored bars as accents. Only exception: the type blocks of `ObservableEditSimple` (`.type-block.border-s-lg`).

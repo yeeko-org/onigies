@@ -18,7 +18,7 @@ class Survey(models.Model):
         verbose_name='Instancias', blank=True)
     # Fuente histórica de la existencia de poblaciones. Ya no
     # se escribe: la existencia vive en PopulationQuantity.is_present
-    # (adr-0012) y esta columna está en vías de borrarse.
+    # y esta columna está en vías de borrarse.
     sectors_legacy = models.ManyToManyField(
         Sector, related_name='surveys',
         verbose_name='Sectores atendidos', blank=True)
@@ -33,7 +33,7 @@ class Survey(models.Model):
     @property
     def sectors(self) -> list[int]:
         """Ids de los sectores presentes, derivados de las filas con
-        `is_present` verdadero (adr-0012). Itera en Python para no
+        `is_present` verdadero. Itera en Python para no
         romper el prefetch de `population_quantities`."""
         return [pq.sector_id for pq in self.population_quantities.all()
                 if pq.is_present]
@@ -166,7 +166,7 @@ class PopulationQuantity(models.Model):
         max_length=255, blank=True, null=True,
         verbose_name='Nombre del sector')
     # Tri-estado: verdadero «está presente», falso un «no» explícito y
-    # nulo la fila que nadie tocó (adr-0012).
+    # nulo la fila que nadie tocó.
     is_present = models.BooleanField(
         blank=True, null=True, verbose_name='Está presente')
     number_women = models.PositiveIntegerField(

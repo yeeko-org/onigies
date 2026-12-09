@@ -40,7 +40,7 @@ class ObservableResponse(FlowParticipant, models.Model):
     @property
     def has_measure(self) -> bool | None:
         """Lectura booleana de la pregunta inicial: «Parcialmente» sigue
-        la rama del «Sí» (adr-0033); nulo = sin responder."""
+        la rama del «Sí»; nulo = sin responder."""
         if self.init_answer is None:
             return None
         return self.init_answer != INIT_NO
@@ -88,7 +88,7 @@ class GroupResponse(FlowParticipant, models.Model):
     flow_attachments = GenericRelation('flow.Attachment')
 
     def save(self, *args, **kwargs) -> None:
-        """Un grupo aprobado no conserva dictámenes (adr-0031): «Aprobar»
+        """Un grupo aprobado no conserva dictámenes: «Aprobar»
         acepta lo declarado tal cual, llegue desde la dictaminación final,
         desde un reajuste o por la válvula de admin. El catálogo lo marca
         (`Status.clears_rulings`). El motor guarda cada cambio de status
@@ -207,7 +207,7 @@ def approve_groups_without_capture(groups) -> int:
 
 # ---------------------------------------------------------------------------
 # Respuestas tipadas: lo declarado por la IES y, en la misma fila, el
-# dictamen de la revisora (adr-0034). Dictamen vacío = se acepta lo
+# dictamen de la revisora. Dictamen vacío = se acepta lo
 # declarado; las reglas viven en `answer.rulings`.
 # ---------------------------------------------------------------------------
 

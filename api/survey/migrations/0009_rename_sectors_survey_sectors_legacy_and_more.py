@@ -77,8 +77,8 @@ class Migration(migrations.Migration):
                 'unique_together': {('survey', 'general_question')},
             },
         ),
-        # Las 6 columnas escalares se van con GeneralQuestionResponse
-        # (task-117). Sin backfill: no hay datos de gen que salvar.
+        # Las 6 columnas escalares se van con GeneralQuestionResponse.
+        # Sin backfill: no hay datos de gen que salvar.
         migrations.RemoveField(model_name='survey', name='is_centralized'),
         migrations.RemoveField(
             model_name='survey', name='academic_instances'),

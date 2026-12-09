@@ -19,7 +19,7 @@ export const SECTOR_UNDERGRADUATE = 10
 export const SECTOR_FACULTY = 11
 export const SECTOR_EXTERNAL = 20
 
-// Ids de GeneralQuestion: desde task-117 las respuestas escalares viven en
+// Ids de GeneralQuestion: las respuestas escalares viven en
 // `question_responses`, así que las aserciones y el contenido completo se
 // arman por id, no por columna del Survey.
 export const QUESTION_GOVERNMENT = 1
@@ -293,7 +293,7 @@ const boolAnswer = (question: number, value: boolean) => ({
  *
  * `measures_non_binary` va en `false` a propósito: con la columna no
  * binaria apagada la compuerta no exige ese tercer conteo. Es la única
- * respuesta que sigue viviendo en una columna del Survey (task-117).
+ * respuesta que sigue viviendo en una columna del Survey.
  */
 export const completeGenContent = {
   measures_non_binary: false,

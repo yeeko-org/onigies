@@ -234,7 +234,7 @@ export async function saveThenTransition(t, { dirty, save, status, select }) {
 }
 
 // ---------------------------------------------------------------------------
-// Dictaminación final (adr-0034): el dictamen vive en la misma fila que lo
+// Dictaminación final: el dictamen vive en la misma fila que lo
 // declarado, un campo `final_*` por campo declarado. Vacío = se acepta.
 // ---------------------------------------------------------------------------
 

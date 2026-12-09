@@ -135,7 +135,7 @@ const hasInvalid = computed(() => Object.values(draft.value).some((row) =>
 const saving = ref(false)
 const completion = ref(null)
 // Lo que falta se lee como guía tras un guardado normal; en rojo solo
-// cuando el servidor acaba de rechazar una transición (task-177).
+// cuando el servidor acaba de rechazar una transición.
 const transitionRejected = ref(false)
 
 async function save() {

@@ -35,7 +35,7 @@ CORS_ALLOWED_ORIGINS = getenv_list("CORS_ALLOWED_ORIGINS", [
 USE_X_FORWARDED_HOST = getenv_bool("USE_X_FORWARDED_HOST", True)
 HTTP_X_FORWARDED_HOST = os.getenv("HTTP_X_FORWARDED_HOST")
 
-# Endurecimiento (task-24). El nginx de Yeeko termina TLS y manda
+# Endurecimiento. El nginx de Yeeko termina TLS y manda
 # X-Forwarded-Proto; sin este header confiado, is_secure() es False
 # detrás del proxy y ni cookies Secure ni HSTS se emiten.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

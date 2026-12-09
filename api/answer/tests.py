@@ -443,10 +443,10 @@ class ObservableFlowRulesTests(CpCatalogTestCase):
         self.assertIn('aún no se ha enviado', response.data['detail'])
 
     def test_ies_waits_while_the_axis_is_in_review(self):
-        """La otra mitad (adr-0032): un grupo devuelto con ajustes tiene
-        rol ies, pero la IES no lo mueve mientras el eje siga en turno de
-        la revisión. Antes lo movía, y `cp_in_adjustment` subía al eje y
-        le quitaba el turno a la revisión a media ronda."""
+        """La raíz gobierna el turno también hacia la IES: un grupo devuelto con
+        ajustes tiene rol ies, pero la IES no lo mueve mientras el eje siga en
+        turno de la revisión. Antes lo movía, y `cp_in_adjustment` subía al eje
+        y le quitaba el turno a la revisión a media ronda."""
         force(self.group_a, 'cp_need_changes')
         force(self.obs_response, 'cp_need_changes')
         force(self.axis_value, 'cp_in_review')

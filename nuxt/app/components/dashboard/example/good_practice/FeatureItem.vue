@@ -17,7 +17,7 @@ const isReviewer = computed(() => useAuthStore().is_reviewer)
 const flowStore = useFlowStore()
 
 // Las notas privadas de la revisión (`comments`) siguen la regla de los
-// comentarios del flujo (task-70): se escriben solo con el envío en
+// comentarios del flujo: se escriben solo con el envío en
 // revisión y se congelan después. Espejo del candado del backend; sin raíz
 // conocida, quedan de solo lectura.
 const notesReadonly = computed(() => !(isReviewer.value

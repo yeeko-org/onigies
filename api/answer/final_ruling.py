@@ -1,5 +1,5 @@
 """
-Dictaminación final del cuestionario principal (adr-0031): la acción de
+Dictaminación final del cuestionario principal: la acción de
 dominio que la inicia y la reversión de administración.
 
 Ninguna de las dos es una transición del menú: la fase no tiene aristas

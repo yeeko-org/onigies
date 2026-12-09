@@ -1,5 +1,5 @@
 """
-Línea base del historial de respuestas (django-reversion, adr-0034).
+Línea base del historial de respuestas (django-reversion).
 
 El historial solo fotografía las filas al cambiar el status de su grupo
 u observable (`answer.history`); lo capturado antes de instalarlo no

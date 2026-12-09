@@ -5,7 +5,7 @@
  *
  * Dos respuestas distintas conviven en cada renglón, y las dos viven en la
  * misma fila de PopulationQuantity: «Está presente» es el tri-estado
- * `is_present` (adr-0012) y los conteos son sus tres columnas. Los 2
+ * `is_present` y los conteos son sus tres columnas. Los 2
  * sectores extra solo declaran presencia: son poblaciones estructurales
  * (población externa y público en general) de las que la IES no lleva
  * registro nominal, así que nunca llevan conteo.

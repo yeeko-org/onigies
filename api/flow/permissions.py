@@ -151,7 +151,7 @@ ROOT_CLOSED_MESSAGE = 'El envío ya está cerrado; no admite más cambios.'
 def root_turn_errors(user, obj) -> list[str]:
     """Por qué la persona usuaria no puede transicionar hoy un
     descendiente: la RAÍZ gobierna el turno de todo el árbol, en los dos
-    sentidos (adr-0032).
+    sentidos.
 
     El rol del status propio dice quién mueve cada objeto, pero un hijo
     convive con la raíz en el turno del otro lado: un grupo completado

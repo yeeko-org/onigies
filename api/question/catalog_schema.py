@@ -38,7 +38,7 @@ class TextOnlyMixin:
 
 @catalog_registry.register
 class AOptionSchema(CatalogSchema):
-    """La escala Sí / Parcialmente / No es la del puntaje (adr-0033):
+    """La escala Sí / Parcialmente / No es la del puntaje:
     las revisoras corrigen el texto, nunca el valor ni las filas."""
     model = AOption
     level = "category_subtype"

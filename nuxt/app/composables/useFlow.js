@@ -84,7 +84,7 @@ export function useFlow(appLabel, modelName, pk) {
     }
   }
 
-  // Válvula de admin (adr-0023): endpoint propio, mismo cuerpo y respuesta
+  // Válvula de admin: endpoint propio, mismo cuerpo y respuesta
   // que el de transiciones. Devuelve el FlowEvent, undefined en error.
   async function adminTransition(targetStatus, comment) {
     sending.value = true

@@ -136,7 +136,7 @@ class TypedResponseSerializer(KeyedUpsertChildMixin,
                               serializers.ModelSerializer):
     """Base de las cinco respuestas tipadas: todos los campos de la fila
     salvo el grupo, que fija el padre. Lo declarado lo escribe la IES; el
-    dictamen (`final_*`, adr-0034), la revisora durante la dictaminación
+    dictamen (`final_*`), la revisora durante la dictaminación
     final. Cada lado ve descartados en silencio los campos del otro, como
     en bp: así un formulario que reenvía la fila completa no choca.
 
@@ -338,7 +338,7 @@ class CommentRequestSerializer(serializers.Serializer):
 
 
 # Compatibilidad mientras el frontend publicado siga mandando y leyendo el
-# booleano `value` (API y Netlify se despliegan por separado, adr-0033).
+# booleano `value` (API y Netlify se despliegan por separado).
 LEGACY_INIT_VALUES = {True: INIT_YES, False: INIT_NO, None: None}
 
 

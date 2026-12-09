@@ -125,8 +125,8 @@ export const useFlowStore = defineStore('flow', () => {
 
   /**
    * Compuerta de la raíz: espejo de `flow.permissions.root_turn_errors`.
-   * La raíz gobierna el turno de todo el árbol en los dos sentidos
-   * (adr-0032): nadie transiciona un descendiente mientras la raíz esté en
+   * La raíz gobierna el turno de todo el árbol en los dos sentidos:
+   * nadie transiciona un descendiente mientras la raíz esté en
    * el turno del otro rol, aunque el status propio del hijo sea suyo —un
    * grupo «completado» tiene rol reviewer antes de enviar el eje; uno
    * devuelto con ajustes tiene rol ies mientras el eje sigue en revisión—.
@@ -171,7 +171,7 @@ export const useFlowStore = defineStore('flow', () => {
   }
 
   /**
-   * Un evento es un cambio administrativo (adr-0023) cuando lo escribió la
+   * Un evento es un cambio administrativo cuando lo escribió la
    * válvula de admin o una reversión de administración: lo dice su `kind`
    * (espejo de `flow.services.is_admin_event`).
    */

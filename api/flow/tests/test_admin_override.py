@@ -1,4 +1,4 @@
-"""Válvula de admin (adr-0023): `POST .../admin-transitions/` lleva un
+"""Válvula de admin: `POST .../admin-transitions/` lleva un
 hijo a un destino de la revisión fuera de `next_statuses`, solo con la
 raíz del lado de la revisión, con comentario y respetando la regla de
 hijos."""

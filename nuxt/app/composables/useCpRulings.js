@@ -12,7 +12,7 @@ import {
 const NUMBER_DELAY_MS = 800
 
 /**
- * El dictamen de un grupo cp (adr-0034) para los cuerpos de preguntas:
+ * El dictamen de un grupo cp para los cuerpos de preguntas:
  * en qué modo se pinta y cómo se guarda.
  *
  * - `mode` 'edit': la revisión, con el grupo en un status `ruling_editable`

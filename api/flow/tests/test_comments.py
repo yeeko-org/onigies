@@ -1,4 +1,4 @@
-"""Comentarios del timeline (task-70): alta, edición y borrado los
+"""Comentarios del timeline: alta, edición y borrado los
 gobierna el turno de la RAÍZ; cada lado toca solo los de su lado, sin
 importar la autoría."""
 from django.urls import reverse

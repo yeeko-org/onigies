@@ -1,8 +1,8 @@
 """Respuestas a preguntas generales: dónde aterriza el valor.
 
 Cubre las tres piezas que quedaron atadas a `GeneralQuestionResponse`
-cuando los valores escalares salieron de las columnas del Survey
-(task-117): la compuerta de contenido, el upsert del serializer y la
+cuando los valores escalares salieron de las columnas del Survey:
+la compuerta de contenido, el upsert del serializer y la
 precarga de la forma de gobierno.
 """
 from django.test import TestCase
@@ -140,9 +140,9 @@ class GeneralReviewTurnTests(GeneralQuestionTestCase):
         self.assertEqual(validate_transition(reviewer, group, approved), [])
 
     def test_ies_waits_while_the_package_is_in_review(self):
-        """La otra mitad (adr-0032): un grupo devuelto con ajustes tiene
-        rol ies, pero la IES no lo mueve mientras el paquete siga en
-        turno de la revisión."""
+        """La raíz gobierna el turno también hacia la IES: un grupo devuelto con
+        ajustes tiene rol ies, pero la IES no lo mueve mientras el paquete siga
+        en turno de la revisión."""
         ies = User.objects.create_user(
             'ies', password='x', institution=self.institution)
         adjusted = Status.objects.get(name='gen_adjusted')

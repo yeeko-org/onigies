@@ -317,7 +317,7 @@ const remove = async () => {
       </v-btn>
       <!-- Sin transiciones (status terminal o no es turno) guarda y cierra
            directo; con ellas, guardar y luego transicionar. -->
-      <!-- El admin guarda contenido en cualquier momento (D1, adr-0026);
+      <!-- El admin guarda contenido en cualquier momento;
            el backend ya lo permite. -->
       <FlowSaveMenu
         v-if="editable || isAdmin"

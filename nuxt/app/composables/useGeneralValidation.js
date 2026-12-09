@@ -4,7 +4,7 @@ import {
 } from '~/composables/useGeneralSurvey.js'
 
 /**
- * Compuerta de contenido de un grupo de «Información base» (task-106):
+ * Compuerta de contenido de un grupo de «Información base»:
  * qué le falta responder al grupo para poder marcarse como completado.
  *
  * Guardar nunca valida —la IES captura en varias sesiones—; la compuerta

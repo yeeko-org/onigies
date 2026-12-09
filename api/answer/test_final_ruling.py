@@ -1,10 +1,9 @@
 """
-Dictaminación final del cuestionario principal (task-210, task-211;
-adr-0031, adr-0033, adr-0034): los dos status nuevos y su grafo, la
-acción de dominio y su reversión, los ganchos, el dictamen por tipo y
-quién lo escribe y lo ve, «Parcialmente», la pregunta inicial con
-CHOICES, el reajuste solo con el eje cerrado (regresiones de task-209)
-y el historial sin versiones falsas por el orden de los sectores.
+Dictaminación final del cuestionario principal: los dos status nuevos y
+su grafo, la acción de dominio y su reversión, los ganchos, el dictamen
+por tipo y quién lo escribe y lo ve, «Parcialmente», la pregunta inicial
+con CHOICES, el reajuste solo con el eje cerrado (regresiones) y el
+historial sin versiones falsas por el orden de los sectores.
 """
 import re
 from decimal import Decimal
@@ -338,7 +337,7 @@ class RevertFinalRulingTests(FinalRulingTestCase):
         return detail, in_axis, str(history)
 
     def test_ruled_then_reverted_hides_rulings_until_ruled_again(self):
-        """task-218 punto 4: el grupo llegó a «Resuelto por dictamen»
+        """El grupo llegó a «Resuelto por dictamen»
         dentro de una fase que administración revirtió; esa llegada ya no
         cuenta y la IES deja de ver el dictamen. Si el grupo vuelve a
         resolverse por dictamen, lo ve otra vez."""
@@ -382,7 +381,7 @@ class RevertFinalRulingTests(FinalRulingTestCase):
             'axis_value-detail', args=[self.axis_value.pk])).json()
 
     def test_refused_when_a_ruling_was_in_force_at_the_start(self):
-        """adr-0035 (Ricardo, opción 1): la reversión solo existe si el
+        """La reversión solo existe si el
         eje no tenía dictámenes vigentes al iniciar la fase. Una fase
         iniciada sobre un grupo resuelto por dictamen se cierra con
         «Dictaminar» o «Aprobar», aunque dentro de ella la revisora haya

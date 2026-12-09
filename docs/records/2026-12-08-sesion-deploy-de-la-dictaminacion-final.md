@@ -1,20 +1,20 @@
 ---
 type: record
 id: 2026-12-08-sesion-deploy-de-la-dictaminacion-final
-title: Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción y dos deploys chicos el mismo día por los nombres en la línea de tiempo y el recorte del catálogo de personas
+title: Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción, tres deploys chicos el mismo día, cierres del grafo y ajustes del HP con el auditor de flow
 date: 2026-12-08
 session: 8b69fcae-63e1-490a-a35d-911aac1bcbe8
 source: ["[[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]"]
-related: ["[[task-218]]", "[[task-204]]", "[[task-165]]", "[[task-169]]", "[[task-186]]", "[[task-221]]", "[[task-219]]", "[[global:fb-1971]]", "[[global:fb-1975]]", "[[global:fb-1996]]", "[[global:fb-1997]]", "[[global:fb-1998]]", "[[global:fb-1999]]", "[[global:fb-2000]]", "[[global:fb-2001]]", "[[global:fb-2002]]", "[[global:fb-2003]]", "[[global:fb-2004]]"]
+related: ["[[task-218]]", "[[task-204]]", "[[task-165]]", "[[task-169]]", "[[task-186]]", "[[task-221]]", "[[task-219]]", "[[global:fb-1971]]", "[[global:fb-1975]]", "[[global:fb-1996]]", "[[global:fb-1997]]", "[[global:fb-1998]]", "[[global:fb-1999]]", "[[global:fb-2000]]", "[[global:fb-2001]]", "[[global:fb-2002]]", "[[global:fb-2003]]", "[[global:fb-2004]]", "[[global:fb-2005]]", "[[global:fb-2006]]", "[[global:fb-2007]]", "[[adr-0044]]", "[[adr-0023]]", "[[task-167]]"]
 ---
 
-# Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción y dos deploys chicos el mismo día por los nombres en la línea de tiempo y el recorte del catálogo de personas
+# Sesión del 8 de diciembre de 2026, deploy de la dictaminación final a producción, tres deploys chicos el mismo día, cierres del grafo y ajustes del HP con el auditor de flow
 
-Corrió el 8 de diciembre de 2026, de las 12:04 a las 15:32 (hora de México) hasta el primer cierre y de las 16:32 en adelante tras él, en modo automático. Empezó en la rama `dictaminacion-final` en `bd8d37e`; al primer cierre estaba en `catalogo-personas-admin`, con `main` = `production` = `origin/main` = `origin/production` = `f354bc7`; tras el tercer deploy, en `catalogo-personas-recorte`, con los cuatro en `e90d6c4`. Bitácora: `8b69fcae-63e1-490a-a35d-911aac1bcbe8`. Al escribir este registro, lo único sin commit es la documentación del cierre (este registro y los nodos que toca); `.claude/tmp/deploy-2026-12-08/` guarda las salidas crudas del ensayo y las capturas del smoke, sin versionar.
+Corrió el 8 de diciembre de 2026, de las 12:04 a las 15:32 (hora de México) hasta el primer cierre y de las 16:32 en adelante tras él, en modo automático. Empezó en la rama `dictaminacion-final` en `bd8d37e`; al primer cierre estaba en `catalogo-personas-admin`, con `main` = `production` = `origin/main` = `origin/production` = `f354bc7`; tras el tercer deploy, en `catalogo-personas-recorte`, con los cuatro en `e90d6c4`. Siguió hasta pasada la medianoche UTC (19:53 hora de México en el último corte). Hubo cuatro deploys en el día: `bd8d37e` (la dictaminación final), `f354bc7` (los nombres en la línea de tiempo), `e90d6c4` (el recorte del catálogo de personas) y `278f150` (el aviso de periodo cerrado de buenas prácticas, solo frontend). Al último corte, `production` = `origin/production` = `278f150`, y `main` = `origin/main` = `096cd49` va adelante solo con comentarios, pruebas, skills y documentación, más el borrado de `repair_sent_at.py` (ver «Después del crítico»). Bitácora: `8b69fcae-63e1-490a-a35d-911aac1bcbe8`. `.claude/tmp/deploy-2026-12-08/` guarda las salidas crudas del ensayo y las capturas del smoke, sin versionar.
 
 ## Cómo empezó y cómo terminó
 
-Ricardo abrió con: «Hagamos el deploy de lo pendiente, ya no tenemos decisiones pendientes y el runbook está claro, intenta porfa hacerlo todo como "auto mode" y solo si te atoras en algo, me avisas y cambio temporalmente a "manual mode"». El runbook era el de [[task-218]]. El deploy salió sin ninguna condición de paro a las 12:14. El smoke en navegador destapó que los comentarios de la reparación, firmados por `rickrebel`, se veían como «Revisora», y de ahí salió un segundo deploy, chico y sin migraciones, a las 15:21. Terminó con la orden de cierre: «P14. Sí, pero ya no dialogues conmigo hasta que todos los agentes regresen».
+Ricardo abrió con: «Hagamos el deploy de lo pendiente, ya no tenemos decisiones pendientes y el runbook está claro, intenta porfa hacerlo todo como "auto mode" y solo si te atoras en algo, me avisas y cambio temporalmente a "manual mode"». El runbook era el de [[task-218]]. El deploy salió sin ninguna condición de paro a las 12:14. El smoke en navegador destapó que los comentarios de la reparación, firmados por `rickrebel`, se veían como «Revisora», y de ahí salió un segundo deploy, chico y sin migraciones, a las 15:21. El primer corte llegó con «P14. Sí, pero ya no dialogues conmigo hasta que todos los agentes regresen». No fue el final: Ricardo siguió en la misma sesión con un tercer y un cuarto deploy, una ronda de cierres del grafo, los ajustes del HP y el auditor de `flow` que pidió, todo en «Después del primer cierre». Este registro describe un corte, no una sesión terminada: lo que queda para Ricardo sigue en diálogo.
 
 ## Lo decidido
 
@@ -136,11 +136,49 @@ El coordinador contestó que las guardaba para el resto de la sesión. Después 
 - La tarea de las marcas de permisos (task-222) nació en el primer cierre sin que Ricardo la pidiera ni la aceptara (FB2). Ricardo pidió borrarla el 8 de diciembre («Borrar»), porque nadie la pidió, y se borró. Lo que guardaba y no está en otro lado queda en esta sección: las propuestas de P11 (agregar superusuario y staff al formulario de alta del admin; la fila propia en «Personas staff y revisoras», con las casillas deshabilitadas y el motivo, o editable salvo superusuario y activo; el admin en español), que Ricardo no eligió; que, desde el recorte, una cuenta de administración se ve en la línea de tiempo bajo el rol «Revisora», sin etiqueta propia; y que en la columna «Nombre» de «Personas staff y revisoras» una cuenta de staff sin nombre ni apellido muestra su usuario o correo.
 - Las propuestas que quedaban de [[task-221]] §5 se le ofrecen en esta misma sesión (FB3).
 
+### Sus respuestas P20–P24 (17:19 y 17:32)
+
+El mensaje del coordinador de las 16:45 preguntó por task-222 (P20), las cinco ediciones del HP (P21) y ocho tareas que se podían cerrar fácil (P22). Ricardo, a las 17:19, textual:
+
+> «totalmente automático» ha traído creo que varios problemas, así que tiene sentido revisarlo para distinguir qué se agrega automático y qué no.
+>
+> P20. Borrar
+>
+> P21. Sí
+>
+> P22. Ok con tus propuestas, excepto:
+>
+> Cuáles son las hijas de la 101 y de la 5. Dime para poder decidir
+>
+> Supongo que la 89 es la de recordatorio, qué significa?
+>
+> La 90 sí dejarla viva.
+
+La primera frase contesta el choque que el coordinador le había planteado (FB2 contra el «fully automatic» del harness): pide revisar la regla para distinguir qué entra solo y qué no. Quedó en [[global:fb-2002]].
+
+El coordinador contestó a las 17:22 (las hijas de task-101 y task-5, qué es task-89, y P23 sobre el aviso de buenas prácticas). Ricardo, a las 17:32, textual:
+
+> Qué quedó abierto de task-221? Por qué no se podría hacer hoy?
+>
+> P23. Sí corrígelo
+>
+> task-109, de una vez intentemos resolverlo, siento que es simple, dialoguemos breve de ello.
+>
+> No entendí "Sembrar el rótulo de la persona titular como GeneralQuestion"
+>
+> La task 101 sí desvincular y cerrar.
+>
+> La 5 dejarla, me hace sentido.
+>
+> Sí cierra la 89.
+
+Dos propuestas de cierre las rechazó y quedan vivas por decisión suya: [[task-90]] (doble factor: «La 90 sí dejarla viva») y [[task-5]] (definiciones pendientes con Rubén: «La 5 dejarla, me hace sentido»). Un pase de cierres futuro no debe volver a proponerlas sin un hecho nuevo.
+
 ### La ronda de cierres del grafo
 
 Con las correcciones de arriba, Ricardo aprobó una ronda de cierres sin abrir nada nuevo:
 
-- Cerradas, porque ya estaban hechas: [[task-204]], [[task-215]] y [[task-33]].
+- [[task-215]] y [[task-33]] se cerraron reubicadas, no hechas: lo de task-215 pasó a la línea «La dictaminación final y el presupuesto» de [[task-165]], y task-33 se fundió en [[task-217]]. [[task-204]] se cerró después de mudar su último punto (las dos revisoras que pueden dictaminar distinto lo mismo) a [[task-165]].
 - Cerrada [[task-74]]: el aviso «El periodo de envío ya cerró.» queda en información base y en buenas prácticas; el del cuestionario sigue en [[task-208]].
 - Cerrada [[task-101]] con sus dos casillas hechas; sus hijas abiertas [[task-109]] y [[task-120]] quedan sueltas, sin `parent`.
 - Cerrada [[task-89]]: el recordatorio previo al cierre vive en [[task-165]], «Extras por cotizar», y se construye si Rubén lo aprueba.
@@ -187,3 +225,93 @@ Corrección de Ricardo, a las 18:44, textual:
 > Oye, si tenía dudas específicas, no era mejor aclararlas antes de enviar los SAG? (FB nuevo)
 
 Su mensaje traía tres dudas (la mejor casa para la regla duplicada de P31, si tiene sentido que existan dos diálogos de confirmación en P33, y si P34 se mueve a otra tarea) y el coordinador lanzó a los delegados sin contestarlas. Quedó como [[global:fb-2005]], pariente de [[global:fb-1996]]. La casa de P31 ya la había propuesto el auditor del 7 de diciembre y se aplicó; las otras dos se quedaron sin ejecutar.
+
+### Sus respuestas P39–P44
+
+A las 18:50 (hora de México) el coordinador mandó el consolidado de la ronda del HP, con las tres dudas de Ricardo contestadas y las preguntas P39 a P42. Ricardo, a las 18:56, textual:
+
+> P39. Está bien
+> P33. Está bien dejarlo así
+> P40. Unificar solo los colores, que sean distintas y sí anotar la línea. No hace falta deploy de esto.
+> P41. Ciérralo
+> P42. Creo que es internacional, pero que nos diga el auditor.
+
+(«internacional», así en su mensaje; se lee «intencional».)
+
+- **P39:** las dos casas que el coordinador había decidido sin contestarle quedan: la regla de completitud del bloque en `flow/references/permissions.md`, el alcance de `is_admin` en el `SKILL.md` de `flow`.
+- **P33 y P40:** el coordinador había opinado que los dos diálogos de confirmación (`DialogDelete` y `ConfirmActionDialog`) podían unificarse y que sus colores estaban invertidos. Antes de ejecutar P40 hizo una sola pregunta (P43: si unificar los colores significaba que el «Cancelar» de `ConfirmActionDialog` dejara de ser rojo). Ricardo, a las 19:05: «P43. Sabes qué, deja así ambos diálogos, como están. Solo la linea que dijiste». Los dos diálogos quedaron sin tocar; `nuxt/CLAUDE.md` dice cuál usar y cuándo (`DialogDelete` para borrados destructivos, `ConfirmActionDialog` para cualquier otra confirmación). Lo último que dijo, P43, deja sin efecto el «Unificar solo los colores» de P40.
+- **P41:** el catálogo de estatus de las pruebas del frontend se deja como está; la prueba del API que falla cuando queda atrás es el aviso.
+- **P42:** el salto de los chequeos de «Dictaminar» por la válvula quedó como encargo para el auditor.
+
+A las 19:38 Ricardo preguntó qué seguía («hay que activar un nuevo cierre con auditor y crítico, o también doc-closer? Respóndeme breve qué piensas para decidir»). El coordinador propuso un corte corto, el crítico, y el auditor «no hoy», en «una sesión limpia». Ricardo, a las 19:39:
+
+> P44. Todo, también el auditor que pedí, hoy mismo. No dialogues conmigo hasta que todos hayan acabado
+
+Quedó como [[global:fb-2006]].
+
+### Los commits de esa ronda
+
+Los tres en `main`, con push (`origin/main` = `096cd49`); ninguno desplegado, porque son comentarios, pruebas, skills y documentación: producción sigue en `278f150`.
+
+- `c434ff0` (18:50): la limpieza de código que pedía el HP. Ids del grafo fuera de 77 comentarios en 51 archivos; el comando `repair_sent_at.py` de `api/flow/` borrado; la prueba e2e del aviso de periodo cerrado de buenas prácticas.
+- `d78931f` (18:50): los ajustes del HP (una sola casa para la regla de completitud y para el alcance de administración, la quinta puerta de estatus, `deploy-api` sin aprobación por comando) y los cierres de la ronda.
+- `096cd49` (19:05): la línea de los dos diálogos en `nuxt/CLAUDE.md`, y [[task-221]] reducida a la casilla del auditor.
+
+### El auditor de `flow` (19:39–19:47)
+
+El auditor de congruencia leyó la skill `flow` con todas sus referencias, las partes de flujo de `cp-questionnaire`, `deploy-api`, `gen-general-info`, `bp-validation-ux`, `dashboard-collections` y `manage-collections`, los `CLAUDE.md` y `TESTING.md` de `api/` y `nuxt/`, el código del motor (`api/flow/`, `api/answer/`, los ganchos de `survey/` y `example/`, el store y las reglas del frontend), el diff completo de `c434ff0`, [[adr-0023]], [[adr-0044]] y [[task-221]]. No corrió pruebas: lo que afirma de conducta sale de leer el código.
+
+**Lo que verificó como cierto:** todo lo que el HP cambió ese día. La casa única de la regla de completitud y sus apuntadores; las siete acciones exclusivas de administración, cada una contra su línea de código; la quinta puerta; el catálogo de usuarios recortado que recibe una IES; lo de `deploy-api`; las líneas nuevas de `nuxt/CLAUDE.md` (no rojo, los dos diálogos, el apuntador a `flow`); que nada del HP cita ya `repair_sent_at`; y que ninguno de los 77 comentarios reescritos perdió el sentido ni se volvió falso.
+
+**Se desvió del brief, con razón escrita:** el brief le pedía corregir de una vez las frases falsas; su contrato dice que la primera pasada es de solo lectura y que escribe cuando lo revive el coordinador con lo aceptado, como pide `rules/workflow.md`. No editó y lo reportó. Quedó como [[global:fb-2007]].
+
+**Lo aplicado** (revivido a las 19:47 con lo que aceptó el coordinador, sin commit al escribir esto), en `.claude/skills/flow/`:
+
+- `SKILL.md` y `references/permissions.md`: las excepciones al turno de la raíz nombran también los comandos de reparación de datos.
+- `references/permissions.md`: el candado de periodo de buenas prácticas e información base frena toda transición de la IES sobre el paquete, el «No» de buenas prácticas y su deshacer incluidos, no solo el envío.
+- `references/cp.md`: la regla de hijos de `cp_postponed` acepta completado, aprobado, sin la medida o pospuesto.
+- `references/admin-override.md`: un movimiento de la válvula a un estatus que propaga hacia arriba (`cp_voluntary_readjust`) arrastra al observable y al eje, con eventos `flow` sin marca administrativa, porque el freno (`readjust_closed_axis`) es regla de entrada y la válvula las salta. Escrito como conducta actual, sin juicio sobre si es intencional.
+
+**Lo rechazado:** quitar la fecha de la frase de la recarga en `deploy-api` («On 2026-12-08 that window lasted about two minutes and returned two 500s»), que el auditor pedía por la regla de `create-skill` contra fechas en el cuerpo. El coordinador la dejó porque `deploy-api` es un runbook de deploy y la skill global `deploy-base` les permite a los runbooks llevar la fecha en que se verificó un dato del entorno.
+
+**Lo que espera a Ricardo**, sin aplicar (estaba en una sección 6 de [[task-221]] con seis casillas; se quitó tras el crítico, ver «Después del crítico»), cada uno con los dos pasajes que chocan:
+
+- **(A) La válvula de administración y «Resuelto por dictamen».** Ricardo había dicho: «Creo que es internacional, pero que nos diga el auditor.» (sic; se lee «intencional»). Veredicto del auditor: «a gap nobody decided, which an ADR records as if it had been decided». Por un lado, `validate_admin_transition` (`api/flow/services.py`) salta las reglas de entrada, y los chequeos de «Dictaminar» son reglas de entrada de `cp_ruled` (`group_ruling_ready` para el grupo, `has_ruled_child` para observable y eje, en `api/answer/flow_rules.py`); ninguna prueba cubre la válvula hacia `cp_ruled`. Por el otro, [[adr-0044]] (línea 49) y [[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]] (línea 27) dicen que las dos salidas exigen el bloque completo y dentro de topes «por cualquier puerta (menú o válvula de administración)»; la opción 1 que Ricardo eligió el 7 de diciembre («P15. 1») decía «"Aprobado" siempre significa completo y dentro de topes, por cualquier puerta» y, para «Dictaminar», solo que exigiría un valor en cada pregunta, sin nombrar puerta (verificado por el crítico en la bitácora del 7 de diciembre). Consecuencias según el auditor, leídas del código y no corridas: un dictamen no revisado puede quedar vigente; un bloque sin dictamen puede leerse «Resuelto por dictamen»; dos comentarios quedan falsos (`api/flow/seed.py:611-614`, «todo bloque resuelto por dictamen lo tiene»; `api/answer/final_ruling.py:120-121`, «llegar a «Resuelto por dictamen» exige un dictamen»). Opciones: (a) que la válvula corra esos chequeos —código; lo que recomienda el auditor, por la razón que Ricardo dio para «Aprobado»—; (b) declarar el salto intencional y corregir [[adr-0044]] y los dos comentarios.
+- **(C1) La válvula mueve la raíz por propagación.** `cp_voluntary_readjust` es destino de la válvula y propaga hacia arriba; el único freno, `readjust_closed_axis`, es regla de entrada y la válvula lo salta. Un grupo que la válvula lleve a «Reajuste solicitado» arrastra al observable y al eje, con eventos `flow` sin la marca de cambio administrativo. La skill ya lo dice como conducta actual (`admin-override.md`); `_phase_marks` (`api/answer/rulings.py`) sigue diciendo «la válvula de admin nunca mueve la raíz». Opciones: quitar `cp_voluntary_readjust` de los destinos de la válvula, o cortar la propagación en los movimientos de administración (código).
+- **(C2) La regla «sin nombres de estatus en el código de dominio» no es la que el código practica.** La skill `flow` («domain code decides by catalog flags (…), not by lists of names») y `api/CLAUDE.md` («No status name is written in `flow/`») frente a `CP_SEND_STATUSES` en `api/survey/models.py`, `APPROVED`/`POSTPONED`/`RULED` en `api/answer/flow_rules.py`, `GEN_VALIDATED_STATUS` en `api/survey/cp_gate.py` y `nuxt/app/composables/flowRules.js`; además `seed.py` vive en `api/flow/`. Opciones: reescribir la regla como se practica (el motor no nombra estatus fuera del seed; el dominio prefiere banderas y nombra el estatus de su propia regla), o volver banderas esos nombres. El auditor propone además dejar la skill `flow` como casa y reducir la línea de `api/CLAUDE.md` a un apuntador.
+- **(C4) [[adr-0023]] (línea 41) dice «nunca un status de rol IES»** como destino de la válvula; los destinos reales incluyen estatus de rol IES que fija la revisión (`cp_need_changes`, `cp_approved`, `cp_ruled`, `cp_partial_approved`, `bp_need_changes`, `gen_need_changes`), y `admin-override.md` («never a status only the IES sets») es lo cierto. Va con (A): las dos son un ADR frente a lo que hace la válvula.
+- **(C3) y (C5), aplicadas tras el crítico** porque tenían un solo camino: el comentario de `nuxt/app/store/auth.js:223-227` ya no repite la lista de acciones exclusivas de administración (la casa única que Ricardo aprobó en P31/P39 es la skill `flow`); los ids del grafo salieron de `api/TESTING.md` (líneas 63, 67 y 93; la 33 es un nombre de archivo y se queda) y la glosa «(task-174)» de `nuxt/TESTING.md`, porque [[task-221]] §2 nombraba `api/TESTING.md` entre las apariciones que Ricardo aprobó quitar («quitarlos todos»).
+
+Los dos ADR quedaron sin tocar: cuál lado gana es de Ricardo, y el esquema documental no tiene una marca para señalar una frase de un ADR como impugnada.
+
+**(C6), de `~/.claude`:** `create-skill` dice que las skills de proyecto van en español y `rules/workflow.md` que las del harness van en inglés; las de este proyecto están en inglés. Se resuelve desde `~/.claude`; aquí ya lo lleva la casilla del idioma de [[task-167]], que cita [[global:adr-0017]] y [[global:fb-1845]].
+
+### Feedback de esta parte
+
+- [[global:fb-2006]]: el auditor que Ricardo pidió, propuesto para otra sesión.
+- [[global:fb-2007]]: el brief del auditor contra su contrato de solo lectura.
+- [[global:fb-1996]], recurrencia: el mensaje de diálogo de las 18:44 con ejecutores corriendo, tras el cual Ricardo escribió «Igual tu respuesta que sea en un mensaje consolidado, ya la cagaste, no la cagues más», y las líneas de estado de 18:45, 18:48, 19:39 y 19:47 (dos).
+
+Al escribir esta sección, el auditor terminó; corre este cierre y después el crítico. Sin commit: las cuatro ediciones del auditor en `.claude/skills/flow/` y esta documentación.
+
+### Después del crítico
+
+El crítico de cierre revisó `41d4ebb..096cd49` y lo que estaba sin commit. Lo que se aplicó con un solo camino (sin commit al escribir esto; entra en el commit final, cuyo hash anota el coordinador):
+
+- Los ids del grafo de `api/TESTING.md` y la glosa de `nuxt/TESTING.md` (C5), y el comentario de `nuxt/app/store/auth.js` (C3), ambos a mano por el coordinador.
+- El comentario de `nuxt/app/components/dashboard/example/good_practice/GoodPracticeList.vue` (líneas 388-391) decía que el candado real vivía en el backend; el backend solo frena las transiciones del paquete y el candado de edición vive en el propio componente. Corregido por el coordinador.
+- [[task-221]] perdió su sección 6 y sus seis casillas, y se cerró: el detalle de esos hallazgos vive arriba, en «Lo que espera a Ricardo».
+- [[task-219]] ya no remite a task-221 para presentar los doce patrones; [[task-186]] anota las ramas contenidas en `main`.
+
+Queda abierto, como líneas de este registro y sin nodo nuevo:
+
+- **«Dictaminar» no se ha visto en producción.** [[task-218]] y [[task-204]] lo anotaban y las dos se cerraron; ningún eje de producción estaba en la fase de dictaminación final. Se verifica la primera vez que uno entre.
+- **El autor sin nombre tras el recorte del catálogo** (hallazgo que espera a Ricardo). Con la fila recortada, una persona sin nombre ni apellido le aparece a una IES en la línea de tiempo con el literal «Revisora» como nombre (`FlowTimeline.vue:44`): «Revisora Revisora» si es del lado de la revisión, «Institución Revisora» si es de una IES. Consulta del coordinador del 8 de diciembre: en producción hay 0 cuentas de IES sin nombre y 1 cuenta sin nombre fuera de las IES, `admin.test@unam.mx`, con 0 eventos de flujo; hoy no se ve en ninguna pantalla. Opciones para Ricardo: dejarlo así, o que una persona presente en el catálogo pero sin nombre muestre solo su rol (cambio de frontend con deploy).
+- **`repair_sent_at.py`** está borrado en `main` (`c434ff0`), pero el clon del servidor de producción lo conserva hasta el siguiente deploy del API.
+
+Desviaciones del coordinador que encontró el crítico y que no tenían nodo:
+
+- **Seis casillas abiertas por indicación de un brief.** El brief del último doc-closer pidió poner los hallazgos del auditor que esperan a Ricardo «as lines of task-221 itself», con lo que task-221 volvió a abrirse con seis casillas que el diálogo no había aceptado, mientras el brief del auditor decía que Ricardo quería las correcciones en la misma sesión y no estacionadas. Va contra FB2, FB3 y FB5 del mismo día; quedó como recurrencia en [[global:fb-2000]].
+- **El alcance de P29 recortado en el brief del ejecutor.** El brief dejó fuera «todo `.md`» aunque task-221 §2 nombraba `api/TESTING.md` entre las apariciones; la casilla se marcó con «el grep de ids sobre el código da cero» y el auditor volvió a preguntarle a Ricardo (C5) algo que ya había decidido. Aplicado después del crítico.
+- **Su frase sobre «totalmente automático» no llegó a [[global:fb-2002]]**, aunque el coordinador le dijo que el nodo llevaba ese choque. Agregada tras el crítico.
+- **Pushes sin colapsar después de [[global:fb-1999]]**: recurrencia anotada en ese nodo.

@@ -2,7 +2,7 @@
 type: task
 id: task-221
 title: "Ajustes del HP después del deploy de la dictaminación final: hallazgos del auditor, contradicciones pendientes y lo que evite las confusiones del flujo"
-state: open
+state: closed
 date: 2026-12-07
 owner: ricardo
 source: ["[[2026-12-07-sesion-cierre-del-flujo-antes-del-deploy]]", "[[2026-12-08-sesion-deploy-de-la-dictaminacion-final]]"]
@@ -45,7 +45,7 @@ Preguntarle cuál era antes de proponer nada.
 - **Punto 12, el catálogo de estatus de las pruebas del frontend.** Hoy se genera con `python manage.py dump_flow_catalog` (desde `api/`) y una prueba del backend falla si quedó atrás del seed. Ricardo había pedido (sesión de implementación): «El catálogo para pruebas de frontend debería actualizarse automáticamente cada vez que se toca algo de las pruebas o de algún otro lado». Opciones: (a) dejarlo así, la prueba que falla es el aviso; (b) que el hook de pre-commit lo regenere cuando cambia el seed; (c) que las pruebas del frontend lo armen desde el seed al correr.
 - **Punto 7, la línea de depuración del panel genérico** («Acá estarán los campos de edición: {json}» en `nuxt/app/components/dashboard/common/generic/EditGeneric.vue`, declarada intencional por la skill `dashboard-collections`; el ejecutor creó `nuxt/app/components/dashboard/indicator/sector/SectorEdit.vue` vacío para que sectores no caiga ahí). El coordinador lo agrupó con los asuntos del HP al proponer qué dejar para después, y Ricardo contestó «Todo lo del HP, después del deploy»; no es seguro que lo contara como HP. Opciones: dejarlo así, o quitar la línea y cambiar la skill.
 - **La presentación del plan de deploy.** La skill `deploy-api` (§Data-writing management commands) pide que el inventario de escrituras de cada comando de datos se presente «before Ricardo approves it». Ricardo, P14 del 7 de diciembre: «Espera (FB: creo que no aporta mucho valor que me des el plan de deploy, no estoy seguro)», y para la sesión de deploy: «según yo ya no me tendría que preguntar nada». El lado global quedó como feedback en `~/.claude`; aquí, decidir si la skill sigue pidiendo su aprobación o basta con dejar el inventario y las cifras esperadas en la task del deploy.
-- **Los doce patrones de código sin acuerdo de Ricardo** viven en [[task-219]], sección «Propuestos, sin acuerdo de Ricardo»; se presentan uno por uno.
+- **Los doce patrones de código sin acuerdo de Ricardo** viven en [[task-219]], sección «Propuestos, sin acuerdo de Ricardo». No son HP: el 8 de diciembre se sacaron de esta ronda y esperan presentarse a Ricardo desde task-219.
 
 ## 5. Lo que verificó o contradijo el deploy del 8 de diciembre — hecha
 
@@ -60,9 +60,11 @@ Propuestas del cierre de esa sesión ([[2026-12-08-sesion-deploy-de-la-dictamina
 
 **2026-12-08, tras el primer cierre:** Ricardo pidió que estos ajustes se le ofrezcan en la misma sesión y no se estacionen aquí: «los ajustes al HP que se encuentren en la sesión deberían ser ofrecidos para corregir en la misma sesión, ya si los pido yo modificar después, pues hacer la tarea». Las cinco que quedan se le ofrecen en el mensaje final de esa sesión.
 
+**Cierre (2026-12-08).** Todo lo de las secciones 1 a 5 quedó aplicado o decidido ese día, y el auditor de `flow` que pidió Ricardo corrió. Lo que el auditor dejó para su decisión no abre casillas aquí: está en [[2026-12-08-sesion-deploy-de-la-dictaminacion-final]], «Lo que espera a Ricardo».
+
 ## Criterios de aceptación
 
-- [ ] Lo que queda de las «confusiones»: Ricardo contestó, el 8 de diciembre, «Hablaba de tus confusiones, no las de las IES» —la lectura (b)— y anunció que estos cambios hacen necesario un nuevo auditor que vea a fondo `flow` y su documentación «para asegurarnos que todo está bien alineado y dice la verdad», «(aún no)». Queda el auditor de `flow`, cuando él lo pida. Para ese auditor, un punto que Ricardo cree intencional y quiere que el auditor confirme («Creo que es intencional, pero que nos diga el auditor»): la válvula de administración no corre las reglas de entrada, así que un bloque que mueva a «Resuelto por dictamen» no pasa la revisión de valores dictaminados que sí exige «Dictaminar»
+- [x] Lo que queda de las «confusiones»: Ricardo contestó, el 8 de diciembre, «Hablaba de tus confusiones, no las de las IES» —la lectura (b)— y anunció que estos cambios hacen necesario un nuevo auditor que vea a fondo `flow` y su documentación «para asegurarnos que todo está bien alineado y dice la verdad», «(aún no)». — el auditor de congruencia corrió sobre `flow` el 8 de diciembre en la noche, a pedido de Ricardo («P44. Todo, también el auditor que pedí, hoy mismo»). Verificó como ciertos todos los cambios al HP de ese día y corrigió cuatro frases falsas de la skill `flow` (detalle en [[2026-12-08-sesion-deploy-de-la-dictaminacion-final]], «El auditor de `flow`»). Sus hallazgos que son decisión de Ricardo (A, C1, C2, C4) no se estacionan aquí: viven en ese registro y se le presentan en el mensaje de cierre; C3 (el comentario de `nuxt/app/store/auth.js`) y C5 (los ids del grafo de `api/TESTING.md`, que §2 ya nombraba) se aplicaron tras el crítico
 - [x] Ricardo decidió el comando `repair_sent_at.py` y la cita de `deploy-api` — borrado el 8 de diciembre; la skill `deploy-api` cita ahora `repair_preliminary_groups` como patrón re-ejecutable
 - [x] Ricardo decidió los ids del grafo en comentarios de código — quitados el 8 de diciembre; 77 comentarios reescritos en 51 archivos; el grep de ids sobre el código da cero
 - [x] La línea del «no rojo» está en `nuxt/CLAUDE.md` con su alcance, o Ricardo la descartó — agregada el 8 de diciembre por el coordinador, con el alcance de Ricardo

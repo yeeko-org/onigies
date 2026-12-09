@@ -65,7 +65,7 @@ De la sesión del 8 de diciembre ([[2026-12-08-sesion-deploy-de-la-dictaminacion
 - ~~**Docstrings de pruebas con historial** en `UserCatalogAdminTests` y `UserFullnameTests` (`api/ies/tests.py`)~~ — hecho el mismo 8 de diciembre en `e90d6c4`: ya dicen solo qué garantiza cada prueba.
 - **Copias locales de datos de producción** (viene de [[task-218]], cerrada): cinco bases en el PostgreSQL de Ricardo (`onigies_prod_20261207`, `onigies_prod_20261207_ensayo2`, `onigies_prod_20261207_migrated`, `onigies_incident_0812`, `onigies_prod_20261208_ensayo`) y las capturas del smoke del 8 de diciembre en `.claude/tmp/deploy-2026-12-08/smoke/`, con datos de producción. Borrarlas es decisión de Ricardo; casilla abajo.
 
-Los doce patrones de arriba se presentan a Ricardo en la sesión del HP después del deploy, [[task-221]].
+Los doce patrones de arriba esperan presentarse a Ricardo, uno por uno; no tienen fecha. El 8 de diciembre se sacaron de la ronda del HP ([[task-221]], cerrada) porque son cambios de código, no de HP.
 
 ## Criterios de aceptación
 
